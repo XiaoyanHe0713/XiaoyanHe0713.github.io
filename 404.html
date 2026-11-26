@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<meta name="description" content="Page not found.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
+<style>
+:root {
+  --bg: #f5f6f9; --surface: #ffffff; --ink: #1a2030; --muted: #5b6477; --line: #d6dae5;
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111216; --surface: #191b20; --ink: #e8e9ed; --muted: #9da2ae; --line: #2d3039; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 17.5px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+main { max-width: 920px; margin: 0 auto; padding: clamp(40px, 9vw, 96px) 20px 56px; }
+.eyebrow { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+h1 { font-family: var(--sans); font-weight: 600; font-size: clamp(30px, 5.2vw, 44px); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; }
+.lede { max-width: 62ch; margin: 0 0 40px; color: var(--muted); font-size: 19px; text-wrap: pretty; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+.card { --a: var(--a-light); --s: var(--s-light); display: flex; flex-direction: column; padding: 26px 26px 22px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+@media (prefers-color-scheme: dark) { .card { --a: var(--a-dark); --s: var(--s-dark); } }
+.card:hover { border-color: var(--a); transform: translateY(-2px); }
+.card:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
+.emblem { width: 56px; height: 56px; padding: 9px; border-radius: 12px; background: var(--s); color: var(--a); margin-bottom: 18px; }
+.emblem svg { display: block; width: 100%; height: 100%; }
+.who { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--muted); margin: 0; }
+.card h2 { font-family: var(--sans); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 2px 0 4px; }
+.chap { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--a); margin: 0 0 12px; }
+.card p.blurb { margin: 0 0 20px; font-size: 16.5px; }
+.go { margin-top: auto; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--a); }
+.go::after { content: " \2192"; }
+.fine { margin: 44px 0 0; max-width: 70ch; font-size: 14.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+
+.back { font-family: var(--sans); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">404</p>
+<h1>That page is not here</h1>
+<p class="lede">The address may be mistyped, or the page may have moved.</p>
+<p class="back"><a href="/">Go to the companions</a></p>
+</main>
+</body>
+</html>

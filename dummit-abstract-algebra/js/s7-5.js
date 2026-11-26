@@ -1,0 +1,140 @@
+/* §7.5 Rings of Fractions */
+(function () {
+  'use strict';
+  const DF = window.DF;
+
+  DF.section('c7', {
+    id: 's7-5', num: '7.5', title: 'Rings of Fractions', page: 260,
+    blurb: 'Building the rationals from the integers, in general: inverting a set of denominators, and the field of fractions of an integral domain.',
+    html: String.raw`
+<p class="lede">\(\Q\) is built from \(\Z\) by allowing fractions. The same construction works for any commutative ring \(R\) and any set \(D\) of denominators that is closed under multiplication and contains no zero divisors: it produces the smallest ring containing \(R\) in which every element of \(D\) is a unit. For an integral domain with \(D = R - \{0\}\) the result is a field, so every integral domain is a subring of a field.</p>
+
+<h2>The idea</h2>
+<div class="idea" data-label="Intuition: the opposite of a quotient">
+<p>A quotient ring makes \(R\) smaller by declaring some elements to be <b>zero</b>. A ring of fractions makes \(R\) larger by declaring some elements to be <b>invertible</b>. Nothing in \(R\) is identified; new elements \(r/d\) are adjoined, and the only rules are the ones from grade school:</p>
+\[\frac{a}{b} = \frac{c}{d} \iff ad = bc, \qquad \frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}, \qquad \frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd} .\]
+<p>A fraction is a pair (numerator, denominator), and many pairs name the same fraction, exactly as \(\tfrac12 = \tfrac24 = \tfrac36\). The work of the section is to check that these rules never contradict one another.</p>
+</div>
+
+<h2>Which denominators are allowed</h2>
+<div class="idea" data-label="What the hypotheses are for">
+<p><b>No zero divisors.</b> Suppose \(bd = 0\) with \(d \ne 0\), and suppose \(b\) became invertible in some larger ring. Multiplying \(bd = 0\) by \(b^{-1}\) gives \(d = 0\). So inverting a zero divisor forces a nonzero element of \(R\) to collapse to \(0\), and \(R\) can no longer sit inside the new ring. In \(\Z/6\Z\) you cannot invert \(\bar 2\) without killing \(\bar 3\).</p>
+<p><b>Closed under multiplication.</b> The sum and the product of \(a/b\) and \(c/d\) both have denominator \(bd\). If \(b\) and \(d\) are allowed, \(bd\) must be allowed too.</p>
+<p>Theorem 15 says that these two necessary conditions are also sufficient.</p>
+</div>
+<div class="thm" data-label="Theorem 15">
+<p>Let \(R\) be a commutative ring. Let \(D\) be any nonempty subset of \(R\) that does not contain \(0\), does not contain any zero divisors and is closed under multiplication. Then there is a commutative ring \(Q\) with \(1\) such that \(Q\) contains \(R\) as a subring and every element of \(D\) is a unit in \(Q\). Moreover:</p>
+<ol>
+<li>every element of \(Q\) is of the form \(rd^{-1}\) for some \(r \in R\) and \(d \in D\). In particular, if \(D = R - \{0\}\) then \(Q\) is a field;</li>
+<li>\(Q\) is the smallest such ring: if \(S\) is any commutative ring with identity and \(\varphi : R \to S\) is any injective ring homomorphism such that \(\varphi(d)\) is a unit in \(S\) for every \(d \in D\), then there is an injective homomorphism \(\Phi : Q \to S\) with \(\Phi|_R = \varphi\).</li>
+</ol>
+</div>
+<div class="idea" data-label="Why it is true: the skeleton of the construction">
+<p>Take the pairs \((r, d)\) with \(r \in R\), \(d \in D\), and declare \((r, d) \sim (s, e)\) when \(re = sd\). The fraction \(r/d\) is the class of \((r, d)\). Three things must be checked, and each uses a hypothesis.</p>
+<ul>
+<li><b>The relation is transitive.</b> From \(re = sd\) and \(sf = te\) one gets \(e(rf - td) = 0\), and then \(rf = td\) because \(e\) is neither \(0\) nor a zero divisor. Without that hypothesis "equality of fractions" would not even be an equivalence relation.</li>
+<li><b>The operations do not depend on the representatives</b>, and the new denominators \(bd\) stay in \(D\) because \(D\) is closed under multiplication.</li>
+<li><b>\(R\) embeds.</b> Send \(r\) to \(rd/d\) for any \(d \in D\); this works even if \(R\) has no \(1\). It is injective because \(rd/d = 0\) means \(rd^2 = 0\), which forces \(r = 0\).</li>
+</ul>
+<p>The inverse of \(d\), that is of \(de/e\), is \(e/de\). And the "smallest" property is forced: a homomorphism extending \(\varphi\) has no choice except \(\Phi(r/d) = \varphi(r)\varphi(d)^{-1}\).</p>
+</div>
+
+<h2>Fields of fractions</h2>
+<div class="def" data-label="Definition: ring of fractions, field of fractions">
+<p>Let \(R\), \(D\) and \(Q\) be as in Theorem 15. The ring \(Q\) is the <b>ring of fractions</b> of \(D\) with respect to \(R\), denoted \(D^{-1}R\). If \(R\) is an integral domain and \(D = R - \{0\}\), then \(Q\) is the <b>field of fractions</b> (or <b>quotient field</b>) of \(R\).</p>
+</div>
+<div class="thm" data-label="Corollary 16">
+<p>Let \(R\) be an integral domain and let \(Q\) be the field of fractions of \(R\). If a field \(F\) contains a subring \(R'\) isomorphic to \(R\), then the subfield of \(F\) generated by \(R'\) is isomorphic to \(Q\).</p>
+</div>
+<div class="idea" data-label="What the corollary says in practice">
+<p>The field of fractions is not just <em>a</em> field containing \(R\); it is the one that sits inside every other. So you can find it without building equivalence classes: put \(R\) inside any field you like and take all quotients \(a/b\) there. For example \(\Z[i] \subset \C\), and the quotients of Gaussian integers are exactly \(\Q(i) = \{a + bi : a, b \in \Q\}\), since \(\frac{a + bi}{c + di} = \frac{(a + bi)(c - di)}{c^2 + d^2}\). So \(\Q(i)\) is the field of fractions of \(\Z[i]\).</p>
+<p>It also explains cancellation. An integral domain is the same thing as a subring, containing \(1\), of a field. Inside that field, cancelling \(a\) from \(ab = ac\) is just multiplying by \(a^{-1}\).</p>
+</div>
+<div class="eg" data-label="Examples">
+<ul>
+<li>The field of fractions of \(\Z\) is \(\Q\); of a field \(F\) it is \(F\) itself; of the quadratic integer ring \(\mathcal{O}\) of <a href="#s7-1">§7.1</a> it is \(\Q(\sqrt D)\).</li>
+<li>\(2\Z\) has no identity and no zero divisors. Its fractions also give \(\Q\), because \(a/b = 2a/2b\). An identity appears that was not there before, namely \(2/2\).</li>
+<li>For an integral domain \(R\), the field of fractions of \(R[x]\) is the field of <b>rational functions</b> \(p(x)/q(x)\). If \(F\) is the field of fractions of \(R\), this is the same field as \(F(x)\): after clearing denominators, \(\Q[x]\) and \(\Z[x]\) have the same field of fractions.</li>
+<li>Inverting one element: for \(d\) neither zero nor a zero divisor, \(D = \{1, d, d^2, \dots\}\) gives the ring \(R[1/d]\) of fractions \(r/d^k\). In \(\Z[1/6]\) you find \(\tfrac12 = \tfrac36\) and \(\tfrac13 = \tfrac26\), but not \(\tfrac15\).</li>
+</ul>
+</div>
+<div class="warn" data-label="Pitfall: a fraction is a class of pairs, not a pair">
+<p>The numerator and denominator of an element of \(Q\) are not well defined; only the fraction is. A rule such as "send \(a/b\) to \(a + b\)" defines nothing, because it gives different answers on \(a/b\) and \(ac/bc\). Every definition made in terms of numerators and denominators must be checked on equivalent pairs.</p>
+<p>There need not be a "lowest terms" either. Reducing fractions relies on unique factorization, which a general integral domain lacks (<a href="#s8-3">§8.3</a>). In the field of fractions of \(\Z[\sqrt{-5}]\),</p>
+\[\frac{1 + \sqrt{-5}}{2} = \frac{3}{1 - \sqrt{-5}}, \qquad \text{because } (1 + \sqrt{-5})(1 - \sqrt{-5}) = 6 = 2 \cdot 3,\]
+<p>and neither side can be reduced further.</p>
+</div>
+
+<h2>Check yourself</h2>
+<details class="ex"><summary>Why can no ring contain \(\Z/6\Z\) as a subring and also contain an inverse of \(\bar 2\)?</summary><div class="sol">
+<p>In such a ring multiply \(\bar 2 \cdot \bar 3 = \bar 0\) by the inverse of \(\bar 2\) to get \(\bar 3 = \bar 0\). But \(\bar 3 \ne \bar 0\) in \(\Z/6\Z\), and a subring keeps its elements distinct. A zero divisor can never become a unit; this is exactly why \(D\) must contain no zero divisors.</p>
+</div></details>
+<details class="ex"><summary>Is \(\tfrac18\) in \(\Z[1/6]\)? Is \(\tfrac15\)?</summary><div class="sol">
+<p>\(\tfrac18 = \tfrac{27}{216} = \tfrac{27}{6^3}\), so yes. But \(\tfrac15 = m/6^k\) would give \(6^k = 5m\), and \(5\) does not divide a power of \(6\); so no. The elements of \(\Z[1/6]\) are the rationals whose denominator, in lowest terms, has only the prime factors \(2\) and \(3\). Choosing \(D\) decides exactly which elements become invertible.</p>
+</div></details>
+<details class="ex"><summary>Where does the construction use that \(D\) contains no zero divisors?</summary><div class="sol">
+<p>Twice. First for transitivity of the relation \((r, d) \sim (s, e)\): the step from \(e(rf - td) = 0\) to \(rf = td\) is cancellation of \(e\). Second for injectivity of \(R \to Q\): \(rd/d = 0\) gives \(rd^2 = 0\), and then \(r = 0\) because \(d^2 \in D\) is not a zero divisor. Closure of \(D\) under multiplication is what keeps \(bd\) and \(d^2\) in \(D\).</p>
+</div></details>
+<details class="ex"><summary>What is the field of fractions of \(\Z[\sqrt 2]\)?</summary><div class="sol">
+<p>\(\Q(\sqrt 2)\). By Corollary 16 it is the subfield of \(\R\) generated by \(\Z[\sqrt 2]\). That subfield contains \(\Q\) and \(\sqrt 2\), hence all of \(\Q(\sqrt 2)\), and \(\Q(\sqrt 2)\) is already a field (<a href="#s7-1">§7.1</a>). Concretely, any \(\tfrac{p}{q} + \tfrac{r}{s}\sqrt 2\) equals \((ps + qr\sqrt 2)/(qs)\), a quotient of two elements of \(\Z[\sqrt 2]\).</p>
+</div></details>
+<details class="ex"><summary>The ring \(R\) has no identity. How is \(R\) placed inside \(Q\), and what is the identity of \(Q\)?</summary><div class="sol">
+<p>The fraction \(r/1\) is not available, so \(r\) is sent to \(rd/d\) for any \(d \in D\). This does not depend on \(d\), because \((rd)e = (re)d\). The identity of \(Q\) is \(d/d\). For \(R = 2\Z\) the integer \(2k\) becomes \(4k/2\) and the identity is \(2/2\).</p>
+</div></details>
+
+<div class="pattern" data-label="Keep this">
+<p>Quotients kill, fractions invert. Denominators must be closed under multiplication and must not be zero or zero divisors; otherwise \(R\) does not embed. An integral domain \(R\) has a field of fractions, which is the smallest field containing \(R\) and is unique up to isomorphism. To find it, embed \(R\) in any field and take quotients.</p>
+</div>`
+  });
+
+  DF.detail('s7-5', [
+    { k: 'note', t: 'Standing assumption', h: String.raw`
+<p>Throughout this section \(R\) is a commutative ring. Theorem 15 does not assume that \(R\) has an identity.</p>` },
+    { k: 'ex', t: String.raw`The model: constructing \(\Q\) from \(\Z\)`, h: String.raw`
+<p>A rational number has many representations as a quotient of integers, \(\tfrac12 = \tfrac24 = \tfrac36 = \cdots\). The fraction \(\frac{a}{b}\) (with \(b \ne 0\)) is the equivalence class of the pair \((a, b)\) under</p>
+\[\frac{a}{b} = \frac{c}{d} \quad \text{if and only if} \quad ad = bc .\]
+<p>The operations</p>
+\[\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd} \qquad \text{and} \qquad \frac{a}{b} \times \frac{c}{d} = \frac{ac}{bd}\]
+<p>are well defined and make the set of fractions a commutative ring, in fact a field, \(\Q\). The integers are identified with the subring \(\{\frac{a}{1} : a \in \Z\}\), and every nonzero integer \(a\) has the inverse \(\frac{1}{a}\) in \(\Q\).</p>` },
+    { k: 'rem', t: 'The two restrictions on denominators', h: String.raw`
+<p>(1) If \(b\) is zero or a zero divisor in \(R\), say \(bd = 0\) with \(d \ne 0\), and \(b\) is allowed as a denominator, then (taking \(R\) with a \(1\) for convenience) one would have</p>
+\[d = \frac{d}{1} = \frac{bd}{b} = \frac{0}{b} = 0\]
+<p>in the "ring of fractions". So if zero or zero divisors are allowed as denominators there must be some collapsing: \(R\) cannot appear as a subring.</p>
+<p>(2) If \(b\) and \(d\) are allowed as denominators then so must \(bd\) be, by the formulas for addition and multiplication. So the set of denominators must be closed under multiplication.</p>
+<p>Theorem 15 shows that these two restrictions are sufficient to construct a ring of fractions.</p>` },
+    { k: 'thm', n: 'Theorem 15', t: 'Existence and minimality of the ring of fractions', h: String.raw`
+<p>Let \(R\) be a commutative ring. Let \(D\) be any nonempty subset of \(R\) that does not contain \(0\), does not contain any zero divisors and is closed under multiplication (i.e., \(ab \in D\) for all \(a, b \in D\)). Then there is a commutative ring \(Q\) with \(1\) such that \(Q\) contains \(R\) as a subring and every element of \(D\) is a unit in \(Q\). The ring \(Q\) has the following additional properties.</p>
+<ol>
+<li>Every element of \(Q\) is of the form \(rd^{-1}\) for some \(r \in R\) and \(d \in D\). In particular, if \(D = R - \{0\}\) then \(Q\) is a field.</li>
+<li>(Uniqueness of \(Q\)) The ring \(Q\) is the "smallest" ring containing \(R\) in which all elements of \(D\) become units, in the following sense. Let \(S\) be any commutative ring with identity and let \(\varphi : R \to S\) be any injective ring homomorphism such that \(\varphi(d)\) is a unit in \(S\) for every \(d \in D\). Then there is an injective homomorphism \(\Phi : Q \to S\) such that \(\Phi|_R = \varphi\). In other words, any ring containing an isomorphic copy of \(R\) in which all the elements of \(D\) become units must also contain an isomorphic copy of \(Q\).</li>
+</ol>`, pl: 'Proof idea', p: String.raw`
+<p><span class="step">Step 1: fractions as equivalence classes.</span> Let \(\mathcal{F} = \{(r, d) : r \in R,\ d \in D\}\) and define \((r, d) \sim (s, e)\) if and only if \(re = sd\). This is reflexive and symmetric. If also \((s, e) \sim (t, f)\), then \(ref = sdf = ted\), so \(e(rf - td) = 0\); since \(e\) is neither zero nor a zero divisor, \(rf = td\). So \(\sim\) is an equivalence relation. Write \(\frac{r}{d}\) for the class of \((r, d)\) and let \(Q\) be the set of classes. Note \(\frac{r}{d} = \frac{re}{de}\) for all \(e \in D\).</p>
+<p><span class="step">Step 2: the operations.</span> Define \(\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}\) and \(\frac{a}{b} \times \frac{c}{d} = \frac{ac}{bd}\); the denominators lie in \(D\) since \(D\) is closed under multiplication. Well-definedness of addition: if \(ab' = a'b\) and \(cd' = c'd\), then \((ad + bc)(b'd') = ab'dd' + cd'bb' = a'bdd' + c'dbb' = (a'd' + b'c')(bd)\). The remaining checks (multiplication is well defined; \(Q\) is an abelian group with zero \(\frac{0}{d}\) and negatives \(\frac{-a}{d}\); multiplication is associative, commutative and distributive; the identity is \(\frac{d}{d}\)) are similar computations, left to the reader in the book.</p>
+<p><span class="step">Step 3: embedding \(R\).</span> Define \(\iota : R \to Q\) by \(\iota(r) = \frac{rd}{d}\) for any \(d \in D\). It is independent of \(d\) since \(\frac{rd}{d} = \frac{re}{e}\), and it is a ring homomorphism. It is injective because \(\frac{rd}{d} = \frac{0}{d}\) if and only if \(rd^2 = 0\) if and only if \(r = 0\), as \(d^2\) is neither zero nor a zero divisor. Identify \(R\) with \(\iota(R)\).</p>
+<p><span class="step">Step 4: denominators become units.</span> The element \(d \in D\) is represented by \(\frac{de}{e}\) and has inverse \(\frac{e}{de}\). Hence \(\frac{r}{d} = r \cdot d^{-1}\). If \(D = R - \{0\}\), every nonzero element of \(Q\) is invertible and \(Q\) is a field.</p>
+<p><span class="step">Step 5: minimality.</span> Given \(\varphi\), define \(\Phi(rd^{-1}) = \varphi(r)\varphi(d)^{-1}\). If \(rd^{-1} = se^{-1}\) then \(re = sd\), so \(\varphi(r)\varphi(e) = \varphi(s)\varphi(d)\) and the two values agree: \(\Phi\) is well defined. It is a ring homomorphism (a direct check) extending \(\varphi\). If \(\Phi(rd^{-1}) = 0\) then \(\varphi(r) = 0\), so \(r = 0\) because \(\varphi\) is injective. Hence \(\Phi\) is injective.</p>` },
+    { k: 'rem', t: 'A more general construction (localization)', h: String.raw`
+<p>The book returns to this construction in §15.4, where the set \(D\) is allowed to contain zero divisors. Then \(R\) no longer embeds in \(D^{-1}R\) and the equivalence relation has to be modified, but the steps of the proof are the same as for Theorem 15.</p>` },
+    { k: 'def', t: 'Ring of fractions; field of fractions (quotient field)', h: String.raw`
+<p>Let \(R\), \(D\) and \(Q\) be as in Theorem 15.</p>
+<p>(1) The ring \(Q\) is called the <b>ring of fractions</b> of \(D\) with respect to \(R\) and is denoted \(D^{-1}R\).</p>
+<p>(2) If \(R\) is an integral domain and \(D = R - \{0\}\), \(Q\) is called the <b>field of fractions</b> or <b>quotient field</b> of \(R\).</p>` },
+    { k: 'def', t: 'Subfield generated by a subset', h: String.raw`
+<p>If \(A\) is a subset of a field \(F\) (for example a subring of \(F\)), the intersection of all the subfields of \(F\) containing \(A\) is a subfield of \(F\), called the subfield <b>generated</b> by \(A\). It is the smallest subfield of \(F\) containing \(A\): any subfield of \(F\) containing \(A\) contains the subfield generated by \(A\).</p>` },
+    { k: 'cor', n: 'Corollary 16', t: 'The field of fractions is the smallest field containing the domain', h: String.raw`
+<p>Let \(R\) be an integral domain and let \(Q\) be the field of fractions of \(R\). If a field \(F\) contains a subring \(R'\) isomorphic to \(R\), then the subfield of \(F\) generated by \(R'\) is isomorphic to \(Q\).</p>`, pl: 'Proof', p: String.raw`
+<p>Let \(\varphi : R \to R' \subseteq F\) be a ring isomorphism. It is an injective homomorphism from \(R\) into the field \(F\), and it sends each nonzero element of \(R\) to a nonzero element of \(F\), that is, to a unit. By Theorem 15 (with \(D = R - \{0\}\)) it extends to an injective homomorphism \(\Phi : Q \to F\), so \(\Phi(Q)\) is an isomorphic copy of \(Q\) in \(F\) containing \(\varphi(R) = R'\).</p>
+<p>Any subfield of \(F\) containing \(R'\) contains the elements \(\varphi(r_1)\varphi(r_2)^{-1} = \Phi(r_1 r_2^{-1})\) for all \(r_1, r_2 \in R\) with \(r_2 \ne 0\). Every element of \(Q\) is of the form \(r_1 r_2^{-1}\), so any such subfield contains \(\Phi(Q)\). Hence \(\Phi(Q)\) is the subfield of \(F\) generated by \(R'\).</p>` },
+    { k: 'ex', t: 'Fields of fractions (1), (2): fields, the integers, quadratic integer rings', h: String.raw`
+<p>(1) If \(R\) is a field, then its field of fractions is just \(R\) itself.</p>
+<p>(2) The integers \(\Z\) are an integral domain whose field of fractions is the field \(\Q\) of rational numbers. The quadratic integer ring \(\mathcal{O}\) of <a href="#s7-1">§7.1</a> is an integral domain whose field of fractions is the quadratic field \(\Q(\sqrt D)\).</p>` },
+    { k: 'ex', t: String.raw`Fields of fractions (3): the ring \(2\Z\)`, h: String.raw`
+<p>The subring \(2\Z\) of \(\Z\) has no zero divisors (but has no identity). Its field of fractions is also \(\Q\): every rational \(a/b\) equals \(2a/2b\), a quotient of even integers. An identity "appears" in the field of fractions, namely \(2/2\); the element \(2k\) of \(2\Z\) is represented by \(4k/2\).</p>` },
+    { k: 'ex', t: 'Fields of fractions (4): rational functions', h: String.raw`
+<p>If \(R\) is any integral domain, then the polynomial ring \(R[x]\) is also an integral domain. Its field of fractions is the field of <b>rational functions</b> in the variable \(x\) over \(R\): its elements are \(\frac{p(x)}{q(x)}\), where \(p(x), q(x) \in R[x]\) and \(q(x)\) is not the zero polynomial. Taking \(p(x)\) and \(q(x)\) constant shows that it contains the field of fractions of \(R\).</p>
+<p>If \(F\) is a field, the field of rational functions over \(F\) is denoted \(F(x)\). If \(F\) is the field of fractions of the integral domain \(R\), then the field of rational functions over \(R\) is the same as the field of rational functions over \(F\), namely \(F(x)\). For example, with \(R = \Z\) and \(F = \Q\): if \(p(x), q(x) \in \Q[x]\), choose an integer \(N\) (a common denominator of all the coefficients) so that \(Np(x), Nq(x) \in \Z[x]\); then \(\frac{p(x)}{q(x)} = \frac{Np(x)}{Nq(x)}\). So \(\Q[x]\) and \(\Z[x]\) have the same field of fractions.</p>` },
+    { k: 'ex', t: String.raw`Fields of fractions (5): inverting a single element, \(R[1/d]\)`, h: String.raw`
+<p>If \(R\) is any commutative ring with identity and \(d\) is neither zero nor a zero divisor in \(R\), form the ring \(R[1/d]\) by setting \(D = \{1, d, d^2, d^3, \dots\}\) and defining \(R[1/d]\) to be the ring of fractions \(D^{-1}R\). Here \(R\) is the subring of elements of the form \(\frac{r}{1}\). In this way any nonzero element of \(R\) that is not a zero divisor can be inverted in a larger ring containing \(R\). The elements of \(R[1/d]\) look like polynomials in \(1/d\) with coefficients in \(R\), which explains the notation.</p>
+<p>For instance \(\Z[1/6]\) consists of the rationals \(m/6^k\). It contains \(\tfrac12 = \tfrac36\) and \(\tfrac13 = \tfrac26\), and it does not contain \(\tfrac15\).</p>` }
+  ]);
+})();
