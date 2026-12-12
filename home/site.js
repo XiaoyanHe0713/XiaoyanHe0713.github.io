@@ -17,7 +17,9 @@ const watch = get('watch');
 function updateNavigation() {
   header.classList.toggle('raised', window.scrollY > 28);
   const lastPage = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-  const active = lastPage ? sections.at(-1) :
+  // On a tall screen, both Notes and About can land at the same scroll position.
+  const notesAtEnd = location.hash === '#notes' && get('notes').getBoundingClientRect().top >= 48;
+  const active = lastPage ? (notesAtEnd ? get('notes') : sections.at(-1)) :
     sections.filter(section => section.getBoundingClientRect().top <= 105).at(-1);
   links.forEach((link, i) => {
     if (sections[i] === active) link.setAttribute('aria-current', 'location');
@@ -33,6 +35,7 @@ updateNavigation();
 window.addEventListener('scroll', updateNavigation, {passive:true});
 window.addEventListener('resize', updateNavigation);
 window.addEventListener('pageshow', updateNavigation);
+window.addEventListener('hashchange', updateNavigation);
 menu.addEventListener('click', () => {
   showPlayer(false);
   expandMenu(menu.getAttribute('aria-expanded') !== 'true');
