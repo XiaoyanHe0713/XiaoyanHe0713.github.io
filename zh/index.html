@@ -22,7 +22,7 @@
   <link rel="preload" as="image" href="/home/xiaoyan.webp">
   <link rel="preload" as="font" href="/home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home/site.css?v=wallpapers">
+  <link rel="stylesheet" href="/home/site.css?v=timepiece">
   <script src="/home/copy.js?v=wallpapers" defer></script>
   <script src="/home/site.js?v=wallpapers" defer></script>
 </head>
