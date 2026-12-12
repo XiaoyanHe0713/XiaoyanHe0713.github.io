@@ -106,6 +106,53 @@ albums.forEach(button => button.addEventListener('click', () => {
   if (button.getAttribute('aria-pressed') !== 'true') selectAlbum(button);
 }));
 
+// Each conversation topic leads back to one part of the academic site.
+const conversation = get('conversation');
+const line = get('line');
+const greeting = line.textContent;
+const replies = {
+  research: 'The orbment rounded every leg of the route a little too far east. By lunch, the error had carried us halfway across the lake. Now I check which calculations need a few extra digits.',
+  notes: 'Flight paths go in the front. Proofs start at the back. The pages in the middle are for questions I couldn’t answer in class. Those are usually the best ones.',
+  about: 'I brought the Zeiss branch a table of likely arrival times. The receptionist handed me a ticket and said, “Good. Now fly the route and see how close you get.” I’ve been doing both ever since.'
+};
+let lastQuestion;
+function greet() {
+  line.textContent = greeting;
+  get('questions').hidden = false;
+  get('answers').hidden = true;
+}
+document.querySelectorAll('[data-talk]').forEach(trigger => {
+  trigger.addEventListener('click', () => {
+    if (!conversation.showModal) {
+      location.hash = 'about';
+      return;
+    }
+    greet();
+    conversation.showModal();
+  });
+});
+get('questions').addEventListener('click', event => {
+  const question = event.target.closest('[data-answer]');
+  if (!question) return;
+  lastQuestion = question;
+  const key = question.dataset.answer;
+  line.textContent = replies[key];
+  get('questions').hidden = true;
+  get('answers').hidden = false;
+  get('follow').href = '#' + key;
+  get('follow').textContent = 'Open ' + get(key).querySelector('h2').textContent;
+  line.focus({preventScroll:true});
+});
+get('ask-again').addEventListener('click', () => {
+  greet();
+  lastQuestion.focus({preventScroll:true});
+});
+get('follow').addEventListener('click', () => conversation.close());
+get('end-talk').addEventListener('click', () => conversation.close());
+conversation.addEventListener('click', event => {
+  if (event.target === conversation) conversation.close();
+});
+
 // Use the publisher's video. Leave the ordinary link intact for file URLs and
 // older browsers, where YouTube may not receive a usable referrer.
 watch.addEventListener('click', event => {

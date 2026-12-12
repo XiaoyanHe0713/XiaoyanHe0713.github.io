@@ -4,6 +4,10 @@
 
 The homepage lives in `index.html` and `home/`. The latter holds the styles, browser code, original landscape illustration, mathematical diagrams and locally served fonts. Newsreader and DM Sans are distributed under the SIL Open Font License, included in `home/fonts/`.
 
+## The Orbal Mathematician
+
+Xiaoyan’s illustrated counterpart in Liberl is an original fan character inspired by *Trails in the Sky*. The portrait opens three short conversations. Each leads to one of the homepage sections, [Research Quests](https://xiaoyanhe0713.github.io/#research), [Bracer Notebook](https://xiaoyanhe0713.github.io/#notes) or [Guild Profile](https://xiaoyanhe0713.github.io/#about). The Zeiss story is fictional. The academic profile and project links describe Xiaoyan’s own work.
+
 ## Study companions
 
 - [Complex Analysis](https://xiaoyanhe0713.github.io/stein-complex-analysis/) follows Stein and Shakarchi, chapters 1, 2, 3 and 8.

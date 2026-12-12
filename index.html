@@ -12,11 +12,12 @@
   <meta property="og:image" content="https://xiaoyanhe0713.github.io/home/flight.webp">
   <meta property="og:type" content="website">
   <link rel="icon" href="home/compass.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="home/flight.webp">
+  <link rel="preload" as="image" href="home/liberl.webp">
+  <link rel="preload" as="image" href="home/xiaoyan.webp">
   <link rel="preload" as="font" href="home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home/site.css">
-  <script src="home/site.js" defer></script>
+  <link rel="stylesheet" href="home/site.css?v=liberl">
+  <script src="home/site.js?v=liberl" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to content</a>
@@ -24,7 +25,25 @@
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5l12-2v12.5M9 9l12-2"/><ellipse cx="5.8" cy="17.8" rx="3.2" ry="2.7"/><ellipse cx="17.8" cy="15.8" rx="3.2" ry="2.7"/></symbol>
-    <symbol id="i-star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0c1.5 12 4 14.5 16 16-12 1.5-14.5 4-16 16C14.5 20 12 17.5 0 16 12 14.5 14.5 12 16 0Z"/><path stroke-width="1" d="m7 7 18 18m0-18L7 25"/></symbol>
+    <symbol id="i-quest" viewBox="0 0 36 36">
+      <path fill="#ffedc1" d="M4 10V7q0-3 4-3h21l-1 25H8V10z"/>
+      <path fill="#fffaf1" d="M8 29V7q0-3-2-3h23q3 0 3 3v3h-4V7q0-3 2-3M8 7v21"/>
+      <path d="M13 11h10m-10 5h8m-8 5h4"/>
+      <path fill="#ffedc1" d="M26 32H7q-4 0-4-4v-2h19v2q0 4 4 4Z"/>
+      <path fill="#ffdda0" d="m22 26-1 8 4-3 4 3-1-8"/>
+      <circle cx="25" cy="23" r="5.7" fill="#fffcf6"/><path fill="currentColor" stroke="none" d="m25 19 1.2 2.8L29 23l-2.8 1.2L25 27l-1.2-2.8L21 23l2.8-1.2Z"/>
+    </symbol>
+    <symbol id="i-log" viewBox="0 0 36 36">
+      <path fill="#fff8e6" d="M8 3h21v23H8a3 3 0 0 0 0 6h21V3M5 29V6q0-3 3-3"/>
+      <path d="M10 3v23m17 3H8"/><path fill="#ffedc1" d="M16 26h6v8l-3-2-3 2Z"/>
+      <path fill="currentColor" stroke="none" d="m19.5 6 1.8 6.5L27 14l-5.7 1.5L19.5 22l-1.8-6.5L12 14l5.7-1.5Z"/>
+    </symbol>
+    <symbol id="i-guild" viewBox="0 0 36 36">
+      <path fill="#fff4d7" d="m18 2 6 4 7 2-1 13q-1 6-12 13Q7 27 6 21L5 8l7-2Z"/>
+      <path d="m9 11 9-4 9 4-1 9q-1 4-8 9-7-5-8-9Z"/>
+      <path fill="currentColor" stroke="none" d="m18 10 1.8 5 5.2 1-5.2 2-1.8 7-1.8-7-5.2-2 5.2-1z"/>
+    </symbol>
+    <symbol id="i-talk" viewBox="0 0 24 24"><path d="M21.5 11c0 4.8-4.3 8.3-9.5 8.3a12 12 0 0 1-2.6-.3L4 21l1-4.4A7.3 7.3 0 0 1 2.5 11c0-4.6 4.2-8.1 9.5-8.1s9.5 3.5 9.5 8.1Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8Q7 3.5 8.3 4.2L20 11.1q1.5.9 0 1.8L8.3 19.8Q7 20.5 7 19.2Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.8-.24.8-.56v-2.16c-3.25.7-3.93-1.39-3.93-1.39-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.4-1.27.73-1.56-2.59-.29-5.31-1.29-5.31-5.75 0-1.27.46-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2 1.86-.51 3.91-.51 5.83 0 2.21-1.51 3.18-1.2 3.18-1.2.64 1.6.24 2.78.12 3.08.75.82 1.2 1.86 1.2 3.13 0 4.47-2.73 5.45-5.33 5.74.42.36.79 1.07.79 2.16v3.2c0 .32.21.67.8.55A11.6 11.6 0 0 0 12 .7Z"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></symbol>
@@ -41,9 +60,9 @@
       <a class="brand" href="#home" aria-label="Xiaoyan He, home"><img src="home/compass.svg" alt="" width="43" height="43"><span>XH</span></a>
       <nav id="links" aria-label="Main">
         <a href="#home" aria-current="location">Home</a>
-        <a href="#research">Research</a>
-        <a href="#notes">Study notes</a>
-        <a href="#about">About</a>
+        <a href="#research"><span>Research </span>Quests</a>
+        <a href="#notes"><span>Bracer </span>Notebook</a>
+        <a href="#about"><span>Guild </span>Profile</a>
       </nav>
       <div class="actions">
         <div class="music-widget">
@@ -75,7 +94,7 @@
   <main id="main">
     <section class="hero" id="home" aria-labelledby="name">
       <div class="vista" aria-hidden="true">
-        <img src="home/flight.webp" width="1854" height="848" alt="" fetchpriority="high">
+        <img src="home/liberl.webp" width="1854" height="848" alt="" fetchpriority="high">
         <canvas id="glints"></canvas>
       </div>
       <div class="wrap hero-inner">
@@ -84,18 +103,22 @@
           <h1 id="name">Xiaoyan He</h1>
           <p class="bio">I’m a mathematics PhD student working on numerical methods, optimization, and scientific machine learning.</p>
           <div class="cta">
-            <a class="button primary" href="#research">Explore research <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <a class="button primary" href="#research">Explore quests <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
             <a class="button secondary" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
           </div>
         </div>
-        <a id="watch" href="https://www.youtube.com/watch?v=PrIMKm-7ink" aria-haspopup="dialog">
+        <button class="guide" type="button" data-talk aria-label="Talk to Xiaoyan, the Orbal Mathematician" aria-haspopup="dialog" aria-controls="conversation">
+          <img src="home/xiaoyan.webp" width="1024" height="1536" alt="Xiaoyan’s original character in Liberl, holding a teal notebook and wearing a compass on a golden scarf." fetchpriority="high">
+          <span class="talk-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <a id="watch" href="https://www.youtube.com/watch?v=PrIMKm-7ink" aria-label="Watch opening for Trails in the Sky 2nd Chapter" aria-haspopup="dialog">
           <span class="play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span><strong>Watch opening</strong><small>Trails in the Sky 2nd Chapter</small></span>
         </a>
       </div>
     </section>
     <section id="research" class="wrap block" aria-labelledby="work-heading">
       <div class="section-header" id="work-heading">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Selected research</h2>
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-quest"/></svg>Research Quests</h2>
         <a class="more" href="https://github.com/XiaoyanHe0713?tab=repositories">All repositories <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
       </div>
       <div class="studies">
@@ -130,7 +153,7 @@
     </section>
     <section id="notes" aria-labelledby="note-heading">
       <div class="wrap block">
-        <div class="section-header" id="note-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Study notes</h2></div>
+        <div class="section-header" id="note-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>Bracer Notebook</h2></div>
         <div class="library">
           <section class="note-group" aria-labelledby="graduate-coursework">
             <h3 id="graduate-coursework">Graduate coursework</h3>
@@ -166,18 +189,33 @@
       </div>
     </section>
     <section id="about" class="wrap block" aria-labelledby="about-heading">
-      <div class="section-header" id="about-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>About me</h2></div>
+      <div class="section-header" id="about-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-guild"/></svg>Guild Profile</h2></div>
       <div class="background">
-        <div class="story">
-          <p>I study mathematics at Purdue University. One question behind my work is how to tell when a numerical answer is accurate enough to trust.</p>
-          <p>I also build interactive study notes. I like being able to move a point, change a parameter, or try a different example while reading a proof.</p>
+        <article class="guild-card">
+          <div class="guild-scene">
+            <img src="home/xiaoyan.webp" alt="" width="1024" height="1536">
+            <span>Bracer Guild · Zeiss Branch</span>
+          </div>
+          <div class="guild-copy">
+            <p class="topic">My character in Liberl</p>
+            <h3>The Orbal Mathematician</h3>
+            <p>Airship pilots bring Xiaoyan a flight log showing where the ship went and an orbment that insists it went somewhere else.</p>
+            <button class="more" type="button" data-talk aria-haspopup="dialog" aria-controls="conversation"><svg class="icon" aria-hidden="true"><use href="#i-talk"/></svg>Talk to Xiaoyan</button>
+          </div>
+        </article>
+        <div class="academic">
+          <h3>Xiaoyan He</h3>
+          <div class="story">
+            <p>I study mathematics at Purdue University. One question behind my work is how to tell when a numerical answer is accurate enough to trust.</p>
+            <p>I also build interactive study notes. I like being able to move a point, change a parameter, or try a different example while reading a proof.</p>
+          </div>
+          <ol class="schools">
+            <li><h4>Purdue University</h4><p>PhD student in Mathematics</p></li>
+            <li><h4>New York University</h4><p>MS in Scientific Computing</p></li>
+            <li><h4>UC San Diego</h4><p>Double major in Applied Mathematics and Economics</p><p>Undergraduate Research Excellence Award</p></li>
+          </ol>
           <a class="more" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>XiaoyanHe0713 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
         </div>
-        <ol class="schools">
-          <li><h3>Purdue University</h3><p>PhD student in Mathematics</p></li>
-          <li><h3>New York University</h3><p>MS in Scientific Computing</p></li>
-          <li><h3>UC San Diego</h3><p>Double major in Applied Mathematics and Economics</p><p>Undergraduate Research Excellence Award</p></li>
-        </ol>
       </div>
     </section>
   </main>
@@ -185,6 +223,24 @@
     <span><img src="home/compass.svg" width="28" height="28" alt="">© Xiaoyan He</span>
     <a href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
   </div></footer>
+  <dialog id="conversation" aria-labelledby="speaker" aria-describedby="line">
+    <button type="button" id="end-talk" class="tool" aria-label="Close conversation" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="scene" aria-hidden="true"><img src="home/xiaoyan.webp" alt="" width="1024" height="1536"></div>
+    <div class="dialogue">
+      <p class="topic">Zeiss · Orbal Mathematician</p>
+      <h2 id="speaker">Xiaoyan He</h2>
+      <p id="line" tabindex="-1">The guild sent me to find a missing airship. Turns out it was tied up at the dock. Only my map had lost it.</p>
+      <div id="questions">
+        <button type="button" data-answer="research">How did a map lose an airship?</button>
+        <button type="button" data-answer="notes">What’s in your notebook?</button>
+        <button type="button" data-answer="about">Why did you join the guild?</button>
+      </div>
+      <div id="answers" hidden>
+        <a id="follow" href="#research">View Research Quests</a>
+        <button type="button" id="ask-again">Ask another question</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="theater" aria-labelledby="movie-title">
     <div class="controls">
       <h2 id="movie-title">Trails in the Sky 2nd Chapter</h2>
