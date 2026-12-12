@@ -205,6 +205,21 @@ const homeCopy = {
     "MA 16200 · 微积分 II",
     "MA 16200 · 微積分学 II"
   ],
+  privateNotes: [
+    "Private notes",
+    "私人笔记",
+    "非公開ノート"
+  ],
+  laplacian: [
+    "Ubiquitous Laplacian",
+    "无处不在的拉普拉斯算子",
+    "至る所に現れるラプラシアン"
+  ],
+  laplacianText: [
+    "Enter the password on the next page to read these notes.",
+    "请在下一页输入密码，解锁笔记。",
+    "次のページでパスワードを入力すると、ノートを読めます。"
+  ],
   calculus: [
     "Calculus Atlas",
     "微积分图谱",

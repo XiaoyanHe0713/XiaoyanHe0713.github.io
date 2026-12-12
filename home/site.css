@@ -1,9 +1,9 @@
 @font-face{font-family:Newsreader;src:url(fonts/newsreader.woff2) format("woff2");font-weight:400 650;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(fonts/dm-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Noto Sans SC";src:url(fonts/notosanssc.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Noto Sans JP";src:url(fonts/notosansjp.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Noto Serif SC";src:url(fonts/notoserifsc.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Noto Serif JP";src:url(fonts/notoserifjp.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url(fonts/notosanssc.woff2?v=laplacian) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans JP";src:url(fonts/notosansjp.woff2?v=laplacian) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Serif SC";src:url(fonts/notoserifsc.woff2?v=laplacian) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Serif JP";src:url(fonts/notoserifjp.woff2?v=laplacian) format("woff2");font-weight:400 700;font-display:swap}
 :root{
   --ink:#102f48;--blue:#11436e;--body:#42586a;--gold:#b17b32;--paper:#fffcf6;
   --line:#e1ddd1;--serif:Newsreader,Georgia,serif;--bar:86px;--edge:7.6vw;
@@ -205,6 +205,14 @@ h3,h4{font-size:clamp(26px,2vw,32px);letter-spacing:-.02em;font-weight:545}
 .cover .icon{width:57%;height:auto;aspect-ratio:1;stroke-width:1.4}
 .complex .cover{background:#28668d}
 .algebra .cover{background:#77669c}
+.laplacian .cover{background:#94465a}
+.laplacian .by{display:flex;align-items:center;gap:5px}
+.laplacian .by .icon{width:1.1em;height:1.1em;stroke-width:2}
+@media (min-width:1100px){
+  .note-group:first-child{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3%}
+  .note-group:first-child .book{grid-template-columns:clamp(46px,4.2vw,60px) minmax(0,1fr) 15px;gap:clamp(12px,1.1vw,17px)}
+  .note-group:first-child h4{font-size:clamp(23px,1.85vw,29px)}
+}
 .atlas .cover{background:#217364}
 .econ .cover{background:#ab5d3d}
 .book h4{margin:6px 0 7px}

@@ -22,8 +22,8 @@
   <link rel="preload" as="image" href="/home/xiaoyan.webp">
   <link rel="preload" as="font" href="/home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home/site.css?v=timepiece">
-  <script src="/home/copy.js?v=wallpapers" defer></script>
+  <link rel="stylesheet" href="/home/site.css?v=laplacian">
+  <script src="/home/copy.js?v=laplacian" defer></script>
   <script src="/home/site.js?v=wallpapers" defer></script>
 </head>
 <body>
@@ -62,6 +62,11 @@
     <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-complex" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M1 20h38M20 1v38m0-19 10-11M26 20a6 6 0 0 0-2-4"/><circle cx="30" cy="9" r="2" fill="currentColor"/></symbol>
     <symbol id="i-algebra" viewBox="0 0 40 40"><path d="m20 4 15 16-15 16L5 20ZM20 4v32M5 20h30"/><g fill="currentColor"><circle cx="20" cy="4" r="2"/><circle cx="20" cy="36" r="2"/><circle cx="5" cy="20" r="2"/><circle cx="35" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></g></symbol>
+    <symbol id="i-laplacian" viewBox="0 0 40 40">
+      <path d="M20 8v24M8 20h24"/><circle cx="20" cy="20" r="5.5" fill="currentColor"/>
+      <circle cx="20" cy="5.5" r="3"/><circle cx="20" cy="34.5" r="3"/><circle cx="5.5" cy="20" r="3"/><circle cx="34.5" cy="20" r="3"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/></symbol>
     <symbol id="i-atlas" viewBox="0 0 40 40"><path d="M7 3v31h31M3 29C14 29 17 3 23 6S28 22 38 22M13 34V23m5 11V14m5 20V7m5 27V13m5 21V21"/></symbol>
     <symbol id="i-econ" viewBox="0 0 40 40"><path d="M5 3v31h32M9 7q7 20 27 20M9 29Q27 25 34 6M20 20v14M5 20h15"/><circle cx="20" cy="20" r="2" fill="currentColor"/></symbol>
   </svg>
@@ -193,6 +198,15 @@
             <a class="book algebra" href="/dummit-abstract-algebra/">
               <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-algebra"/></svg></span>
               <div><p class="by">Dummit &amp; Foote</p><h4 data-t="algebra">抽象代数学</h4><p data-t="algebraText">部分群束を調べたり、乗積表を剰余類ごとに色分けしたりしながら、ガロア理論まで学べます。</p></div>
+              <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
+            </a>
+            <a class="book laplacian" href="https://xiaoyanhe0713.github.io/ubiquitous-laplacian/">
+              <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-laplacian"/></svg></span>
+              <div>
+                <p class="by"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="privateNotes">非公開ノート</span></p>
+                <h4 data-t="laplacian">至る所に現れるラプラシアン</h4>
+                <p data-t="laplacianText">次のページでパスワードを入力すると、ノートを読めます。</p>
+              </div>
               <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
             </a>
           </section>
