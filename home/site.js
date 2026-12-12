@@ -39,6 +39,7 @@ function translatePage(index) {
     else a.removeAttribute('aria-current');
   });
   const canonical = document.querySelector('link[rel=canonical]');
+  if (!get('art-controls').hidden) labelArtwork();
   canonical.href = new URL(localePaths[index],canonical.href).href;
   document.querySelector('meta[property="og:url"]').content = canonical.href;
   document.querySelector('meta[property="og:locale"]').content = ['en_US','zh_CN','ja_JP'][index];
@@ -261,61 +262,83 @@ window.addEventListener('pagehide', () => {
   if (theater.open) theater.close();
 });
 
-// Refracted light on the lake and a brief scattering of windblown petals.
-// No animation loop once the scene settles or when reduced motion is requested.
-function animateArrival() {
-  const canvas = get('glints');
-  const ctx = canvas.getContext('2d');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!ctx || motion.matches || location.hash && location.hash !== '#home') return;
-  const box = canvas.getBoundingClientRect();
-  const dpr = Math.min(devicePixelRatio, 2);
-  const w = box.width, h = box.height;
-  canvas.width = w*dpr;
-  canvas.height = h*dpr;
-  ctx.scale(dpr,dpr);
-  const start = performance.now();
-  const glints = Array.from({length:46}, () => ({
-    x:w*(.26+.47*Math.random()),y:h*(.862+.068*Math.random()),
-    size:2+Math.random()*5,delay:Math.random()*3.6
-  }));
-  const petals = Array.from({length:27}, () => ({
-    x:w*(.22+Math.random()*.86), y:h*(.02+.73*Math.random()),
-    v: .014 + Math.random()*.034, size:1.3+Math.random()*3.4, angle:Math.random()*6
-  }));
-  function render(now) {
-    ctx.clearRect(0,0,w,h);
-    const t = (now-start)/1000;
-    if (t>4.8 || motion.matches || document.hidden || scrollY>h) return;
-    ctx.fillStyle='#fff';
-    for (const p of glints) {
-      const u=t-p.delay;
-      if(u<0 || u>1.15) continue;
-      const r=p.size*Math.sin(Math.PI*u/1.15);
-      ctx.save();
-      ctx.translate(p.x+u*2,p.y);
-      ctx.beginPath();
-      ctx.moveTo(0,-r*1.4);
-      ctx.quadraticCurveTo(.12*r,-.12*r,r*1.5,0);
-      ctx.quadraticCurveTo(.12*r,.12*r,0,r*1.4);
-      ctx.quadraticCurveTo(-.12*r,.12*r,-r*1.5,0);
-      ctx.quadraticCurveTo(-.12*r,-.12*r,0,-r*1.4);
-      ctx.fill();
-      ctx.restore();
-    }
-    for(const p of petals){
-      ctx.save();
-      const a=p.angle+t*2;
-      ctx.globalAlpha=.88*Math.min(t*2,1,4.8-t);
-      ctx.translate(p.x-w*p.v*t,p.y+h*.037*t+9*Math.sin(a));
-      ctx.rotate(p.angle+1.25*t);
-      ctx.beginPath();
-      ctx.ellipse(0,0,p.size*1.75,p.size*(.17+.36*Math.abs(Math.cos(a))),0,0,Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-    }
-    requestAnimationFrame(render);
-  }
-  requestAnimationFrame(render);
+// The first frame is also in the static HTML. Fetch the others only on demand.
+const wallpaper = get('wallpaper');
+const artView = get('art-view');
+const artList = [
+  ['sunset', wallpaper.firstElementChild.src],
+  ['blueSky', '/home/wallpapers/sora1st-scaled.webp'],
+  ['maple', '/home/wallpapers/cal-w2211-m.webp'],
+  ['clock', '/home/wallpapers/cal-w2207-m.webp'],
+  ['garage', '/home/wallpapers/dl_cal-w2203-m.webp'],
+  ['panels', '/home/wallpapers/IMG_0167.webp'],
+  ['anniversary', '/home/wallpapers/cal-h2603-m.webp'],
+  ['ensemble', '/home/wallpapers/cal-h2606-m.webp']
+];
+let displayedArt = 0;
+let requestedArt = 0;
+let artRequest = 0;
+const twoDigits = n => String(n).padStart(2,'0');
+function labelArtwork() {
+  const number = twoDigits(displayedArt + 1);
+  const total = twoDigits(artList.length);
+  const label = number + ' / ' + total + ' · ' + t(artList[displayedArt][0]);
+  get('art-number').textContent = number;
+  get('art-total').textContent = total;
+  get('art-controls').style.setProperty('--progress', (displayedArt + 1) * 100 / artList.length + '%');
+  get('art-status').textContent = get('art-name').textContent = label;
 }
-animateArrival();
+async function stepArtwork(direction) {
+  requestedArt = (requestedArt + direction + artList.length) % artList.length;
+  const ticket = ++artRequest;
+  const [key,url] = artList[requestedArt];
+  const next = new Image();
+  next.alt = '';
+  next.draggable = false;
+  next.dataset.art = key;
+  next.src = url;
+  try {
+    await next.decode();
+  } catch {
+    if (ticket === artRequest) {
+      get('art-status').textContent = get('art-name').textContent = t('artError');
+    }
+    return;
+  }
+  // Fast clicks can finish downloading in the opposite order.
+  if (ticket !== artRequest) return;
+  displayedArt = requestedArt;
+  const old = wallpaper.lastElementChild;
+  old.getAnimations?.().forEach(animation => animation.finish());
+  wallpaper.append(next);
+  if (!artView.open && next.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fade = next.animate([{opacity:0},{opacity:1}], {duration:380,easing:'ease-out'});
+    fade.onfinish = () => old.remove();
+  } else {
+    old.remove();
+  }
+  if (artView.open) get('art-image').src = next.src;
+  labelArtwork();
+}
+wallpaper.disabled = false;
+get('art-controls').hidden = false;
+labelArtwork();
+wallpaper.addEventListener('click', () => stepArtwork(1));
+document.querySelectorAll('[data-step]').forEach(button => {
+  button.addEventListener('click', () => stepArtwork(Number(button.dataset.step)));
+});
+function artKeys(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    stepArtwork(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+}
+[wallpaper,get('art-controls'),artView].forEach(el => el.addEventListener('keydown',artKeys));
+get('art-expand').hidden = !artView.showModal;
+get('art-expand').addEventListener('click', () => {
+  get('art-image').src = wallpaper.lastElementChild.src;
+  artView.showModal();
+});
+get('art-close').addEventListener('click', () => artView.close());
+artView.addEventListener('close', () => get('art-image').removeAttribute('src'));

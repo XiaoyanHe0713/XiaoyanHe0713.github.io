@@ -481,5 +481,19 @@ const homeCopy = {
     "数値計算法と科学機械学習の研究、数学と経済学の対話型学習ノート。"
   ],
   movieId: ["PrIMKm-7ink", "n0sVP5aKjNQ", "6NiqCCKaed4"],
+  art: ["Background pictures", "背景图", "背景ギャラリー"],
+  nextArt: ["Next picture", "下一张背景图", "次の背景へ"],
+  prevArt: ["Previous picture", "上一张背景图", "前の背景へ"],
+  expandArt: ["View full picture", "查看完整图片", "画像全体を表示"],
+  closeArt: ["Close picture", "关闭图片", "画像を閉じる"],
+  artError: ["Picture unavailable. Try another.", "图片无法加载，请试试下一张。", "画像を読み込めません。別の画像をお試しください。"],
+  sunset: ["Airship at sunset", "夕阳下的飞行船", "夕暮れの飛行船"],
+  blueSky: ["Under a blue sky", "蓝天之下", "青空の下で"],
+  maple: ["Crimson maple leaves", "红枫", "紅葉"],
+  clock: ["The great clock", "巨钟", "大時計"],
+  garage: ["Outside the garage", "车库前的合影", "ガレージの前で"],
+  panels: ["Zemuria in black and white", "黑白的塞姆利亚", "モノクロのゼムリア"],
+  anniversary: ["Falcom’s 45th anniversary", "Falcom 45 周年", "ファルコム45周年"],
+  ensemble: ["Gathering of heroes", "英雄齐聚", "英雄たちの集い"],
 };
 if (typeof module !== 'undefined') module.exports = homeCopy;

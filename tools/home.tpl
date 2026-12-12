@@ -18,19 +18,21 @@
   <meta property="og:image" content="https://xiaoyanhe0713.github.io/home/flight.webp">
   <meta property="og:type" content="website">
   <link rel="icon" href="/home/compass.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="/home/liberl.webp">
+  <link rel="preload" as="image" href="/home/wallpapers/cal-h2601-m.webp">
   <link rel="preload" as="image" href="/home/xiaoyan.webp">
   <link rel="preload" as="font" href="/home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home/site.css?v=languages">
-  <script src="/home/copy.js?v=languages" defer></script>
-  <script src="/home/site.js?v=languages" defer></script>
+  <link rel="stylesheet" href="/home/site.css?v=wallpapers">
+  <script src="/home/copy.js?v=wallpapers" defer></script>
+  <script src="/home/site.js?v=wallpapers" defer></script>
 </head>
 <body>
   <a href="#main" class="skip" data-t="skip">{{skip}}</a>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5l12-2v12.5M9 9l12-2"/><ellipse cx="5.8" cy="17.8" rx="3.2" ry="2.7"/><ellipse cx="17.8" cy="15.8" rx="3.2" ry="2.7"/></symbol>
     <symbol id="i-quest" viewBox="0 0 36 36">
@@ -111,13 +113,18 @@
   </header>
   <main id="main">
     <section class="hero" id="home" aria-labelledby="name">
-      <div class="vista" aria-hidden="true">
-        <img src="/home/liberl.webp" width="1854" height="848" alt="" fetchpriority="high">
-        <canvas id="glints"></canvas>
-      </div>
+      <button type="button" class="vista" id="wallpaper" data-aria-label="nextArt" aria-label="{{nextArt}}" disabled>
+        <img src="/home/wallpapers/cal-h2601-m.webp" width="3840" height="2160" alt="" fetchpriority="high" draggable="false">
+      </button>
       <div class="wrap hero-inner">
         <div class="intro">
-          <p class="kicker"><span aria-hidden="true"></span><span data-t="purdue">{{purdue}}</span></p>
+          <div class="identity">
+            <button class="guide" type="button" data-talk data-aria-label="talkLabel" aria-label="{{talkLabel}}" data-title="talk" title="{{talk}}" aria-haspopup="dialog" aria-controls="conversation">
+              <span class="portrait"><img src="/home/xiaoyan.webp" width="1024" height="1536" data-alt="portrait" alt="{{portrait}}" fetchpriority="high"></span>
+              <span class="talk-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <p class="kicker"><span aria-hidden="true"></span><span data-t="purdue">{{purdue}}</span></p>
+          </div>
           <h1 id="name">Xiaoyan He</h1>
           <p class="bio" data-t="bio">{{bio}}</p>
           <div class="cta">
@@ -125,10 +132,13 @@
             <a class="button secondary" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
           </div>
         </div>
-        <button class="guide" type="button" data-talk data-aria-label="talkLabel" aria-label="{{talkLabel}}" aria-haspopup="dialog" aria-controls="conversation">
-          <img src="/home/xiaoyan.webp" width="1024" height="1536" data-alt="portrait" alt="{{portrait}}" fetchpriority="high">
-          <span class="talk-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        </button>
+        <div class="art-controls" id="art-controls" role="group" data-aria-label="art" aria-label="{{art}}" hidden>
+          <button type="button" data-step="-1" data-aria-label="prevArt" aria-label="{{prevArt}}" data-title="prevArt" title="{{prevArt}}"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+          <span class="art-index" aria-hidden="true"><b id="art-number">01</b><i></i><span id="art-total">08</span></span>
+          <button type="button" data-step="1" data-aria-label="nextArt" aria-label="{{nextArt}}" data-title="nextArt" title="{{nextArt}}"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+          <button id="art-expand" type="button" data-aria-label="expandArt" aria-label="{{expandArt}}" data-title="expandArt" title="{{expandArt}}" aria-haspopup="dialog" aria-controls="art-view"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+          <span class="sr-only" role="status" id="art-status"></span>
+        </div>
         <a id="watch" href="https://www.youtube.com/watch?v={{movieId}}" data-aria-label="playMovie" aria-label="{{playMovie}}" aria-haspopup="dialog">
           <span class="play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span><strong data-t="watch">{{watch}}</strong><small data-t="remake">{{remake}}</small></span>
         </a>
@@ -257,6 +267,17 @@
         <a id="follow" href="#research" data-t="toResearch">{{toResearch}}</a>
         <button type="button" id="ask-again" data-t="again">{{again}}</button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="art-view" data-aria-label="art" aria-label="{{art}}">
+    <button type="button" id="art-close" data-aria-label="closeArt" aria-label="{{closeArt}}" data-title="closeArt" title="{{closeArt}}" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button type="button" class="art-full" data-step="1" data-aria-label="nextArt" aria-label="{{nextArt}}">
+      <img alt="" id="art-image" draggable="false">
+    </button>
+    <div class="art-caption">
+      <button type="button" data-step="-1" data-aria-label="prevArt" aria-label="{{prevArt}}"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <span class="art-info"><span id="art-name" role="status"></span><small>© Nihon Falcom Corporation</small></span>
+      <button type="button" data-step="1" data-aria-label="nextArt" aria-label="{{nextArt}}"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </dialog>
   <dialog id="theater" aria-labelledby="movie-title">

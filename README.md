@@ -14,6 +14,12 @@ Edit `tools/home.tpl` and `home/copy.js`, then run `node tools/build-home.cjs` a
 
 Xiaoyan’s illustrated counterpart in Liberl is an original fan character inspired by *Trails in the Sky*. The portrait opens three short conversations. Each leads to one of the homepage sections, [Research Quests](https://xiaoyanhe0713.github.io/#research), [Bracer Notebook](https://xiaoyanhe0713.github.io/#notes) or [Guild Profile](https://xiaoyanhe0713.github.io/#about). The Zeiss story is fictional. The academic profile and project links describe Xiaoyan’s own work.
 
+## Background gallery
+
+Click or tap the banner artwork to advance through eight images. The arrow buttons move in either direction. The expand button shows each full illustration without cropping. The left and right arrow keys work while the artwork or gallery controls have focus. Escape closes the full view.
+
+The supplied WebP illustrations in `home/wallpapers/` are © Nihon Falcom Corporation. They are displayed as supplied, with responsive framing in CSS. The initial sunset scene is in `tools/home.tpl` and the display order is in `home/site.js`. Changing languages keeps the selected image. Reloading starts at the sunset again.
+
 ## Study companions
 
 - [Complex Analysis](https://xiaoyanhe0713.github.io/stein-complex-analysis/) follows Stein and Shakarchi, chapters 1, 2, 3 and 8.
