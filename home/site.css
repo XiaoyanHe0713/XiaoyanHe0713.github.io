@@ -1,5 +1,9 @@
 @font-face{font-family:Newsreader;src:url(fonts/newsreader.woff2) format("woff2");font-weight:400 650;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(fonts/dm-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url(fonts/notosanssc.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans JP";src:url(fonts/notosansjp.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Serif SC";src:url(fonts/notoserifsc.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Serif JP";src:url(fonts/notoserifjp.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{
   --ink:#102f48;--blue:#11436e;--body:#42586a;--gold:#b17b32;--paper:#fffcf6;
   --line:#e1ddd1;--serif:Newsreader,Georgia,serif;--bar:86px;--edge:7.6vw;
@@ -32,7 +36,7 @@ img,iframe{display:block;border:0}
 .brand span{padding-top:.185em}
 .brand img{transition:transform .6s ease}
 .brand:hover img{transform:rotate(45deg)}
-nav{gap:clamp(22px,2.7vw,45px);position:absolute;left:48.5%;transform:translateX(-50%)}
+nav{gap:clamp(22px,2.7vw,45px)}
 nav a{position:relative;padding:10px 0;font-size:15px;font-weight:600;white-space:nowrap}
 nav a:after{content:"";position:absolute;inset:auto 1px 4px;height:2px;border-radius:2px;background:var(--blue);transform:scaleX(0);transition:transform .22s}
 nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
@@ -46,6 +50,22 @@ nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
 #music-toggle[aria-checked=true] span{background:#106955}
 #music-toggle[aria-checked=true] span:before{transform:translateX(15px)}
 #menu{display:none}
+.actions{gap:12px}
+#languages{position:relative;font-size:14px;font-weight:620;line-height:1.25}
+#languages summary{display:flex;align-items:center;gap:6px;padding:0 12px;height:43px;list-style:none;cursor:pointer;background:#ffffffb5;border:1px solid #fffa;box-shadow:0 2px 10px #0f426610;border-radius:30px;white-space:nowrap}
+#languages summary::-webkit-details-marker{display:none}
+#languages summary:hover,#languages[open] summary{background:#fffffff5}
+#languages summary .icon{width:18px;height:18px}
+#languages summary .chevron{width:13px;height:13px;stroke-width:2}
+#languages[open] .chevron{transform:rotate(180deg)}
+.raised #languages summary,.expanded #languages summary{border-color:#d1dbe1;box-shadow:none}
+.language-list{position:absolute;right:0;top:calc(100% + 10px);z-index:2;min-width:162px;border:1px solid #d4dfe4;border-radius:15px;padding:6px;background:#fffef9;box-shadow:0 9px 34px #122e492a}
+.language-list a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 13px;min-height:42px;border-radius:9px}
+.language-list a[aria-current]{background:#e5eff6;color:var(--blue)}
+.language-list a[aria-current]:after{content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.language-list a:hover{background:#faf0d7}
+.language-list a:lang(zh){font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.language-list a:lang(ja){font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
 
 /* Hero */
 .hero{position:relative;isolation:isolate;background:#d1eafe;overflow:hidden}
@@ -56,8 +76,8 @@ nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
 .hero-inner{position:relative;display:flex;align-items:center;height:clamp(588px,46.35vw,875px);padding-top:26px}
 .intro{position:relative;width:49%}
 .kicker,.topic{display:flex;align-items:center;gap:14px;text-transform:uppercase;font-weight:700;color:#235577;letter-spacing:.17em;font-size:clamp(12px,.94vw,14px);line-height:1.5}
-.kicker span{display:block;background:#ae7833;width:46px;height:1.5px;position:relative;margin-right:2px}
-.kicker span:after{content:"";position:absolute;width:8px;height:8px;background:#ac752e;top:50%;right:0;transform:translateY(-50%) rotate(45deg)}
+.kicker span:first-child{display:block;background:#ae7833;width:46px;height:1.5px;position:relative;margin-right:2px}
+.kicker span:first-child:after{content:"";position:absolute;width:8px;height:8px;background:#ac752e;top:50%;right:0;transform:translateY(-50%) rotate(45deg)}
 h1,h2,h3,h4{font-family:var(--serif);line-height:1.08;font-weight:520;text-wrap:balance}
 h1{font-size:clamp(78px,7.65vw,124px);letter-spacing:-.052em;margin:.165em 0 .065em -.032em;line-height:.99;font-weight:500}
 .bio{font-size:clamp(17px,1.39vw,22px);max-width:24em;line-height:1.56;color:#203e53;letter-spacing:-.01em;font-weight:450;text-wrap:pretty}
@@ -126,7 +146,7 @@ h3,h4{font-size:clamp(26px,2vw,32px);letter-spacing:-.02em;font-weight:545}
 .econ .cover{background:#ab5d3d}
 .book h4{margin:6px 0 7px}
 .book p.by{font-size:13px;color:#51697b;font-weight:570;line-height:1.4}
-.book>.icon{width:17px;height:17px;margin-top:4px}
+.book>.icon{width:17px;max-width:100%;height:17px;margin-top:4px}
 .book:hover h4{color:#11618c}
 .fine{font-size:13px;color:#526774;margin-top:36px}
 .background{display:grid;grid-template-columns:42% 1fr;gap:7%;align-items:center}
@@ -230,7 +250,7 @@ html:has(dialog[open]){overflow:hidden}
   .guide{left:44%}
   #watch{right:calc(650px - 43vw)}
 }
-@media (min-width:761px) and (max-width:985px){nav a span{display:none}}
+@media (min-width:761px) and (max-width:985px){nav a span:first-child{display:none}}
 @media (max-width:1150px){
   :root{--edge:6vw;--bar:78px}
   .hero-inner{height:clamp(515px,52vw,570px);padding-top:14px}
@@ -298,7 +318,7 @@ html:has(dialog[open]){overflow:hidden}
   .intro{width:100%}
   h1{font-size:clamp(55px,13.8vw,82px);margin:.25em 0 .11em -.03em}
   .kicker{font-size:11px}
-  .kicker span{width:30px}
+  .kicker span:first-child{width:30px}
   .bio{font-size:clamp(16px,3.45vw,18px);max-width:25em}
   .cta{gap:12px;margin-top:22px}
   .button{height:46px;font-size:14px;padding-inline:1.24em}
@@ -375,4 +395,64 @@ html:has(dialog[open]){overflow:hidden}
   .dialogue h2{font-size:29px;margin:5px 0 10px;padding-bottom:6px}
   #line{font-size:17px;line-height:1.34}
   #questions button,#answers>*{padding:8px 10px;font-size:13px;gap:9px}
+}
+
+/* Text metrics and line breaks for the local CJK typefaces. */
+html:lang(zh){--cjk:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--serif:Newsreader,"Noto Serif SC","Songti SC",serif}
+html:lang(ja){--cjk:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;--serif:Newsreader,"Noto Serif JP","Yu Mincho",serif}
+html:not(:lang(en)){font-family:"DM Sans",var(--cjk);line-break:strict;word-break:normal}
+html:not(:lang(en)) .note-group h3{font-family:"DM Sans",var(--cjk);letter-spacing:.05em;font-size:14px}
+html:not(:lang(en)) :is(.section-header h2,.book h4,.study h3,.guild-copy h3,.schools h4,.controls h2,.controls h3){letter-spacing:.005em;line-height:1.4;font-weight:630}
+html:not(:lang(en)) .section-header h2{font-size:clamp(30px,2.95vw,45px)}
+html:not(:lang(en)) .section-header h2 .icon{margin-top:0}
+html:not(:lang(en)) .kicker{letter-spacing:.1em;font-size:15px}
+html:not(:lang(en)) .bio{line-height:1.8;max-width:23em;text-wrap:balance}
+html:lang(ja) .bio{word-break:keep-all;overflow-wrap:anywhere}
+html:not(:lang(en)) :is(.topic,.guild-scene span){letter-spacing:.06em;font-size:13px}
+html:not(:lang(en)) :is(.study h3,.book h4,.guild-copy h3){font-size:clamp(21px,1.7vw,26px)}
+html:not(:lang(en)) :is(.study-copy p:not(.topic),.book p:not(.by),.story p,.guild-copy p:not(.topic),.schools p){line-height:1.85}
+html:not(:lang(en)) .schools h4{font-size:20px}
+html:not(:lang(en)) .schools li:before{top:10px}
+html:not(:lang(en)) .schools li:not(:last-child):after{top:23px;bottom:-30px}
+html:not(:lang(en)) .controls :is(h2,h3){font-size:21px}
+html:not(:lang(en)) #line{font-size:18px;line-height:1.75}
+html:not(:lang(en)) #watch strong{font-size:14px}
+@media (max-width:1050px){
+  .actions{gap:8px}
+  #languages summary{gap:5px;font-size:13px;padding-inline:10px}
+  nav{gap:18px}
+  html:not(:lang(en)) .guild-scene span{font-size:12px}
+}
+@media (min-width:761px) and (max-width:850px), (max-width:450px){
+  #music-show [data-t]{display:none}
+  #music-show{padding-inline:11px 2px}
+  #music-toggle{padding-inline:6px 11px}
+}
+@media (max-width:760px){
+  .language-list{right:50%;transform:translateX(50%)}
+  #languages summary{height:40px}
+  .expanded nav{gap:0}
+  html:not(:lang(en)) .bio{max-width:25em}
+  html:not(:lang(en)) .kicker{font-size:13px}
+  html:not(:lang(en)) .section-header h2{font-size:clamp(23px,6.5vw,30px)}
+  html:not(:lang(en)) #line{font-size:16px;line-height:1.65}
+  html:not(:lang(en)) .controls :is(h2,h3){font-size:18px}
+  html:not(:lang(en)) .dialogue .topic{padding:0;font-size:12px}
+}
+@media (max-width:400px){
+  .actions{gap:5px}
+  #languages summary{padding-inline:9px}
+  #languages summary .chevron{display:none}
+  #languages summary .icon{width:16px}
+  html:not(:lang(en)) #watch strong{font-size:12px}
+}
+@media (max-width:355px){
+  .brand{font-size:25px;gap:3px}
+  .brand img{width:31px;height:31px}
+  #languages summary{width:40px;justify-content:center}
+  #languages summary .icon{width:19px;height:19px}
+  #languages summary [data-t]{display:none}
+  .language-list{right:auto;left:-48px;transform:none}
+  html:not(:lang(en)) .dialogue .topic{font-size:11px}
+  html:not(:lang(en)) #line{font-size:15px}
 }

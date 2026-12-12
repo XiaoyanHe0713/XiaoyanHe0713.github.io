@@ -3,27 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Xiaoyan He · Mathematics at Purdue University</title>
-  <meta name="description" content="Xiaoyan He, mathematics PhD student at Purdue University. Research in scientific computing, numerical optimization and machine learning, with interactive study notes.">
+  <title data-t="title">Xiaoyan He · Mathematics at Purdue University</title>
+  <meta name="description" data-content="description" content="Xiaoyan He, mathematics PhD student at Purdue University. Research in scientific computing, numerical optimization and machine learning, with interactive study notes.">
   <meta name="theme-color" content="#f8fbfd">
   <link rel="canonical" href="https://xiaoyanhe0713.github.io/">
-  <meta property="og:title" content="Xiaoyan He · Mathematics at Purdue University">
-  <meta property="og:description" content="Research in numerical methods and scientific machine learning, plus interactive notes on mathematics and economics.">
+  <link rel="alternate" hreflang="en" href="https://xiaoyanhe0713.github.io/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://xiaoyanhe0713.github.io/zh/">
+  <link rel="alternate" hreflang="ja" href="https://xiaoyanhe0713.github.io/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://xiaoyanhe0713.github.io/">
+  <meta property="og:url" content="https://xiaoyanhe0713.github.io/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" data-content="title" content="Xiaoyan He · Mathematics at Purdue University">
+  <meta property="og:description" data-content="share" content="Research in numerical methods and scientific machine learning, plus interactive notes on mathematics and economics.">
   <meta property="og:image" content="https://xiaoyanhe0713.github.io/home/flight.webp">
   <meta property="og:type" content="website">
-  <link rel="icon" href="home/compass.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="home/liberl.webp">
-  <link rel="preload" as="image" href="home/xiaoyan.webp">
-  <link rel="preload" as="font" href="home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="font" href="home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home/site.css?v=liberl">
-  <script src="home/site.js?v=liberl" defer></script>
+  <link rel="icon" href="/home/compass.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="/home/liberl.webp">
+  <link rel="preload" as="image" href="/home/xiaoyan.webp">
+  <link rel="preload" as="font" href="/home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home/site.css?v=languages">
+  <script src="/home/copy.js?v=languages" defer></script>
+  <script src="/home/site.js?v=languages" defer></script>
 </head>
 <body>
-  <a href="#main" class="skip">Skip to content</a>
+  <a href="#main" class="skip" data-t="skip">Skip to content</a>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5l12-2v12.5M9 9l12-2"/><ellipse cx="5.8" cy="17.8" rx="3.2" ry="2.7"/><ellipse cx="17.8" cy="15.8" rx="3.2" ry="2.7"/></symbol>
     <symbol id="i-quest" viewBox="0 0 36 36">
       <path fill="#ffedc1" d="M4 10V7q0-3 4-3h21l-1 25H8V10z"/>
@@ -57,36 +65,46 @@
   </svg>
   <header id="masthead">
     <div class="bar wrap">
-      <a class="brand" href="#home" aria-label="Xiaoyan He, home"><img src="home/compass.svg" alt="" width="43" height="43"><span>XH</span></a>
-      <nav id="links" aria-label="Main">
-        <a href="#home" aria-current="location">Home</a>
-        <a href="#research"><span>Research </span>Quests</a>
-        <a href="#notes"><span>Bracer </span>Notebook</a>
-        <a href="#about"><span>Guild </span>Profile</a>
+      <a class="brand" href="#home" data-aria-label="brand" aria-label="Xiaoyan He, home"><img src="/home/compass.svg" alt="" width="43" height="43"><span>XH</span></a>
+      <nav id="links" data-aria-label="nav" aria-label="Main">
+        <a href="#home" aria-current="location" data-t="home">Home</a>
+        <a href="#research"><span data-t="researchPrefix">Research </span><span data-t="questShort">Quests</span></a>
+        <a href="#notes"><span data-t="bracerPrefix">Bracer </span><span data-t="bookShort">Notebook</span></a>
+        <a href="#about"><span data-t="guildPrefix">Guild </span><span data-t="profileShort">Profile</span></a>
       </nav>
       <div class="actions">
+        <details id="languages">
+          <summary data-aria-label="language" aria-label="Switch language" data-title="language" title="Switch language">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span data-t="shortCode">EN</span><svg class="chevron icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+          </summary>
+          <div class="language-list">
+            <a lang="en" hreflang="en" href="/?lang=en" aria-current="true">English</a>
+            <a lang="zh-Hans" hreflang="zh-Hans" href="/zh/">简体中文</a>
+            <a lang="ja" hreflang="ja" href="/ja/">日本語</a>
+          </div>
+        </details>
         <div class="music-widget">
-          <button type="button" id="music-show" aria-expanded="false" aria-controls="player"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>Music</button>
-          <button type="button" id="music-toggle" role="switch" aria-label="Soundtrack player" aria-checked="false" aria-controls="player"><span></span></button>
+          <button type="button" id="music-show" aria-expanded="false" aria-controls="player" data-aria-label="music" aria-label="Music"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span data-t="music">Music</span></button>
+          <button type="button" id="music-toggle" role="switch" data-aria-label="soundtrack" aria-label="Soundtrack player" aria-checked="false" aria-controls="player"><span></span></button>
         </div>
-        <button type="button" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open navigation"><span></span><span></span></button>
+        <button type="button" id="menu" aria-expanded="false" aria-controls="links" data-aria-label="navOpen" aria-label="Open navigation"><span></span><span></span></button>
       </div>
       <aside id="player" aria-labelledby="album-heading" hidden>
         <div class="controls">
-          <h3 id="album-heading">Trails in the Sky SC</h3>
-          <button class="tool" id="minimize" type="button" aria-label="Minimize player" title="Minimize player"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
-          <button class="tool" id="music-stop" type="button" aria-label="Turn music off" title="Turn music off"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <h3 id="album-heading" data-t="album">Trails in the Sky SC</h3>
+          <button class="tool" id="minimize" type="button" data-aria-label="mini" aria-label="Minimize player" data-title="mini" title="Minimize player"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+          <button class="tool" id="music-stop" type="button" data-aria-label="musicOff" aria-label="Turn music off" data-title="musicOff" title="Turn music off"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
         <p class="artist">Falcom Sound Team jdk</p>
-        <div class="editions" role="group" aria-label="Choose soundtrack">
-          <button type="button" data-album="4TTNqFhvPDRFEHCoyHoEBY" aria-pressed="true">Original SC</button>
+        <div class="editions" role="group" data-aria-label="chooseAlbum" aria-label="Choose soundtrack">
+          <button type="button" data-album="4TTNqFhvPDRFEHCoyHoEBY" aria-pressed="true" data-t="original">Original SC</button>
           <button type="button" data-album="2PQUuMC1ooaZkPCO0XD15x" aria-pressed="false">SC Evolution</button>
         </div>
         <div id="spotify"></div>
-        <p class="service">Choose a track to play. Spotify may limit playback to previews.</p>
+        <p class="service" data-t="service">Choose a track to play. Spotify may limit playback to previews.</p>
         <div class="album-links">
-          <a id="spotify-link" href="https://open.spotify.com/album/4TTNqFhvPDRFEHCoyHoEBY" target="_blank" rel="noopener">Open in Spotify <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
-          <a href="https://www.falcom.co.jp/music-data/mu-0116-00" target="_blank" rel="noopener">Remake track list <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a id="spotify-link" href="https://open.spotify.com/album/4TTNqFhvPDRFEHCoyHoEBY" target="_blank" rel="noopener"><span data-t="openSpotify">Open in Spotify</span><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a href="https://www.falcom.co.jp/music-data/mu-0116-00" target="_blank" rel="noopener"><span data-t="tracklist">Remake track list</span><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
         </div>
       </aside>
     </div>
@@ -94,125 +112,125 @@
   <main id="main">
     <section class="hero" id="home" aria-labelledby="name">
       <div class="vista" aria-hidden="true">
-        <img src="home/liberl.webp" width="1854" height="848" alt="" fetchpriority="high">
+        <img src="/home/liberl.webp" width="1854" height="848" alt="" fetchpriority="high">
         <canvas id="glints"></canvas>
       </div>
       <div class="wrap hero-inner">
         <div class="intro">
-          <p class="kicker"><span aria-hidden="true"></span>Purdue University</p>
+          <p class="kicker"><span aria-hidden="true"></span><span data-t="purdue">Purdue University</span></p>
           <h1 id="name">Xiaoyan He</h1>
-          <p class="bio">I’m a mathematics PhD student working on numerical methods, optimization, and scientific machine learning.</p>
+          <p class="bio" data-t="bio">I’m a mathematics PhD student working on numerical methods, optimization, and scientific machine learning.</p>
           <div class="cta">
-            <a class="button primary" href="#research">Explore quests <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <a class="button primary" href="#research"><span data-t="explore">Explore quests</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
             <a class="button secondary" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
           </div>
         </div>
-        <button class="guide" type="button" data-talk aria-label="Talk to Xiaoyan, the Orbal Mathematician" aria-haspopup="dialog" aria-controls="conversation">
-          <img src="home/xiaoyan.webp" width="1024" height="1536" alt="Xiaoyan’s original character in Liberl, holding a teal notebook and wearing a compass on a golden scarf." fetchpriority="high">
+        <button class="guide" type="button" data-talk data-aria-label="talkLabel" aria-label="Talk to Xiaoyan, the Orbal Mathematician" aria-haspopup="dialog" aria-controls="conversation">
+          <img src="/home/xiaoyan.webp" width="1024" height="1536" data-alt="portrait" alt="Xiaoyan’s original character in Liberl, holding a teal notebook and wearing a compass on a golden scarf." fetchpriority="high">
           <span class="talk-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
-        <a id="watch" href="https://www.youtube.com/watch?v=PrIMKm-7ink" aria-label="Watch opening for Trails in the Sky 2nd Chapter" aria-haspopup="dialog">
-          <span class="play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span><strong>Watch opening</strong><small>Trails in the Sky 2nd Chapter</small></span>
+        <a id="watch" href="https://www.youtube.com/watch?v=PrIMKm-7ink" data-aria-label="playMovie" aria-label="Watch opening for Trails in the Sky 2nd Chapter" aria-haspopup="dialog">
+          <span class="play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span><strong data-t="watch">Watch opening</strong><small data-t="remake">Trails in the Sky 2nd Chapter</small></span>
         </a>
       </div>
     </section>
     <section id="research" class="wrap block" aria-labelledby="work-heading">
       <div class="section-header" id="work-heading">
-        <h2><svg class="icon" aria-hidden="true"><use href="#i-quest"/></svg>Research Quests</h2>
-        <a class="more" href="https://github.com/XiaoyanHe0713?tab=repositories">All repositories <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-quest"/></svg><span data-t="research">Research Quests</span></h2>
+        <a class="more" href="https://github.com/XiaoyanHe0713?tab=repositories"><span data-t="repositories">All repositories</span><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
       </div>
       <div class="studies">
         <article class="study">
-          <div class="plate"><img src="home/membrane.svg" width="480" height="210" alt=""></div>
+          <div class="plate"><img src="/home/membrane.svg" width="480" height="210" alt=""></div>
           <div class="study-copy">
-            <p class="topic">Scientific machine learning</p>
-            <h3><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning">Neural solvers for PDEs</a></h3>
-            <p>We test how well three networks reproduce a wave governed by the 2D Helmholtz equation. Two use Kolmogorov–Arnold layers, including one that shares basis functions.</p>
-            <div class="sources"><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning/blob/main/Final_Project__Copy_.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read paper</a><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a></div>
+            <p class="topic" data-t="sciML">Scientific machine learning</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning" data-t="pde">Neural solvers for PDEs</a></h3>
+            <p data-t="pdeText">We test how well three networks reproduce a wave governed by the 2D Helmholtz equation. Two use Kolmogorov–Arnold layers, including one that shares basis functions.</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning/blob/main/Final_Project__Copy_.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="paper">Read paper</span></a><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-t="code">Code</span></a></div>
           </div>
         </article>
         <article class="study">
-          <div class="plate"><img src="home/matrix.svg" width="480" height="210" alt=""></div>
+          <div class="plate"><img src="/home/matrix.svg" width="480" height="210" alt=""></div>
           <div class="study-copy">
-            <p class="topic">Numerical linear algebra</p>
-            <h3><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dense-chain-products">GPU matrix chains</a></h3>
-            <p>Which steps in a product of eight matrices need double precision? I test a GPU algorithm that checks the error before recomputing selected products at higher precision.</p>
-            <div class="sources"><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/blob/main/research/dense-chain-products/paper/paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read paper</a><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dense-chain-products"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a></div>
+            <p class="topic" data-t="linearAlgebra">Numerical linear algebra</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dense-chain-products" data-t="gpu">GPU matrix chains</a></h3>
+            <p data-t="gpuText">Which steps in a product of eight matrices need double precision? I test a GPU algorithm that checks the error before recomputing selected products at higher precision.</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/blob/main/research/dense-chain-products/paper/paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="paper">Read paper</span></a><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dense-chain-products"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-t="code">Code</span></a></div>
           </div>
         </article>
         <article class="study">
-          <div class="plate"><img src="home/ellipsoid.svg" width="480" height="210" alt=""></div>
+          <div class="plate"><img src="/home/ellipsoid.svg" width="480" height="210" alt=""></div>
           <div class="study-copy">
-            <p class="topic">Optimization</p>
-            <h3><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem">Enclosing ellipsoids</a></h3>
-            <p>I use MATLAB to fit an ellipsoid around a cloud of points and compare two approaches, Khachiyan’s algorithm and semidefinite programming.</p>
-            <div class="sources"><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem/blob/main/MVEE_Report.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read paper</a><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a></div>
+            <p class="topic" data-t="optimization">Optimization</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem" data-t="ellipsoid">Enclosing ellipsoids</a></h3>
+            <p data-t="ellipsoidText">I use MATLAB to fit an ellipsoid around a cloud of points and compare two approaches, Khachiyan’s algorithm and semidefinite programming.</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem/blob/main/MVEE_Report.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="paper">Read paper</span></a><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-t="code">Code</span></a></div>
           </div>
         </article>
       </div>
     </section>
     <section id="notes" aria-labelledby="note-heading">
       <div class="wrap block">
-        <div class="section-header" id="note-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>Bracer Notebook</h2></div>
+        <div class="section-header" id="note-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg><span data-t="notes">Bracer Notebook</span></h2></div>
         <div class="library">
           <section class="note-group" aria-labelledby="graduate-coursework">
-            <h3 id="graduate-coursework">Graduate coursework</h3>
-            <a class="book complex" href="stein-complex-analysis/">
+            <h3 id="graduate-coursework" data-t="graduate">Graduate coursework</h3>
+            <a class="book complex" href="/stein-complex-analysis/">
               <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-complex"/></svg></span>
-              <div><p class="by">Stein &amp; Shakarchi</p><h4>Complex Analysis</h4><p>Drag a contour, follow its image, and see how the winding number changes.</p></div>
+              <div><p class="by">Stein &amp; Shakarchi</p><h4 data-t="complex">Complex Analysis</h4><p data-t="complexText">Drag a contour, follow its image, and see how the winding number changes.</p></div>
               <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
             </a>
-            <a class="book algebra" href="dummit-abstract-algebra/">
+            <a class="book algebra" href="/dummit-abstract-algebra/">
               <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-algebra"/></svg></span>
-              <div><p class="by">Dummit &amp; Foote</p><h4>Abstract Algebra</h4><p>Explore subgroup lattices, color multiplication tables by coset, and work through Galois theory.</p></div>
+              <div><p class="by">Dummit &amp; Foote</p><h4 data-t="algebra">Abstract Algebra</h4><p data-t="algebraText">Explore subgroup lattices, color multiplication tables by coset, and work through Galois theory.</p></div>
               <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
             </a>
           </section>
           <section class="note-group" aria-labelledby="teaching">
-            <h3 id="teaching">Courses I teach</h3>
-            <a class="book atlas" href="calculus-atlas/">
+            <h3 id="teaching" data-t="teaching">Courses I teach</h3>
+            <a class="book atlas" href="/calculus-atlas/">
               <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-atlas"/></svg></span>
-              <div><p class="by">MA 16200 · Calculus II</p><h4>Calculus Atlas</h4><p>Work through 35 lessons with interactive graphs, worked examples, and practice problems.</p></div>
+              <div><p class="by" data-t="calculusCourse">MA 16200 · Calculus II</p><h4 data-t="calculus">Calculus Atlas</h4><p data-t="calculusText">Work through 35 lessons with interactive graphs, worked examples, and practice problems.</p></div>
               <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
             </a>
           </section>
           <section class="note-group" aria-labelledby="independent-reading">
-            <h3 id="independent-reading">Independent reading</h3>
-            <a class="book econ" href="what-a-price-can-tell-us/">
+            <h3 id="independent-reading" data-t="reading">Independent reading</h3>
+            <a class="book econ" href="/what-a-price-can-tell-us/">
               <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-econ"/></svg></span>
-              <div><p class="by">Todd G. Buchholz · New Ideas from Dead Economists</p><h4>What a Price Can Tell Us</h4><p>Explore the history of economic ideas through illustrated stories and economic models.</p></div>
+              <div><p class="by" data-t="econBook">Todd G. Buchholz · New Ideas from Dead Economists</p><h4 data-t="economics">What a Price Can Tell Us</h4><p data-t="economicsText">Explore the history of economic ideas through illustrated stories and economic models.</p></div>
               <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
             </a>
           </section>
         </div>
-        <p class="fine">These are my unofficial study companions. They’re independent of the authors and publishers.</p>
+        <p class="fine" data-t="disclaimer">These are my unofficial study companions. They’re independent of the authors and publishers.</p>
       </div>
     </section>
     <section id="about" class="wrap block" aria-labelledby="about-heading">
-      <div class="section-header" id="about-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-guild"/></svg>Guild Profile</h2></div>
+      <div class="section-header" id="about-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-guild"/></svg><span data-t="about">Guild Profile</span></h2></div>
       <div class="background">
         <article class="guild-card">
           <div class="guild-scene">
-            <img src="home/xiaoyan.webp" alt="" width="1024" height="1536">
-            <span>Bracer Guild · Zeiss Branch</span>
+            <img src="/home/xiaoyan.webp" alt="" width="1024" height="1536">
+            <span data-t="branch">Bracer Guild · Zeiss Branch</span>
           </div>
           <div class="guild-copy">
-            <p class="topic">My character in Liberl</p>
-            <h3>The Orbal Mathematician</h3>
-            <p>Airship pilots bring Xiaoyan a flight log showing where the ship went and an orbment that insists it went somewhere else.</p>
-            <button class="more" type="button" data-talk aria-haspopup="dialog" aria-controls="conversation"><svg class="icon" aria-hidden="true"><use href="#i-talk"/></svg>Talk to Xiaoyan</button>
+            <p class="topic" data-t="character">My character in Liberl</p>
+            <h3 data-t="role">The Orbal Mathematician</h3>
+            <p data-t="backstory">Airship pilots bring Xiaoyan a flight log showing where the ship went and an orbment that insists it went somewhere else.</p>
+            <button class="more" type="button" data-talk aria-haspopup="dialog" aria-controls="conversation"><svg class="icon" aria-hidden="true"><use href="#i-talk"/></svg><span data-t="talk">Talk to Xiaoyan</span></button>
           </div>
         </article>
         <div class="academic">
           <h3>Xiaoyan He</h3>
           <div class="story">
-            <p>I study mathematics at Purdue University. One question behind my work is how to tell when a numerical answer is accurate enough to trust.</p>
-            <p>I also build interactive study notes. I like being able to move a point, change a parameter, or try a different example while reading a proof.</p>
+            <p data-t="story">I study mathematics at Purdue University. One question behind my work is how to tell when a numerical answer is accurate enough to trust.</p>
+            <p data-t="storyNotes">I also build interactive study notes. I like being able to move a point, change a parameter, or try a different example while reading a proof.</p>
           </div>
           <ol class="schools">
-            <li><h4>Purdue University</h4><p>PhD student in Mathematics</p></li>
-            <li><h4>New York University</h4><p>MS in Scientific Computing</p></li>
-            <li><h4>UC San Diego</h4><p>Double major in Applied Mathematics and Economics</p><p>Undergraduate Research Excellence Award</p></li>
+            <li><h4 data-t="purdue">Purdue University</h4><p data-t="phd">PhD student in Mathematics</p></li>
+            <li><h4 data-t="nyu">New York University</h4><p data-t="masters">MS in Scientific Computing</p></li>
+            <li><h4 data-t="ucsd">UC San Diego</h4><p data-t="doubleMajor">Double major in Applied Mathematics and Economics</p><p data-t="award">Undergraduate Research Excellence Award</p></li>
           </ol>
           <a class="more" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>XiaoyanHe0713 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
         </div>
@@ -220,36 +238,36 @@
     </section>
   </main>
   <footer><div class="wrap foot">
-    <span><img src="home/compass.svg" width="28" height="28" alt="">© Xiaoyan He</span>
-    <a href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+    <span><img src="/home/compass.svg" width="28" height="28" alt="">© Xiaoyan He</span>
+    <a href="#home"><span data-t="top">Back to top</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
   </div></footer>
   <dialog id="conversation" aria-labelledby="speaker" aria-describedby="line">
-    <button type="button" id="end-talk" class="tool" aria-label="Close conversation" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-    <div class="scene" aria-hidden="true"><img src="home/xiaoyan.webp" alt="" width="1024" height="1536"></div>
+    <button type="button" id="end-talk" class="tool" data-aria-label="endTalk" aria-label="Close conversation" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="scene" aria-hidden="true"><img src="/home/xiaoyan.webp" alt="" width="1024" height="1536"></div>
     <div class="dialogue">
-      <p class="topic">Zeiss · Orbal Mathematician</p>
+      <p class="topic" data-t="speakerRole">Zeiss · Orbal Mathematician</p>
       <h2 id="speaker">Xiaoyan He</h2>
-      <p id="line" tabindex="-1">The guild sent me to find a missing airship. Turns out it was tied up at the dock. Only my map had lost it.</p>
+      <p id="line" tabindex="-1" data-t="greeting">The guild sent me to find a missing airship. Turns out it was tied up at the dock. Only my map had lost it.</p>
       <div id="questions">
-        <button type="button" data-answer="research">How did a map lose an airship?</button>
-        <button type="button" data-answer="notes">What’s in your notebook?</button>
-        <button type="button" data-answer="about">Why did you join the guild?</button>
+        <button type="button" data-answer="research" data-t="askResearch">How did a map lose an airship?</button>
+        <button type="button" data-answer="notes" data-t="askNotes">What’s in your notebook?</button>
+        <button type="button" data-answer="about" data-t="askAbout">Why did you join the guild?</button>
       </div>
       <div id="answers" hidden>
-        <a id="follow" href="#research">View Research Quests</a>
-        <button type="button" id="ask-again">Ask another question</button>
+        <a id="follow" href="#research" data-t="toResearch">View Research Quests</a>
+        <button type="button" id="ask-again" data-t="again">Ask another question</button>
       </div>
     </div>
   </dialog>
   <dialog id="theater" aria-labelledby="movie-title">
     <div class="controls">
-      <h2 id="movie-title">Trails in the Sky 2nd Chapter</h2>
-      <button type="button" class="tool" id="movie-close" aria-label="Close opening" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <h2 id="movie-title" data-t="remake">Trails in the Sky 2nd Chapter</h2>
+      <button type="button" class="tool" id="movie-close" data-aria-label="closeMovie" aria-label="Close opening" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <div id="movie"></div>
     <div class="credits">
-      <span>Official opening · Nihon Falcom / GungHo</span>
-      <a href="https://www.youtube.com/watch?v=PrIMKm-7ink" target="_blank" rel="noopener">Watch on YouTube <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+      <span data-t="credits">Official opening · Nihon Falcom / GungHo</span>
+      <a href="https://www.youtube.com/watch?v=PrIMKm-7ink" target="_blank" rel="noopener"><span data-t="youtube">Watch on YouTube</span><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
     </div>
   </dialog>
 </body>

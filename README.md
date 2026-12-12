@@ -1,8 +1,14 @@
 # Xiaoyan He
 
-[Personal homepage](https://xiaoyanhe0713.github.io/) with research projects and interactive study companions. GitHub Pages serves the root of `main`. No build step is required.
+[Personal homepage](https://xiaoyanhe0713.github.io/) with research projects and interactive study companions. GitHub Pages serves the static files at the root of `main`.
 
-The homepage lives in `index.html` and `home/`. The latter holds the styles, browser code, original landscape illustration, mathematical diagrams and locally served fonts. Newsreader and DM Sans are distributed under the SIL Open Font License, included in `home/fonts/`.
+## Languages
+
+[English](https://xiaoyanhe0713.github.io/?lang=en) · [简体中文](https://xiaoyanhe0713.github.io/zh/) · [日本語](https://xiaoyanhe0713.github.io/ja/)
+
+Each language has a complete HTML page. The globe menu switches languages in place and saves the choice in the browser for later visits to the root URL. The study companions and research papers retain their original languages.
+
+Edit `tools/home.tpl` and `home/copy.js`, then run `node tools/build-home.cjs` and commit the three generated pages. The generator requires no packages. The shared assets in `home/` include illustrations, diagrams, styles, browser code and locally served fonts. Newsreader, DM Sans and the Chinese and Japanese subsets of Noto Sans and Noto Serif are distributed under the SIL Open Font License. See `home/fonts/` for the licenses.
 
 ## The Orbal Mathematician
 
@@ -19,8 +25,8 @@ These study materials are unofficial and independent of the books’ authors and
 
 ## Music and opening movie
 
-The site loads third-party players only after a visitor requests them. The opening is [GungHo’s official movie](https://www.youtube.com/watch?v=PrIMKm-7ink) for *Trails in the Sky 2nd Chapter*. The Spotify albums are Falcom Sound Team jdk’s [original SC soundtrack](https://www.falcom.co.jp/music-data/sora-sc-ost) and [SC Evolution](https://www.falcom.co.jp/music-data/mu-0086). Both appear as options in [the remake’s sound menu](https://www.falcom.co.jp/manual/sora2/page/02/02.html).
+The site loads third-party players only after a visitor requests them. The opening for *Trails in the Sky 2nd Chapter* follows the page language and uses the official uploads by [GungHo](https://www.youtube.com/watch?v=PrIMKm-7ink), [Clouded Leopard Entertainment](https://www.youtube.com/watch?v=n0sVP5aKjNQ) or [Nihon Falcom](https://www.youtube.com/watch?v=6NiqCCKaed4). The Spotify albums are Falcom Sound Team jdk’s [original SC soundtrack](https://www.falcom.co.jp/music-data/sora-sc-ost) and [SC Evolution](https://www.falcom.co.jp/music-data/mu-0086). Both appear as options in [the remake’s sound menu](https://www.falcom.co.jp/manual/sora2/page/02/02.html).
 
-Falcom [announced January 27, 2027](https://www.falcom.co.jp/ir-data/20261030) for the new recordings. To add that edition once available, add a button to the `.editions` group in `index.html` with its verified Spotify album ID in `data-album` and `aria-pressed="false"`. The player reads the button list automatically. The site hosts no game footage or music files.
+Falcom [announced January 27, 2027](https://www.falcom.co.jp/ir-data/20261030) for the new recordings. To add that edition once available, add a button to the `.editions` group in `tools/home.tpl` with its verified Spotify album ID in `data-album` and `aria-pressed="false"`, then regenerate the pages. The player reads the button list automatically. The site hosts no game footage or music files.
 
 For a local preview, run `python -m http.server 8000 --bind 127.0.0.1` from this folder and visit [localhost](http://127.0.0.1:8000/).

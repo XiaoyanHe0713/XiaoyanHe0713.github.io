@@ -13,6 +13,87 @@ const spotify = get('spotify');
 const albums = [...player.querySelectorAll('[data-album]')];
 const theater = get('theater');
 const watch = get('watch');
+const languages = get('languages');
+const languageLinks = [...languages.querySelectorAll('a')];
+const localeIds = ['en', 'zh-Hans', 'ja'];
+const localePaths = ['/', '/zh/', '/ja/'];
+const preferenceKey = 'xiaoyan.home.language';
+let locale = localeIds.indexOf(document.documentElement.lang);
+const t = key => homeCopy[key][locale];
+
+// Each address also works as a standalone HTML document. For in-page switches
+// translate in place, keeping the active Spotify frame and all navigation targets.
+function translatePage(index) {
+  locale = index;
+  document.documentElement.lang = localeIds[index];
+  document.querySelectorAll('[data-t]').forEach(node => {
+    node.textContent = t(node.dataset.t);
+  });
+  for (const attr of ['aria-label', 'title', 'alt', 'content']) {
+    document.querySelectorAll('[data-' + attr + ']').forEach(node => {
+      node.setAttribute(attr,t(node.getAttribute('data-' + attr)));
+    });
+  }
+  languageLinks.forEach(a => {
+    if (a.lang === localeIds[index]) a.setAttribute('aria-current','true');
+    else a.removeAttribute('aria-current');
+  });
+  const canonical = document.querySelector('link[rel=canonical]');
+  canonical.href = new URL(localePaths[index],canonical.href).href;
+  document.querySelector('meta[property="og:url"]').content = canonical.href;
+  document.querySelector('meta[property="og:locale"]').content = ['en_US','zh_CN','ja_JP'][index];
+  watch.href = document.querySelector('.credits a').href = 'https://www.youtube.com/watch?v=' + t('movieId');
+  if (spotify.firstChild) spotify.firstChild.title = albumTitle(albums.find(item => item.getAttribute('aria-pressed') === 'true'));
+  expandMenu(false);
+}
+function changeLanguage(index,remember) {
+  const current = sections.find((s,i) => links[i].hasAttribute('aria-current')) || sections[0];
+  const before = current.getBoundingClientRect().top;
+  const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+  const url = new URL(location.href);
+  url.pathname = localePaths[index];
+  url.searchParams.delete('lang');
+  if (remember && current.id !== 'home') url.hash = current.id;
+  if (remember && current.id === 'home' && before >= -30) url.hash = '';
+  history.replaceState(history.state,'',url);
+  if (remember) {
+    try { localStorage.setItem(preferenceKey,localeIds[index]); } catch { /* Storage is optional. */ }
+  }
+  if (locale === index) return;
+  translatePage(index);
+  if (!remember) return;
+  const restore = () => {
+    if (locale !== index) return;
+    if (atBottom && current === sections.at(-1)) {
+      window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+    } else {
+      window.scrollBy({top:current.getBoundingClientRect().top-before,behavior:'instant'});
+    }
+    updateNavigation();
+  };
+  restore();
+  const y = scrollY;
+  document.fonts.ready.then(() => { if (Math.abs(scrollY-y)<5) restore(); });
+}
+languageLinks.forEach(a => a.addEventListener('click', event => {
+  if (event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || event.button !== 0) return;
+  event.preventDefault();
+  languages.open = false;
+  languages.querySelector('summary').focus({preventScroll:true});
+  changeLanguage(localeIds.indexOf(a.lang),true);
+}));
+languages.addEventListener('focusout', event => {
+  if (event.relatedTarget && !languages.contains(event.relatedTarget)) languages.open = false;
+});
+window.addEventListener('popstate', () => {
+  const index = localePaths.indexOf(location.pathname);
+  if (index !== -1 && index !== locale) translatePage(index);
+});
+if (location.pathname === '/' && !new URLSearchParams(location.search).has('lang')) {
+  let preferred;
+  try { preferred = localeIds.indexOf(localStorage.getItem(preferenceKey)); } catch { /* Private browsing */ }
+  if (preferred > 0) changeLanguage(preferred,false);
+}
 
 function updateNavigation() {
   header.classList.toggle('raised', window.scrollY > 28);
@@ -29,7 +110,7 @@ function updateNavigation() {
 function expandMenu(open) {
   header.classList.toggle('expanded', open);
   menu.setAttribute('aria-expanded', String(open));
-  menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  menu.setAttribute('aria-label', t(open ? 'navClose' : 'navOpen'));
 }
 updateNavigation();
 window.addEventListener('scroll', updateNavigation, {passive:true});
@@ -42,12 +123,16 @@ menu.addEventListener('click', () => {
   if (header.classList.contains('expanded')) links[0].focus({preventScroll:true});
 });
 document.addEventListener('click', event => {
+  if (!languages.contains(event.target)) languages.open = false;
   if (!menu.contains(event.target)) expandMenu(false);
   if (!widget.contains(event.target) && !player.contains(event.target)) showPlayer(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || theater.open) return;
-  if (!player.hidden) {
+  if (languages.open) {
+    languages.open = false;
+    languages.querySelector('summary').focus();
+  } else if (!player.hidden) {
     showPlayer(false);
     musicButton.focus();
   } else if (header.classList.contains('expanded')) {
@@ -75,12 +160,14 @@ function mediaFrame(url, title) {
   frame.src = url;
   return frame;
 }
+function albumTitle(button) {
+  return t('frameAlbum').replace('{album}',button.textContent);
+}
 function selectAlbum(button) {
   const id = button.dataset.album;
   albums.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
   get('spotify-link').href = 'https://open.spotify.com/album/' + id;
-  const album = mediaFrame('https://open.spotify.com/embed/album/' + id,
-    'Trails in the Sky · ' + button.textContent + ' soundtrack on Spotify');
+  const album = mediaFrame('https://open.spotify.com/embed/album/' + id, albumTitle(button));
   spotify.replaceChildren(album);
 }
 function setMusic(on) {
@@ -109,15 +196,10 @@ albums.forEach(button => button.addEventListener('click', () => {
 // Each conversation topic leads back to one part of the academic site.
 const conversation = get('conversation');
 const line = get('line');
-const greeting = line.textContent;
-const replies = {
-  research: 'The orbment rounded every leg of the route a little too far east. By lunch, the error had carried us halfway across the lake. Now I check which calculations need a few extra digits.',
-  notes: 'Flight paths go in the front. Proofs start at the back. The pages in the middle are for questions I couldn’t answer in class. Those are usually the best ones.',
-  about: 'I brought the Zeiss branch a table of likely arrival times. The receptionist handed me a ticket and said, “Good. Now fly the route and see how close you get.” I’ve been doing both ever since.'
-};
+const topics = {research:'Research', notes:'Notes', about:'About'};
 let lastQuestion;
 function greet() {
-  line.textContent = greeting;
+  line.textContent = t('greeting');
   get('questions').hidden = false;
   get('answers').hidden = true;
 }
@@ -136,11 +218,11 @@ get('questions').addEventListener('click', event => {
   if (!question) return;
   lastQuestion = question;
   const key = question.dataset.answer;
-  line.textContent = replies[key];
+  line.textContent = t('reply' + topics[key]);
   get('questions').hidden = true;
   get('answers').hidden = false;
   get('follow').href = '#' + key;
-  get('follow').textContent = 'Open ' + get(key).querySelector('h2').textContent;
+  get('follow').textContent = t('to' + topics[key]);
   line.focus({preventScroll:true});
 });
 get('ask-again').addEventListener('click', () => {
@@ -160,8 +242,8 @@ watch.addEventListener('click', event => {
   event.preventDefault();
   setMusic(false);
   expandMenu(false);
-  const movie = mediaFrame('https://www.youtube-nocookie.com/embed/PrIMKm-7ink?autoplay=1&playsinline=1&rel=0',
-    'Trails in the Sky 2nd Chapter — official opening movie by GungHo');
+  const movie = mediaFrame('https://www.youtube-nocookie.com/embed/' + t('movieId') +
+    '?autoplay=1&playsinline=1&rel=0&hl=' + ['en','zh-CN','ja'][locale], t('frameMovie'));
   movie.allowFullscreen = true;
   theater.showModal();
   get('movie').replaceChildren(movie);
