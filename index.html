@@ -1,75 +1,191 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interactive math companions</title>
-<meta name="description" content="Interactive study companions to Stein and Shakarchi, Complex Analysis, and Dummit and Foote, Abstract Algebra.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
-<style>
-:root {
-  --bg: #f5f6f9; --surface: #ffffff; --ink: #1a2030; --muted: #5b6477; --line: #d6dae5;
-  --serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #111216; --surface: #191b20; --ink: #e8e9ed; --muted: #9da2ae; --line: #2d3039; color-scheme: dark; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 17.5px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-main { max-width: 920px; margin: 0 auto; padding: clamp(40px, 9vw, 96px) 20px 56px; }
-.eyebrow { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
-h1 { font-family: var(--sans); font-weight: 600; font-size: clamp(30px, 5.2vw, 44px); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; }
-.lede { max-width: 62ch; margin: 0 0 40px; color: var(--muted); font-size: 19px; text-wrap: pretty; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
-.card { --a: var(--a-light); --s: var(--s-light); display: flex; flex-direction: column; padding: 26px 26px 22px; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
-@media (prefers-color-scheme: dark) { .card { --a: var(--a-dark); --s: var(--s-dark); } }
-.card:hover { border-color: var(--a); transform: translateY(-2px); }
-.card:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
-.emblem { width: 56px; height: 56px; padding: 9px; border-radius: 12px; background: var(--s); color: var(--a); margin-bottom: 18px; }
-.emblem svg { display: block; width: 100%; height: 100%; }
-.who { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--muted); margin: 0; }
-.card h2 { font-family: var(--sans); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 2px 0 4px; }
-.chap { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--a); margin: 0 0 12px; }
-.card p.blurb { margin: 0 0 20px; font-size: 16.5px; }
-.go { margin-top: auto; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--a); }
-.go::after { content: " \2192"; }
-.fine { margin: 44px 0 0; max-width: 70ch; font-size: 14.5px; color: var(--muted); }
-.related { margin-top: 24px; font-family: var(--sans); font-size: 15px; }
-.related a { color: inherit; text-underline-offset: .2em; }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Xiaoyan He · Mathematics at Purdue University</title>
+  <meta name="description" content="Xiaoyan He, mathematics PhD student at Purdue University. Research in scientific computing, numerical optimization and machine learning, with interactive study notes.">
+  <meta name="theme-color" content="#f8fbfd">
+  <link rel="canonical" href="https://xiaoyanhe0713.github.io/">
+  <meta property="og:title" content="Xiaoyan He · Mathematics at Purdue University">
+  <meta property="og:description" content="Research in numerical methods and scientific machine learning, plus interactive notes on mathematics and economics.">
+  <meta property="og:image" content="https://xiaoyanhe0713.github.io/home/flight.webp">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="home/compass.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="home/flight.webp">
+  <link rel="preload" as="font" href="home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="home/site.css">
+  <script src="home/site.js" defer></script>
 </head>
 <body>
-<main>
-<p class="eyebrow">Study notes you can experiment with</p>
-<h1>Interactive math companions</h1>
-<p class="lede">Two textbooks, section by section: what each result says in plain terms, the precise statement with the book’s numbering, why it is true, and live figures that let you test it yourself.</p>
-<div class="grid">
-<a class="card" href="stein-complex-analysis/" style="--a-light:#0a6c86;--a-dark:#6fd8b2;--s-light:#e3f0f4;--s-dark:#16302a">
-  <div class="emblem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M24 24 36 12" stroke="currentColor" stroke-width="1.6"/><path d="M4 24H44M24 4V44" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/><circle cx="36" cy="12" r="3.4" fill="currentColor"/></svg></div>
-  <p class="who">Stein &amp; Shakarchi</p>
-  <h2>Complex Analysis</h2>
-  <p class="chap">Chapters 1, 2, 3 and 8</p>
-  <p class="blurb">Holomorphic functions, Cauchy’s theorem, residues and conformal maps. Every section is rebuilt around pictures you can drag: phase portraits, contours, winding numbers, maps of the disc.</p>
-  <span class="go">Open the companion</span>
-</a>
-<a class="card" href="dummit-abstract-algebra/" style="--a-light:#4b45c6;--a-dark:#a9a3ff;--s-light:#eae9f9;--s-dark:#24233f">
-  <div class="emblem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 8 24 24 42 40 24Z M24 6V42" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="24" cy="6" r="3.6" fill="currentColor"/><circle cx="8" cy="24" r="3.6" fill="currentColor"/><circle cx="40" cy="24" r="3.6" fill="currentColor"/><circle cx="24" cy="24" r="3.6" fill="currentColor"/><circle cx="24" cy="42" r="3.6" fill="currentColor"/></svg></div>
-  <p class="who">Dummit &amp; Foote</p>
-  <h2>Abstract Algebra</h2>
-  <p class="chap">Chapters 1–5, 7, 8, 13 and 14</p>
-  <p class="blurb">Groups, rings, fields and Galois theory, one page per section. Multiplication tables you can recolor by cosets, subgroup lattices, permutations, finite fields and Galois correspondences.</p>
-  <span class="go">Open the companion</span>
-</a>
-</div>
-<p class="fine">These are unofficial study notes, not affiliated with the authors or publishers and not a substitute for the books. Numbering and page references follow the books; the wording, explanations and figures are written for these sites. Everything the figures show is computed live in your browser.</p>
-<p class="related">For Calculus II, open the <a href="calculus-atlas/">MA 16200 Calculus Atlas</a> for 35 lessons with interactive graphs, worked examples, and practice problems.</p>
-<p class="related">For economics, read <a href="what-a-price-can-tell-us/">What a Price Can Tell Us</a>, an illustrated companion to Todd G. Buchholz’s <i>New Ideas from Dead Economists</i>.</p>
-</main>
+  <a href="#main" class="skip">Skip to content</a>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5l12-2v12.5M9 9l12-2"/><ellipse cx="5.8" cy="17.8" rx="3.2" ry="2.7"/><ellipse cx="17.8" cy="15.8" rx="3.2" ry="2.7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0c1.5 12 4 14.5 16 16-12 1.5-14.5 4-16 16C14.5 20 12 17.5 0 16 12 14.5 14.5 12 16 0Z"/><path stroke-width="1" d="m7 7 18 18m0-18L7 25"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8Q7 3.5 8.3 4.2L20 11.1q1.5.9 0 1.8L8.3 19.8Q7 20.5 7 19.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.8-.24.8-.56v-2.16c-3.25.7-3.93-1.39-3.93-1.39-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.4-1.27.73-1.56-2.59-.29-5.31-1.29-5.31-5.75 0-1.27.46-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2 1.86-.51 3.91-.51 5.83 0 2.21-1.51 3.18-1.2 3.18-1.2.64 1.6.24 2.78.12 3.08.75.82 1.2 1.86 1.2 3.13 0 4.47-2.73 5.45-5.33 5.74.42.36.79 1.07.79 2.16v3.2c0 .32.21.67.8.55A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-complex" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M1 20h38M20 1v38m0-19 10-11M26 20a6 6 0 0 0-2-4"/><circle cx="30" cy="9" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-algebra" viewBox="0 0 40 40"><path d="m20 4 15 16-15 16L5 20ZM20 4v32M5 20h30"/><g fill="currentColor"><circle cx="20" cy="4" r="2"/><circle cx="20" cy="36" r="2"/><circle cx="5" cy="20" r="2"/><circle cx="35" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></g></symbol>
+    <symbol id="i-atlas" viewBox="0 0 40 40"><path d="M7 3v31h31M3 29C14 29 17 3 23 6S28 22 38 22M13 34V23m5 11V14m5 20V7m5 27V13m5 21V21"/></symbol>
+    <symbol id="i-econ" viewBox="0 0 40 40"><path d="M5 3v31h32M9 7q7 20 27 20M9 29Q27 25 34 6M20 20v14M5 20h15"/><circle cx="20" cy="20" r="2" fill="currentColor"/></symbol>
+  </svg>
+  <header id="masthead">
+    <div class="bar wrap">
+      <a class="brand" href="#home" aria-label="Xiaoyan He, home"><img src="home/compass.svg" alt="" width="43" height="43"><span>XH</span></a>
+      <nav id="links" aria-label="Main">
+        <a href="#home" aria-current="location">Home</a>
+        <a href="#research">Research</a>
+        <a href="#notes">Study notes</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="actions">
+        <div class="music-widget">
+          <button type="button" id="music-show" aria-expanded="false" aria-controls="player"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>Music</button>
+          <button type="button" id="music-toggle" role="switch" aria-label="Soundtrack player" aria-checked="false" aria-controls="player"><span></span></button>
+        </div>
+        <button type="button" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open navigation"><span></span><span></span></button>
+      </div>
+      <aside id="player" aria-labelledby="album-heading" hidden>
+        <div class="controls">
+          <h3 id="album-heading">Trails in the Sky SC</h3>
+          <button class="tool" id="minimize" type="button" aria-label="Minimize player" title="Minimize player"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+          <button class="tool" id="music-stop" type="button" aria-label="Turn music off" title="Turn music off"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <p class="artist">Falcom Sound Team jdk</p>
+        <div class="editions" role="group" aria-label="Choose soundtrack">
+          <button type="button" data-album="4TTNqFhvPDRFEHCoyHoEBY" aria-pressed="true">Original SC</button>
+          <button type="button" data-album="2PQUuMC1ooaZkPCO0XD15x" aria-pressed="false">SC Evolution</button>
+        </div>
+        <div id="spotify"></div>
+        <p class="service">Choose a track to play. Spotify may limit playback to previews.</p>
+        <div class="album-links">
+          <a id="spotify-link" href="https://open.spotify.com/album/4TTNqFhvPDRFEHCoyHoEBY" target="_blank" rel="noopener">Open in Spotify <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a href="https://www.falcom.co.jp/music-data/mu-0116-00" target="_blank" rel="noopener">Remake track list <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+      </aside>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="name">
+      <div class="vista" aria-hidden="true">
+        <img src="home/flight.webp" width="1854" height="848" alt="" fetchpriority="high">
+        <canvas id="glints"></canvas>
+      </div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <p class="kicker"><span aria-hidden="true"></span>Purdue University</p>
+          <h1 id="name">Xiaoyan He</h1>
+          <p class="bio">I’m a mathematics PhD student working on numerical methods, optimization, and scientific machine learning.</p>
+          <div class="cta">
+            <a class="button primary" href="#research">Explore research <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <a class="button secondary" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          </div>
+        </div>
+        <a id="watch" href="https://www.youtube.com/watch?v=PrIMKm-7ink" aria-haspopup="dialog">
+          <span class="play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span><strong>Watch opening</strong><small>Trails in the Sky 2nd Chapter</small></span>
+        </a>
+      </div>
+    </section>
+    <section id="research" class="wrap block" aria-labelledby="work-heading">
+      <div class="section-header" id="work-heading">
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Selected research</h2>
+        <a class="more" href="https://github.com/XiaoyanHe0713?tab=repositories">All repositories <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+      <div class="studies">
+        <article class="study">
+          <div class="plate"><img src="home/membrane.svg" width="480" height="210" alt=""></div>
+          <div class="study-copy">
+            <p class="topic">Scientific machine learning</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning">Neural solvers for PDEs</a></h3>
+            <p>We test how well three networks reproduce a wave governed by the 2D Helmholtz equation. Two use Kolmogorov–Arnold layers, including one that shares basis functions.</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning/blob/main/Final_Project__Copy_.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read paper</a><a href="https://github.com/XiaoyanHe0713/Investigating-Kolmogorov-Arnold-Like-Networks-for-Solving-PDEs-CSCI.GA-2565-Machine-Learning"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a></div>
+          </div>
+        </article>
+        <article class="study">
+          <div class="plate"><img src="home/matrix.svg" width="480" height="210" alt=""></div>
+          <div class="study-copy">
+            <p class="topic">Numerical linear algebra</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dense-chain-products">GPU matrix chains</a></h3>
+            <p>Which steps in a product of eight matrices need double precision? I test a GPU algorithm that checks the error before recomputing selected products at higher precision.</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/blob/main/research/dense-chain-products/paper/paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read paper</a><a href="https://github.com/XiaoyanHe0713/strassen_algorithm/tree/main/research/dense-chain-products"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a></div>
+          </div>
+        </article>
+        <article class="study">
+          <div class="plate"><img src="home/ellipsoid.svg" width="480" height="210" alt=""></div>
+          <div class="study-copy">
+            <p class="topic">Optimization</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem">Enclosing ellipsoids</a></h3>
+            <p>I use MATLAB to fit an ellipsoid around a cloud of points and compare two approaches, Khachiyan’s algorithm and semidefinite programming.</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem/blob/main/MVEE_Report.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read paper</a><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="notes" aria-labelledby="note-heading">
+      <div class="wrap block">
+        <div class="section-header" id="note-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Study notes</h2></div>
+        <div class="library">
+        <a class="book complex" href="stein-complex-analysis/">
+          <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-complex"/></svg></span>
+          <div><p class="by">Stein &amp; Shakarchi</p><h3>Complex Analysis</h3><p>Drag a contour, follow its image, and see how the winding number changes.</p></div>
+          <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
+        </a>
+        <a class="book algebra" href="dummit-abstract-algebra/">
+          <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-algebra"/></svg></span>
+          <div><p class="by">Dummit &amp; Foote</p><h3>Abstract Algebra</h3><p>Explore subgroup lattices, color multiplication tables by coset, and work through Galois theory.</p></div>
+          <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
+        </a>
+        <a class="book atlas" href="calculus-atlas/">
+          <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-atlas"/></svg></span>
+          <div><p class="by">MA 16200 · Calculus II</p><h3>Calculus Atlas</h3><p>Work through 35 lessons with interactive graphs, worked examples, and practice problems.</p></div>
+          <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
+        </a>
+        <a class="book econ" href="what-a-price-can-tell-us/">
+          <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-econ"/></svg></span>
+          <div><p class="by">Todd G. Buchholz · New Ideas from Dead Economists</p><h3>What a Price Can Tell Us</h3><p>Explore the history of economic ideas through illustrated stories and economic models.</p></div>
+          <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
+        </a>
+        </div>
+        <p class="fine">These are my unofficial study companions. They’re independent of the authors and publishers.</p>
+      </div>
+    </section>
+    <section id="about" class="wrap block" aria-labelledby="about-heading">
+      <div class="section-header" id="about-heading"><h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>About me</h2></div>
+      <div class="background">
+        <div class="story">
+          <p>I study mathematics at Purdue University. One question behind my work is how to tell when a numerical answer is accurate enough to trust.</p>
+          <p>I also build interactive study notes. I like being able to move a point, change a parameter, or try a different example while reading a proof.</p>
+          <a class="more" href="https://github.com/XiaoyanHe0713"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>XiaoyanHe0713 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+        <ol class="schools">
+          <li><h3>Purdue University</h3><p>PhD student in Mathematics</p></li>
+          <li><h3>New York University</h3><p>MS in Scientific Computing</p></li>
+          <li><h3>UC San Diego</h3><p>Double major in Applied Mathematics and Economics</p><p>Undergraduate Research Excellence Award</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap foot">
+    <span><img src="home/compass.svg" width="28" height="28" alt="">© Xiaoyan He</span>
+    <a href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+  </div></footer>
+  <dialog id="theater" aria-labelledby="movie-title">
+    <div class="controls">
+      <h2 id="movie-title">Trails in the Sky 2nd Chapter</h2>
+      <button type="button" class="tool" id="movie-close" aria-label="Close opening" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="movie"></div>
+    <div class="credits">
+      <span>Official opening · Nihon Falcom / GungHo</span>
+      <a href="https://www.youtube.com/watch?v=PrIMKm-7ink" target="_blank" rel="noopener">Watch on YouTube <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+    </div>
+  </dialog>
 </body>
 </html>
