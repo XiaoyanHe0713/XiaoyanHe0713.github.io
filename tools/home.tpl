@@ -22,8 +22,8 @@
   <link rel="preload" as="image" href="/home/xiaoyan.webp">
   <link rel="preload" as="font" href="/home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home/site.css?v=laplacian">
-  <script src="/home/copy.js?v=laplacian" defer></script>
+  <link rel="stylesheet" href="/home/site.css?v=dys1">
+  <script src="/home/copy.js?v=dys1" defer></script>
   <script src="/home/site.js?v=wallpapers" defer></script>
 </head>
 <body>
@@ -180,6 +180,15 @@
             <h3><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem" data-t="ellipsoid">{{ellipsoid}}</a></h3>
             <p data-t="ellipsoidText">{{ellipsoidText}}</p>
             <div class="sources"><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem/blob/main/MVEE_Report.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="paper">{{paper}}</span></a><a href="https://github.com/XiaoyanHe0713/Minimum_Volume_Enclosing_Ellipsoid_Problem"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-t="code">{{code}}</span></a></div>
+          </div>
+        </article>
+        <article class="study" id="davis-yin-splitting">
+          <div class="plate"><img src="/home/davis-yin.svg" width="480" height="210" data-alt="dysPlot" alt="{{dysPlot}}"></div>
+          <div class="study-copy">
+            <p class="topic" data-t="dysTopic">{{dysTopic}}</p>
+            <h3><a href="https://github.com/XiaoyanHe0713/davis-yin-splitting" data-t="dysTitle">{{dysTitle}}</a></h3>
+            <p data-t="dysText">{{dysText}}</p>
+            <div class="sources"><a href="https://github.com/XiaoyanHe0713/davis-yin-splitting/blob/main/report/davis-yin-splitting.pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="dysReport">{{dysReport}}</span></a><a href="https://github.com/XiaoyanHe0713/davis-yin-splitting"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-t="code">{{code}}</span></a></div>
           </div>
         </article>
       </div>

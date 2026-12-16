@@ -165,6 +165,31 @@ const homeCopy = {
     "我用 MATLAB 求包围点云的椭球，比较了 Khachiyan 算法和半定规划两种方法。",
     "MATLAB で点群を囲む楕円体を求め、Khachiyan のアルゴリズムと半正定値計画法を比較しました。"
   ],
+  dysTopic: [
+    "Numerical optimization",
+    "数值优化",
+    "数値最適化"
+  ],
+  dysTitle: [
+    "Davis–Yin splitting",
+    "Davis–Yin 分裂法",
+    "Davis–Yin 分割法"
+  ],
+  dysText: [
+    "I test when Anderson acceleration saves time, use optimal transport to recolor photos on a GPU, and explore optimization with orthogonality constraints.",
+    "我研究 Anderson 加速何时能缩短计算时间，在 GPU 上用最优传输实现图像色彩迁移，并探索如何处理正交约束。",
+    "Anderson 加速で計算時間を短縮できる条件を調べました。GPU 上で最適輸送を使って画像の色を移し、直交制約を扱う方法も検討しました。"
+  ],
+  dysPlot: [
+    "A transport plan connects 16 source colors to 12 target colors. Wider bands carry a larger share of the pixels.",
+    "传输方案将 16 种源颜色与 12 种目标颜色相连。色带越宽，所占的像素比例越大。",
+    "16 色の元の配色と 12 色の目標の配色を結ぶ輸送計画。帯の太さは画素の割合を表します。"
+  ],
+  dysReport: [
+    "Read report",
+    "阅读报告",
+    "レポートを読む"
+  ],
   notes: [
     "Bracer Notebook",
     "游击士手册",

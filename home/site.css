@@ -173,7 +173,13 @@ h1{font-size:clamp(78px,7.65vw,124px);letter-spacing:-.052em;margin:.165em 0 .06
 .more,.sources,.foot a,.album-links,.credits a{font-weight:630;color:var(--blue);font-size:15px;gap:.55em;width:fit-content}
 .more .icon:last-child,.album-links .icon,.credits .icon{width:1em;height:1em;stroke-width:2}
 .more:hover .icon:last-child,.book:hover>.icon{transform:translate(2px,-2px)}
-.studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,1.9vw,30px)}
+.studies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,1.6vw,24px)}
+@media (min-width:941px) and (max-width:1239px){
+  .studies{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#davis-yin-splitting{scroll-margin-top:32px}
+#davis-yin-splitting .topic{color:#62478e}
+#davis-yin-splitting .plate{background:#eae4fa}
 .study{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:#fffefa;border:1px solid var(--line);transition:box-shadow .25s,border-color .25s}
 .study:hover{border-color:#172d4c45;box-shadow:0 7px 24px #4b52490f}
 .plate{overflow:hidden}
@@ -188,6 +194,12 @@ h3,h4{font-size:clamp(26px,2vw,32px);letter-spacing:-.02em;font-weight:545}
 .study h3 a:hover,.sources a:hover,.more:hover,.album-links a:hover,.foot a:hover,.credits a:hover{text-decoration:underline;text-underline-offset:.22em}
 .study-copy p:not(.topic),.book p,.schools p{font-size:15px;color:var(--body);line-height:1.62;text-wrap:pretty}
 .sources{margin-top:auto;padding-top:24px;gap:24px;font-size:14px}
+@media (min-width:1240px){
+  .study-copy{padding:clamp(20px,1.6vw,25px)}
+  .study .topic{font-size:clamp(10.5px,.8vw,11.5px);letter-spacing:.08em}
+  .study h3{font-size:clamp(23px,1.75vw,27px)}
+  .sources{gap:18px}
+}
 .sources a{gap:7px}
 .sources .icon{width:17px;height:17px}
 
