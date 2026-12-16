@@ -30,37 +30,97 @@ async function getWeights(progress) {
   } catch { /* Storage may be disabled. The network path remains available. */ }
 
   progress('下载 Mortal-S42 · 0 / 43.7 MB')
-  const response = await fetch(weightsURL, {cache:'no-cache'})
-  if (!response.ok) throw Error('模型下载失败，HTTP ' + response.status)
-  let bytes
-  if (response.body?.getReader) {
-    const reader = response.body.getReader()
-    bytes = new Uint8Array(weightBytes)
-    let used = 0, last = -1
-    while (true) {
-      const {done,value} = await reader.read()
-      if (done) break
-      if (used + value.byteLength > weightBytes) throw Error('模型文件长度异常。')
-      bytes.set(value, used)
-      used += value.byteLength
-      const percent = Math.floor(100 * used / weightBytes)
-      if (percent !== last) {
-        progress('下载 Mortal-S42 · ' + (used / 1e6).toFixed(1) + ' / 43.7 MB')
-        last = percent
+  // Persist completed byte ranges across interrupted downloads. The complete
+  // graph must still match the upstream SHA-256 before the first inference.
+  const bytes = new Uint8Array(weightBytes)
+  const block = 2 * 1024 * 1024
+  const parts = Array.from({length:Math.ceil(weightBytes / block)},(_,i)=>{
+    const begin = i * block, end = Math.min(begin+block, weightBytes)
+    return {begin, end, key:weightsURL+'?block='+begin+'-'+end}
+  })
+  const discardParts = () => Promise.all(parts.map(p=>cache?.delete(p.key).catch(()=>{})))
+  let used = 0
+  function add(n) {
+    used += n
+    progress('下载 Mortal-S42 · '+(used / 1e6).toFixed(1)+' / 43.7 MB')
+  }
+  const pending = []
+  for (const part of parts) {
+    const res = await cache?.match(part.key).catch(()=>null)
+    const value = res ? new Uint8Array(await res.arrayBuffer()) : null
+    if (value && value.length === part.end-part.begin) {
+      bytes.set(value,part.begin)
+      add(value.length)
+    } else pending.push(part)
+  }
+  const request = p => fetch(weightsURL,{cache:'no-store',
+    signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(75000):undefined,
+    headers:{Range:'bytes='+p.begin+'-'+(p.end-1)}})
+  async function consume(p,r) {
+    const range = 'bytes '+p.begin+'-'+(p.end-1)+'/'+weightBytes
+    if (r.status!==206 || r.headers.get('Content-Range')!==range)
+      throw Error('模型分段下载失败，HTTP '+r.status)
+    const value = new Uint8Array(await r.arrayBuffer())
+    if (value.length!==p.end-p.begin) throw Error('模型分段不完整。')
+    bytes.set(value,p.begin)
+    add(value.length)
+    if (cache) await cache.put(p.key,new Response(value)).catch(()=>{})
+  }
+  if (pending.length) {
+    const first = pending.shift()
+    const initial = await request(first).catch(()=>request(first))
+    if (initial.status===200) {
+      // Static servers without HTTP Range support return the entire file.
+      const full = new Uint8Array(await initial.arrayBuffer())
+      if (full.length!==weightBytes) throw Error('模型文件不完整。')
+      bytes.set(full)
+    } else {
+      async function loadPart(p,response) {
+        for (let attempt=0; ; attempt++) {
+          try {
+            await consume(p, response || await request(p))
+            return
+          } catch (err) {
+            if (attempt===2) throw err
+            response=null
+            await new Promise(ok=>setTimeout(ok, 600*(attempt+1)))
+          }
+        }
       }
+      await Promise.all(Array.from({length:4},async(_,i)=>{
+        if (!i) await loadPart(first,initial)
+        while (pending.length) await loadPart(pending.shift())
+      }))
     }
-    if (used !== weightBytes) throw Error('模型下载不完整，请重试。')
-  } else {
-    bytes = new Uint8Array(await response.arrayBuffer())
   }
   progress('正在校验 Mortal-S42…')
-  if (!await verified(bytes)) throw Error('Mortal-S42 校验失败，请重新加载。')
+  if (!await verified(bytes)) {
+    await discardParts()
+    throw Error('Mortal-S42 校验失败，请重新加载。')
+  }
   try {
     if (cache) await cache.put(weightsURL, new Response(bytes, {
       headers:{'Content-Type':'application/octet-stream', 'Content-Length':String(bytes.length)}
     }))
+    await discardParts()
   } catch { /* This session still works when the browser quota is full. */ }
   return bytes
+}
+
+async function loadRuntime(runtime) {
+  if (typeof DecompressionStream==='function') {
+    try {
+      const packed = await fetch(asset('ort-packed.bin'))
+      if (packed.ok && packed.body) {
+        const decoded = new Response(packed.body.pipeThrough(new DecompressionStream('gzip')))
+        const raw = await decoded.arrayBuffer()
+        if (raw.byteLength===14848852) return raw
+      }
+    } catch { /* Use the identical original library below. */ }
+  }
+  const r = await fetch(runtime)
+  if (!r.ok) throw Error('推理运行库加载失败，HTTP ' + r.status)
+  return r.arrayBuffer()
 }
 
 async function loadEncoder() {
@@ -77,10 +137,7 @@ async function load(progress) {
   const runtime = asset('ort-wasm-simd-threaded.wasm')
   ort.env.wasm.wasmPaths = {wasm:runtime}
   const [module, bytes, wasm] = await Promise.all([
-    loadEncoder(), getWeights(progress), fetch(runtime).then(r => {
-      if (!r.ok) throw Error('推理运行库加载失败，HTTP ' + r.status)
-      return r.arrayBuffer()
-    })
+    loadEncoder(), getWeights(progress), loadRuntime(runtime)
   ])
   progress('初始化本地推理引擎…')
   ort.env.wasm.wasmBinary = wasm

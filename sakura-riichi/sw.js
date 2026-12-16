@@ -3,13 +3,13 @@
 // ONNX graph separately. All administrative and unrelated site requests pass through.
 const scope = self.registration.scope
 const prefix = 'sakura-riichi-shell-'
-const key = prefix + '20261215.1'
+const key = prefix + '20261215.2'
 const assets = [
   './', 'index.html', 'manifest.webmanifest', 'main.css', 'panels.css', 'dialogs.css',
   'mobile.css', 'browser.css', 'game.js', 'panels.js', 'ui.js', 'yaku.js',
   'duel-worker.js', 'session.js', 'engine/index.js', 'engine/riichi.wasm',
   'model/coach.js', 'model/mortal.wasm', 'model/ort.wasm.bundle.min.mjs',
-  'model/ort-wasm-simd-threaded.wasm',
+  'model/ort-wasm-simd-threaded.wasm', 'model/ort-packed.bin',
   ...['sakura.svg','avatars.webp','scenery.webp','coach.webp','brush.ttf','grain.svg','motif.svg',
       'icon180.png','icon192.png','icon512.png'].map(f=>'art/'+f),
   ...['E','S','W','N','P','F','C','5mr','5sr','5pr',
@@ -28,7 +28,7 @@ async function cached(url, warming = false) {
     const hit = await cache.match(url)
     if(hit)return hit
   } catch {}
-  const response = await fetch(url,{cache:warming?'force-cache':'default'})
+  const response = await fetch(url,{cache:warming?'force-cache':'no-cache'})
   if(cache && response.ok && !response.redirected) {
     try{ await cache.put(url,response.clone()) }catch{}
   }
@@ -41,7 +41,8 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('message',e=>{
   if(e.data!=='warm')return
   e.waitUntil((async()=>{
-    const queue = [...allow]
+    const queue = [...allow].filter(url=>!url.endsWith(
+      typeof DecompressionStream==='function'?'ort-wasm-simd-threaded.wasm':'ort-packed.bin'))
     await Promise.all(Array.from({length:4},async()=>{
       while(queue.length) {
         const url=queue.shift()

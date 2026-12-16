@@ -2,7 +2,7 @@
 
 [打开牌桌](https://xiaoyanhe0713.github.io/sakura-riichi/) · [模型说明](model/README.zh-CN.md) · [规则引擎](engine/README.md)
 
-一个人对战三位 AI 的日式立直麻将练习网站。使用当前版本的 Chrome、Edge 或 Safari 打开链接即可。首次打开会下载约 62 MB 的模型、引擎和界面资源，建议使用 Wi-Fi。浏览器允许缓存时，下次会复用这些资源。旧版浏览器需要支持 WebAssembly SIMD 和模块化 Web Worker 才能运行。
+一个人对战三位 AI 的日式立直麻将练习网站。使用当前版本的 Chrome、Edge 或 Safari 打开链接即可。首次打开会下载约 51 MB 的模型、引擎和界面资源，建议使用 Wi-Fi。较早的浏览器需要约 62 MB。浏览器允许缓存时，下次会复用这些资源。旧版浏览器需要支持 WebAssembly SIMD 和模块化 Web Worker 才能运行。
 
 ## 练习方法
 
