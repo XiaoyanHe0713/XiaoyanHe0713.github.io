@@ -1,0 +1,264 @@
+/* The mat, discard rows, counter and racks share one vanishing point.
+   Names, controls and the near player's tiles stay parallel to the display. */
+.felt:has(.playPlane) {
+  background:linear-gradient(100deg,#201d2d,#302638 23%,#211c2b 80%,#1f1926);
+  box-shadow:0 0 0 1px #150e15,0 0 0 2px #c59860aa,inset 0 0 36px #080b1a;
+}
+.felt:has(.playPlane)::after {display:none}
+.felt:has(.playPlane) #ornaments {z-index:2;opacity:.64;border-color:transparent}
+.layout:has(.playPlane),.layout.late:has(.playPlane) {
+  --camera:119cqh;--pitch:38deg;--mid:41.6%;
+  --wing:11.5%;--rackTop:-7%;--rackSize:min(3.65cqw,4.96cqh);
+  --rackY:39.5%;--rail:0%;
+  --dialSize:18.5em;--riverSize:min(3.6cqw,5.14cqh);
+}
+.playPlane {
+  position:absolute;inset:0;transform-origin:50% var(--mid);
+  transform:perspective(var(--camera)) rotateX(var(--pitch));
+  transform-style:preserve-3d;pointer-events:none;
+}
+.playPlane .mat {
+  position:absolute;left:var(--rail);right:var(--rail);top:-35%;bottom:-28%;
+  background:radial-gradient(ellipse at 50% 52%,#258483 0%,#196768 39%,#0d4e53 66%,#092f39 90%);
+  box-shadow:inset 0 0 3cqw #031923ef,0 0 0 .15cqw #b58f5d,0 0 0 .45cqw #211a26,
+    0 0 0 1.4cqw #59413e,0 0 0 1.6cqw #c39362,0 0 0 2.3cqw #2b2030,0 0 3.4cqw 2.7cqw #090c1cb3;
+  transform:translateZ(-.1px);
+}
+.mat::before,.mat::after {content:"";position:absolute;inset:0}
+.mat::before {background:url(art/grain.svg);mix-blend-mode:overlay;opacity:.63}
+.mat::after {
+  top:5%;bottom:11%;margin-inline:1.4%;border:1px solid #ffe5a948;border-radius:2cqw;
+  background:url(art/motif.svg) 50% 45%/100% 100% no-repeat;
+}
+.playPlane .rack,.playPlane .rack .hiddenHand,.playPlane .rack .back {transform-style:preserve-3d}
+.playPlane .rack {
+  --stack:calc(var(--rackSize) * 1.31);--thick:calc(var(--rackSize) * .7);
+  --sideTurn:0deg;position:absolute;display:flex;align-items:center;gap:.88em;
+  width:max-content;height:var(--thick);top:var(--rackY);
+  transform:translate(-50%,-50%) rotate(var(--sideTurn));
+}
+.playPlane .rack1 {--sideTurn:90deg;left:calc(100% - var(--wing))}
+.playPlane .rack2 {left:50%;top:var(--rackTop)}
+.playPlane .rack3 {--sideTurn:-90deg;left:var(--wing)}
+.playPlane .rack:not(.rack2) {--rackSize:min(3.38cqw,4.28cqh)}
+.layout .playPlane .rack .hiddenHand,.layout .playPlane .rack .meld {
+  --tw:var(--rackSize);position:static;filter:none;transform:none;transform-origin:center;flex:none;gap:calc(var(--rackSize) * .016);
+}
+.layout .playPlane .rack .meld {--tw:calc(var(--rackSize) * .81);gap:.6em}
+.layout .playPlane .rack .meld:has(.group:nth-child(3)) {--tw:calc(var(--rackSize) * .74)}
+.layout .playPlane .rack .meld:has(.group:nth-child(4)) {--tw:calc(var(--rackSize) * .65)}
+.playPlane .rack .meld:empty {display:none}
+.playPlane .rack .meld:not(:empty) {transform-origin:center;transform:rotate(180deg);pointer-events:auto}
+.playPlane .rack:has(.group:nth-child(3)) .meld {gap:.38em}
+.playPlane .rack .hiddenHand {
+  height:100%;background:#14272b65;border-radius:.2em;
+  box-shadow:0 .6em 1em .4em #00192580,0 .2em .38em .18em #04141bc7;
+}
+.playPlane .rack .back {
+  display:block;position:relative;width:var(--rackSize);height:100%;
+  background:transparent;box-shadow:none;border-radius:0;
+}
+.playPlane .rack .back::before,.playPlane .rack .back::after,.playPlane .rack .back i {
+  content:"";position:absolute;border-radius:calc(var(--rackSize) * .078);
+  box-shadow:inset 0 0 0 .6px #62372495,0 0 0 .4px #3d2924;
+}
+/* Ivory crown, amber back and exposed end of each standing row. */
+.playPlane .rack .back::before {
+  inset:0;transform:translateZ(var(--stack));
+  background:linear-gradient(180deg,#fdfcf5 0%,#fffbed 42%,#f9edde 69%,#f4aa43 76%,#ffc664 94%);
+}
+.playPlane .rack .back::after {
+  left:0;bottom:0;width:100%;height:var(--stack);
+  transform-origin:50% 100%;transform:rotateX(-90deg);
+  background:linear-gradient(105deg,#ffcf76 0%,#ffb842 17%,#eda030 70%,#d47b23 100%);
+  box-shadow:inset 0 0 0 .6px #935018,inset 0 0 0 .16em #fdd075b8,inset 0 -.47em .6em #8d451f4a;
+}
+.playPlane .rack .back i {display:none}
+.playPlane .rack1 .back:last-child i,.playPlane .rack3 .back:first-child i {
+  display:block;top:0;left:100%;height:100%;width:var(--stack);
+  background:linear-gradient(180deg,#e8e1d8 0%,#c0b9af 65%,#de9133 74%,#d98a2d);
+  transform-origin:left center;transform:rotateY(-90deg);
+}
+.playPlane .rack3 .back:first-child i {left:auto;right:100%;transform-origin:right center;transform:rotateY(90deg)}
+.layout .playPlane .river,.layout:not(.late) .playPlane .river:has(.pile:nth-child(2)) {
+  --tw:var(--riverSize);--radius:calc(var(--u) * 12.15);
+  gap:calc(.145 * var(--tw));pointer-events:auto;
+}
+.layout.late .playPlane .river,.layout.late:has(.calls) .playPlane .river {
+  --tw:min(2.92cqw,4.18cqh);--radius:calc(var(--u) * 10.94);
+}
+.layout.late:has(.calls .btn:nth-child(3)) .playPlane .river {--tw:min(2.76cqw,3.77cqh)}
+.playPlane .r0 {--sx:0;--sy:1}
+.playPlane .r1 {--sx:-1;--sy:0}
+.playPlane .r2 {--sx:0;--sy:-1}
+.playPlane .r3 {--sx:1;--sy:0}
+.playPlane .river .tile {
+  --dx:calc(var(--tw) * .155 * var(--sx));--dy:calc(var(--tw) * .155 * var(--sy));
+  border-radius:calc(var(--tw) * .105);
+  box-shadow:inset 0 0 0 .8px #fff,0 0 0 .6px #72665b,
+    calc(var(--dx) * .52) calc(var(--dy) * .52) #e1d8c9,var(--dx) var(--dy) #aba39d,
+    calc(var(--dx) * 1.24) calc(var(--dy) * 1.24) #847669,
+    calc(var(--dx) * 1.55) calc(var(--dy) * 1.55) calc(var(--tw) * .15) #001822ba;
+}
+.playPlane .focusDrop .tile {outline:2px solid #ffce72;background:#fff1b6}
+.playPlane .dial {box-shadow:0 0 0 .19em #14202a,0 0 0 .34em #e4b56e,0 0 0 .55em #1a3340,0 .52em 0 .54em #111923,0 .94em 1.2em .5em #051821ac,inset 0 0 0 .14em #ffe4a1}
+.playPlane .dialFace {background:linear-gradient(#1d3644,#101c28)}
+.playPlane .dialFace strong {font-size:3.25em}
+.layout .seat3 {left:20.15%}
+.layout .seat1 {left:79.85%;right:auto;transform:translate(-50%,-50%)}
+.layout .seat1,.layout .seat3 {top:43.5%}
+.layout .seat2 {left:auto;right:6%;top:9%}
+.layout .dora {left:4.8%;top:4.1%}
+.layout .seat2 .reach {right:0;left:auto}
+.layout .dora:before,.layout .seat2:before {
+  content:"";position:absolute;z-index:-1;inset:-.8em -.95em;border-radius:1.15em;
+  background:linear-gradient(115deg,#121529c9,#162333ad);border:1px solid #d6c19655;
+  box-shadow:0 .4em 1em #090c1b38;
+}
+.layout .seat0 {left:7.5%;top:87.4%;transform:translate(-50%,-50%);flex-direction:column;gap:.65em}
+.layout .seat0 .tag strong {display:none}
+.layout .seat0 .reach {left:50%;transform:translateX(-50%);top:auto;bottom:calc(100% + .5em)}
+.layout .yourHand {--handSize:min(5.56cqw,8.9cqh);left:13.6%;right:2.8%;top:89.45%;gap:.14em}
+.layout .card .tile {
+  --depth:calc(var(--tw) * .118);--rim:#e4dace;--bottom:#9c8777;
+  border-radius:calc(var(--tw)*.124);
+  background:linear-gradient(112deg,#fffdf5,#fffefa 54%,#f4ecdf);
+  box-shadow:inset 0 1px 0 1px #fff,inset 0 -1px 1px #cdbfa7,
+    0 0 0 .65px #5d4c42,0 calc(var(--depth)*.66) var(--rim),
+    0 var(--depth) #bdae9f,0 calc(var(--depth)*1.34) var(--bottom),
+    0 calc(var(--depth)*1.7) calc(var(--tw)*.2) #03151ea6;
+}
+.layout .card.suggested .tile,.layout .card.selected .tile,.layout .card:hover:enabled .tile {
+  --rim:#f2c878;--bottom:#b68350;outline:2px solid #ffdb86;
+  background:linear-gradient(120deg,#fffcea,#ffedb4);filter:drop-shadow(0 0 1.1em #ffbc4299);
+}
+.layout .card.suggested,.layout .card.selected,.layout .card:hover:enabled {z-index:2}
+
+@container (max-aspect-ratio:1.31 / 1) {
+  .layout:has(.playPlane),.layout.late:has(.playPlane) {
+    --pitch:31deg;--camera:137cqh;--mid:43%;--wing:10.4%;--rackY:39.5%;--rackTop:1.5%;
+    --dialSize:20.6em;--riverSize:min(3.8cqw,4.1cqh);
+  }
+  .playPlane .rack:not(.rack2) {--rackSize:min(3.75em,4.04cqh)}
+  .layout .playPlane .river,.layout:not(.late) .playPlane .river:has(.pile:nth-child(2)) {--radius:calc(13 * var(--u))}
+  .layout.late .playPlane .river,.layout.late:has(.calls) .playPlane .river {--tw:min(3.32cqw,3.68cqh);--radius:calc(11.95 * var(--u))}
+  .layout .seat3 {left:16.85%}
+  .layout .seat1 {left:83.15%}
+  .layout .seat3,.layout .seat1 {top:54%}
+  .layout .seat2 {right:3.95%;top:8%}
+  .layout .dora {top:4%;left:3.95%}
+  .layout .seat2 .reach {left:auto;right:0}
+}
+@container (max-aspect-ratio: 1 / 1) {
+  .layout:has(.playPlane),.layout.late:has(.playPlane) {
+    --pitch:32deg;--mid:43.5%;--rackY:40.5%;--rackTop:2.6%;--wing:9.5%;
+    --rackSize:3.97cqw;--dialSize:23em;--riverSize:4.3cqw;
+  }
+  .playPlane .rack:not(.rack2) {--rackSize:4cqw}
+  .layout .playPlane .river,.layout:not(.late) .playPlane .river:has(.pile:nth-child(2)) {--radius:14.3cqw}
+  .layout.late .playPlane .river,.layout.late:has(.calls) .playPlane .river {--tw:3.78cqw;--radius:13.18cqw}
+  .playPlane .dialFace strong {font-size:4.24em}
+  .playPlane .dialFace>span {font-size:2.37em}
+  .playPlane .counters {font-size:2.27em}
+  .playPlane .dial>span {font-size:2.88em}
+  .layout .seat3,.layout .seat1 {top:62.5%}
+  .layout:has(.calls) .seat3,.layout:has(.calls) .seat1 {top:60.2%}
+  .layout:has(.calls) .seat3 .reach,.layout:has(.calls) .seat1 .reach {margin-top:.22em}
+  .layout .seat3 {left:15.25%}
+  .layout .seat1 {left:84.75%}
+  .layout .seat0 {left:4%;top:var(--handoff);transform:translateY(-50%);flex-direction:row;gap:.88em}
+  .layout .seat0 .tag strong {display:flex}
+  .layout .seat0 .reach {left:.3em;transform:none}
+  .layout .yourHand {--handSize:6.48cqw;left:2%;right:2%;top:calc(100% - 7.65cqw);gap:.115cqw}
+  .layout .dora {--tw:3.57cqw}
+  .layout .seat2 .reach {left:auto;right:0}
+  .layout .dora>span {font-size:2.65em}
+  .layout .seat2:before,.layout .dora:before {inset:-.65em}
+  .layout .seat2 .portrait {height:8.8em;width:8.8em}
+}
+@container (min-aspect-ratio: 1.64 / 1) {
+  .layout:has(.playPlane),.layout.late:has(.playPlane) {--camera:123cqh;--wing:12.4%}
+  .layout .seat1,.layout .seat3 {top:42%}
+  .layout .seat2 {right:5%;top:9.1%}
+  .layout .dora {left:4.5%;top:4.4%}
+}
+@media (max-width:1024px) {
+  @container (min-aspect-ratio:1 / 1) {
+    .layout .yourHand {--handSize:min(5.74cqw,9.65cqh);left:13.85%;right:2%;top:90.2%}
+    .layout .seat2 .reach {top:calc(100% + .35em);right:0;left:auto}
+    .layout:not(.late):has(.calls .btn) .playPlane .river {--tw:min(3.6cqw,4.03cqh);--radius:14.05cqh}
+    .layout.late:has(.calls .btn) .playPlane .river {--tw:min(3.04cqw,3.26cqh);--radius:12.3cqh}
+  }
+  @container (min-aspect-ratio:1.32 / 1) {
+    .layout:has(.playPlane),.layout.late:has(.playPlane) {--dialSize:23.4em}
+    .layout .playPlane .river,.layout:not(.late) .playPlane .river:has(.pile:nth-child(2)) {--radius:17.7cqh}
+    .layout.late .playPlane .river,.layout.late:has(.calls) .playPlane .river {--tw:4.02cqh;--radius:15.6cqh}
+    .layout:has(.calls) .playPlane .river,.layout:not(.late):has(.calls .btn) .playPlane .river {--tw:4.48cqh;--radius:15.6cqh}
+    .layout.late:has(.calls .btn) .playPlane .river {--tw:3.58cqh;--radius:13cqh}
+    .playPlane .dialFace strong {font-size:4.19em}
+    .layout .seat2 .reach {right:0;left:auto}
+  }
+  @container (min-aspect-ratio:1 / 1) and (max-height:380px) {
+    .layout.late:has(.calls .btn:nth-child(3)) .playPlane .river {--tw:3.22cqh;--radius:12cqh}
+  }
+  @container (max-height:240px) {
+    .replay .layout .dora {top:3%;--tw:4cqh}
+    .replay .layout .dora>span {font-size:3.55cqh}
+  }
+}
+@media (pointer:coarse) {
+  .layout .card:enabled:hover:not(.selected,.suggested) .tile {outline:none;filter:none;background:#fffdf6;--rim:#e4dace;--bottom:#9c8777}
+}
+
+/* Software rendering with no depth buffer. Project the four seat axes
+   independently, retaining the same live tiles and interaction targets. */
+.affine .playPlane {
+  --incline:21deg;--upperHand:2%;--axis:11.6%;--sideHand:4.18cqh;
+  transform:scaleY(.845);transform-style:flat;
+}
+.affine .playPlane .mat {inset:-27% -2%;box-shadow:none;transform:none}
+.affine .playPlane::before,.affine .playPlane::after {
+  content:"";position:absolute;width:60%;height:200%;top:calc(var(--mid) - 100%);
+  background:#221c2b;z-index:1;right:98.4%;transform:skewX(calc(-1 * var(--incline)));
+  box-shadow:0 0 0 .65cqw #392a32,0 0 0 .78cqw #d5a56e,0 0 0 1.53cqw #573b3d,
+    0 0 0 1.66cqw #ad8357,0 0 0 1.94cqw #241d29,0 0 1.8cqw 2.4cqw #051320b8;
+}
+.affine .playPlane::after {right:auto;left:98.4%;transform:skewX(var(--incline))}
+.affine .playPlane .rack,.affine .playPlane .rack .hiddenHand,.affine .playPlane .rack .back {transform-style:flat;z-index:2}
+.affine .playPlane .rack:not(.rack2) {
+  --rackSize:var(--sideHand);top:var(--mid);height:calc(1.1 * var(--rackSize));
+  transform:translate(-50%,-50%) skewX(var(--shear)) rotate(var(--sideTurn));
+}
+.affine .playPlane .rack1 {--shear:var(--incline);left:calc(100% - var(--axis))}
+.affine .playPlane .rack3 {--shear:calc(-1 * var(--incline));left:var(--axis)}
+.affine .playPlane .rack2 {top:var(--upperHand);height:calc(1.56 * var(--rackSize));transform:translate(-50%,-50%) scale(.82)}
+.affine .playPlane .rack .back {background:#e39831;border-radius:calc(.09 * var(--rackSize));overflow:hidden}
+.affine .playPlane .rack .back i {display:none}
+.affine .playPlane .rack .back::before {transform:none;bottom:36%}
+.affine .playPlane .rack .back::after {transform:none;height:39%;border-radius:0 0 .16em .16em}
+.affine .playPlane .rack2 .back::before {bottom:66%}
+.affine .playPlane .rack2 .back::after {height:68%}
+.affine .playPlane .river {--fan:0deg;--zoom:1;transform:skewX(var(--fan)) scale(var(--zoom)) rotate(var(--rot)) translate(-50%,var(--radius))}
+.affine .playPlane .r0 {--zoom:1.075}
+.affine .playPlane .r1 {--fan:7deg}
+.affine .playPlane .r2 {--zoom:.945}
+.affine .playPlane .r3 {--fan:-7deg}
+@container (min-aspect-ratio:1.31 / 1) and (max-aspect-ratio:1.64 / 1) {
+  .affine .playPlane {--incline:18.4deg;--axis:10.45%}
+  .layout.affine .seat1,.layout.affine .seat3 {top:45%}
+}
+@container (max-aspect-ratio:1.31 / 1) {
+  .affine .playPlane {--incline:14deg;--upperHand:10%;--axis:10.4%;--sideHand:min(3.78cqw,4.07cqh);transform:scaleY(.89)}
+  .affine .playPlane .r0 {--zoom:1.04}
+  .affine .playPlane .r1 {--fan:5deg}
+  .affine .playPlane .r3 {--fan:-5deg}
+}
+@container (min-aspect-ratio:1 / 1) and (max-aspect-ratio:1.31 / 1) {
+  .layout.affine .seat1,.layout.affine .seat3 {top:58%}
+  .layout.affine:has(.calls) .seat1,.layout.affine:has(.calls) .seat3 {top:53.3%}
+  .layout.affine .seat3 {left:17.2%}
+  .layout.affine .seat1 {left:82.8%}
+}
+@container (max-aspect-ratio:1 / 1) {
+  .affine .playPlane {--incline:11deg;--upperHand:10%;--axis:9.8%;--sideHand:4cqw}
+}

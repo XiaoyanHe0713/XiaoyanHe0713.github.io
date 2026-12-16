@@ -3,10 +3,12 @@
 // ONNX graph separately. All administrative and unrelated site requests pass through.
 const scope = self.registration.scope
 const prefix = 'sakura-riichi-shell-'
-const key = prefix + '20261215.2'
+const key = prefix + '20261215.3'
+const versioned = ['panels.js', 'ui.js', 'tactics.js', 'strategy.js', 'tactics.css', 'perspective.css'].map(f=>f+'?v=3')
 const assets = [
+  ...versioned, './?v=3', 'review-hands.js', 'engine/review.wasm',
   './', 'index.html', 'manifest.webmanifest', 'main.css', 'panels.css', 'dialogs.css',
-  'mobile.css', 'browser.css', 'game.js', 'panels.js', 'ui.js', 'yaku.js',
+  'mobile.css', 'browser.css', 'game.js', 'yaku.js',
   'duel-worker.js', 'session.js', 'engine/index.js', 'engine/riichi.wasm',
   'model/coach.js', 'model/mortal.wasm', 'model/ort.wasm.bundle.min.mjs',
   'model/ort-wasm-simd-threaded.wasm', 'model/ort-packed.bin',
@@ -16,7 +18,14 @@ const assets = [
      ...['m','p','s'].flatMap(s=>Array.from({length:9},(_,i)=>(i+1)+s))].map(f=>'tiles/'+f+'.svg')
 ]
 const allow = new Set(assets.map(f=>new URL(f,scope).href))
-self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  // Keep the previous offline shell intact if an update is interrupted.
+  if(self.registration.active){
+    const c=await caches.open(key)
+    await c.addAll(['./','index.html',...versioned,'review-hands.js','engine/review.wasm'].map(f=>new Request(new URL(f,scope),{cache:'reload'})))
+  }
+  await self.skipWaiting()
+})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const k of await caches.keys()) if(k.startsWith(prefix)&&k!==key) await caches.delete(k)
   await self.clients.claim()
@@ -28,7 +37,7 @@ async function cached(url, warming = false) {
     const hit = await cache.match(url)
     if(hit)return hit
   } catch {}
-  const response = await fetch(url,{cache:warming?'force-cache':'no-cache'})
+  const response = await fetch(url,{cache:warming && !url.endsWith('/') && !url.endsWith('.html')?'force-cache':'no-cache'})
   if(cache && response.ok && !response.redirected) {
     try{ await cache.put(url,response.clone()) }catch{}
   }

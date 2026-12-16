@@ -1,0 +1,144 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.push{--signal:#ffb7cc}.balance{--signal:#ffda99}.fold{--signal:#8ce3d2}
+.stance{color:var(--signal);font-weight:600;letter-spacing:.04em;border-radius:.42em;padding:.16em .68em;font-size:.88em;background:color-mix(in srgb,var(--signal) 11%,transparent);white-space:nowrap}
+.signal{font-weight:600;white-space:nowrap}
+.signal[data-risk="高"]{color:#ff99b2}
+.signal[data-risk="中"]{color:#ffcf84}
+.signal[data-risk="低"]{color:#bdd5ff}
+.signal[data-risk="现物"]{color:#85e5c6}
+.riskStrip{display:grid;width:100%;gap:.36em;border-radius:.68em;background:linear-gradient(110deg,#b693c31c,#d3c6ff0a);border:1px solid #cab0ed22;padding:.55em .85em;line-height:1.48}
+.riskStrip:hover{border-color:#ffcbe383}
+.riskTitle,.riskLine,.seatTag,.opHead,.inspectTitle,.evidenceHead,.opponent>div,.recapTitle,.peakNote,.opponentStat{display:flex;align-items:center}
+.riskTitle{color:#dfd8ec;letter-spacing:.02em;font-size:.89em;justify-content:space-between}
+.riskTitle .icon{color:var(--pink);height:1.05em}
+.riskLine{justify-content:space-between;font-size:.96em}
+.riskLine>span{display:flex;align-items:center;gap:.42em}
+.riskLine>span+span:before{content:'';height:.87em;width:1px;background:#e7d4ff2e;margin-inline:.4em .75em}
+.coachLine .stance{font-size:.81em}
+@media(min-width:1025px){
+ #advice:has(#danger){gap:1.35cqh;overflow:auto;scrollbar-width:thin;scrollbar-color:#766789 transparent;padding-bottom:2.35cqh}
+ #advice>*{flex-shrink:0}
+ .recommend{padding:.43cqh 0 .7cqh}
+ .why{line-height:1.6;min-height:0}
+ .preferences{padding:1.5cqh 0 .45cqh;gap:1.14cqh}
+ .options{gap:1.32cqh}
+}
+@media(max-width:1024px) and (min-width:540px) and (orientation:landscape){
+ .riskStrip{padding:.43em .6em;gap:.2em}
+ .riskLine>span+span:before{margin-inline:.1em .25em}
+ .coachLine .stance{font-size:.86em}
+}
+@media(max-width:580px){
+ #advice{gap:7px}
+ .riskStrip{padding:.5em .75em;gap:.26em}
+ .riskLine>span+span:before{margin-inline:.1em .5em}
+}
+.metaRound{color:var(--sub);font-size:.92em;margin-bottom:.75em}
+.playPlan{padding:.84em 1em;background:linear-gradient(110deg,#cd89b41a,#9d93d412);border-radius:12px}
+.playPlan>div{display:flex;align-items:center;flex-wrap:wrap;gap:.7em}
+.playPlan>div>b{font-size:1.13em;color:var(--gold)}
+.playPlan>div>small{margin-left:auto;color:var(--sub)}
+.content .playPlan p{margin-top:.4em}
+.routes{display:flex;gap:7px;margin:.8em 0}
+.route{flex:1;border:1px solid #eadfff24;border-radius:10px;background:#faf8ff05;display:grid;padding:.45em .55em;text-align:center}
+.route span{font-size:.86em;color:var(--sub)}
+.route.on,.tileChoice.on{background:#ff9fc421;border-color:#ffb0cd90;color:var(--pink)}
+.route.on span{color:var(--pink)}
+.pickRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:.6em 0}
+.tileChoice{border-radius:6px;padding:4px 3px 8px;border:1px solid transparent;--tw:23px;min-height:40px}
+.tileChoice:hover{background:#e4d8ff26}
+.tileChoice.on .tile{outline:2px solid #ffcc86;background:#ffe7bc}
+.tileChoice:not(:has(.tile)){min-width:3em;border-color:#fff2;padding:4px 6px}
+.analysis .metric{margin:.75em 0;padding:.8em 1em}
+.analysis .metric .outs{--tw:21px;gap:.8em;row-gap:1em}
+.analysis .metric p{font-size:.94em}
+.riskGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.64em}
+.opponent{border:1px solid #ebc6ff22;border-radius:10px;padding:.8em .88em;background:#211c3199;font-size:.93em}
+.opponent>div{gap:.55em}
+.opponent>div>span:nth-child(2){font-size:.88em;color:var(--sub)}
+.opponent .signal,.opHead small,.inspectTitle .signal,.evidenceHead>span{margin-left:auto}
+.seatTag{gap:.48em;font-weight:600;white-space:nowrap}
+.seatTag .avatar{width:1.64em;height:1.64em;flex:none;box-shadow:0 0 0 1px #efc894b0}
+.opponent .versus{margin-top:.6em;border-top:1px solid #fff1;padding-top:.6em}
+.opponent p,.content .opponent p{margin-top:.32em}
+.tacticsMatrix :is(.tr,.th){grid-template-columns:1.2fr 1.15fr 1.62fr .85fr .85fr .85fr 1fr;text-align:center;font-size:1em}
+.tacticsMatrix .tr .tile{margin:0}
+.tacticsMatrix .tr .signal{font-weight:500}
+.tacticsMatrix .tr b:last-child{font-variant-numeric:tabular-nums}
+.tacticsMatrix .tr b small{display:block;color:var(--sub);font-weight:400;font-size:.88em}
+#reviewPlan{margin-top:.95em}
+#judge .routes{flex-wrap:wrap}
+#judge .route{padding:.4em;font-size:.95em;flex:1 1 max-content}
+#judge .route span{white-space:nowrap}
+#judge .riskGrid{grid-template-columns:minmax(0,1fr)}
+#judge .playPlan{padding:.63em .8em}
+#judge .pickRow{gap:4px}
+#judge .tileChoice{--tw:24px}
+.inspectTitle,.evidenceHead{gap:.7em;margin:.7em 0}
+.inspectTitle strong{color:var(--gold)}
+.inspectTitle>span,.opHead small,.evidenceHead>span{color:var(--sub);font-size:.9em}
+.evidence{container-type:inline-size;border-top:1px solid #fbe4ff24;padding:.18em 0 .8em}
+.revealed{border:1px solid #e8d8f829;border-radius:10px;padding:.65em .8em;margin:.55em 0;background:#fff1ff05}
+.couldRon{border-color:#ff859c66;background:#ff75880e}
+.revealed p{font-size:.91em;margin-top:.4em}
+.verdict{padding:.52em .66em;background:#70ddb211;border-radius:.48em;color:#90e8cc;font-size:.93em}
+.verdict.exposed{color:#ffabb6;background:#ff9ca710}
+.actualHand,.waitBlock{display:flex;align-items:center;gap:1px;flex-wrap:wrap;row-gap:6px;--tw:min(6.35cqw,24px);margin:.65em 0}
+.actualHand:has(>span:not(.tile)){--tw:min(5.05cqw,21px)}
+.actualHand>span:not(.tile){display:flex;gap:1px;margin-left:.28em}
+.waitBlock>span:first-child{color:var(--sub);padding-right:.46em;font-size:.9em}
+.waitBlock .winTile{margin:0;outline:2px solid #ff8698}
+#matchLink:not(:empty){margin:0 0 1em}
+.recap{padding:1em;background:linear-gradient(130deg,#48334c62,#252036);border:1px solid #deb9ed25;border-radius:14px;margin-bottom:1.2em}
+.recapTitle{gap:1.1em}
+.recapTitle h3{margin-right:auto}
+.key{color:var(--signal);display:flex;align-items:center;gap:.38em;font-size:.92em;white-space:nowrap}
+.key:before{content:'';width:.53em;height:.53em;border-radius:50%;background:var(--signal)}
+.turnStrip{display:flex;flex-wrap:wrap;gap:.3em .22em;margin:.7em 0 .86em}
+.turnStrip .turn{display:grid;place-items:center;gap:.19em;--tw:24px;padding:.24em .36em;border-radius:.4em;line-height:1.4}
+.turnStrip .peak,.turnStrip .turn:hover{background:#faf0ff17;outline:1px solid var(--signal)}
+.turnStrip .turn span{font-size:.77em;color:var(--sub)}
+.turnStrip .turn i{display:block;width:100%;height:3px;border-radius:3px;background:var(--signal);margin-top:4px}
+.reading{display:flex;text-align:center;justify-content:space-around;gap:.5em;margin-block:.8em}
+.reading>div{display:grid;gap:.35em;flex:1;justify-items:center}
+.reading>div+div{border-left:1px solid #d7cbf22e}
+.reading>div>span:nth-child(2){color:#f1deff;font-size:.93em}
+.reading small{color:var(--sub)}
+.peakNote{gap:.85em;text-align:left;justify-content:space-between;border-radius:9px;background:#edbcde10;color:var(--pink);padding:.7em 1em;width:100%}
+.peakNote p,.content .peakNote p{font-size:.94em;line-height:1.62;color:#ebe2f6;margin-top:.25em}
+.gameRow{border-bottom:1px solid #ffffff24;padding:.4em 0}
+.gameRow .reviewRow{justify-content:flex-start;border-bottom:none;padding:.45em .35em}
+.gameRow .reviewRow>b{margin-left:auto}
+.gameRow .reviewRow .icon{margin:0}
+.gameRow>.plain{gap:.6em;padding:.32em .35em .54em;font-size:.93em}
+.opponentStat{justify-content:space-between;gap:.55em;padding:.7em 0;border-bottom:1px solid #fef1ff1a}
+@media(max-width:720px){
+ .riskGrid{grid-template-columns:minmax(0,1fr)}
+ .analysis .metric{padding:.72em}
+ .analysis .metric .outs{--tw:19px}
+ .analysis .tileChoice{--tw:22px}
+ .routes{flex-wrap:wrap;gap:5px}
+ .route{font-size:.94em;padding:.32em .48em;flex:1 1 max-content}
+ .tacticsMatrix :is(.tr,.th){grid-template-columns:1fr 1.1fr 1.76fr .72fr .72fr .72fr 1fr;padding-inline:.05em}
+ .tacticsMatrix .th span:last-child{text-align:center}
+ .recap{padding:.75em}
+ .recapTitle{gap:.65em}
+ .turnStrip .turn{--tw:21px}
+ .reading>div{font-size:clamp(11px,3.34vw,14px)}
+ .reading small{font-size:.88em}
+ .opponentStat{font-size:clamp(11px,3.26vw,14px)}
+ .opponentStat .seatTag .avatar{display:none}
+ .gameRow{font-size:.96em}
+ #judge .pickRow,.analysis .pickRow{display:grid;grid-template-columns:repeat(7,1fr)}
+ #judge .tileChoice,.analysis .tileChoice{--tw:min(6.67vw,29px);padding-inline:0}
+ .tileChoice:not(:has(.tile)){font-size:.88em;grid-column:span 2}
+}
+
+.replay .layout .playPlane .rack .hiddenHand.faceUp{
+  height:calc(var(--tw) * 1.33);background:none;align-items:center;
+  transform:rotate(180deg);box-shadow:0 .36em .5em #091d2459;
+}
+.replay .playPlane .faceUp .tile{box-shadow:inset 0 0 0 .6px #fcf6eb,0 0 0 .55px #6f625e,0 calc(var(--tw)*.1) #beab9a,0 calc(var(--tw)*.17) #81736a}
+.replay .card.inspectCard .tile{outline:2px solid #ffd477;box-shadow:0 .4em #caab7a,0 0 1.4em #ffc05599;background:#ffe9b9}
+.replay .canRon .portrait{box-shadow:0 0 0 .32em #ff768e,0 0 2.1em #ff758c}
+.replay .canRon .tag b{color:#ffb7c3}

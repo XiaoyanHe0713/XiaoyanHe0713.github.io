@@ -45,7 +45,8 @@ function compass(v){
  return `<div class="dial"><div class="bezel"></div>${[0,1,2,3].map(p=>`<span class="comp${p} ${(v.actions.length?0:v.current)===p?'lit':''}">${wind(v,p)}</span>`).join('')}<div class="dialFace"><strong>${roundName(v)}</strong><span>余 <b>${v.remaining}</b> 枚</span><div class="counters"><i title="本场棒"></i>${v.honba}<i title="立直棒"></i>${v.sticks}</div></div></div>`
 }
 function otherHand(v,p){
- return `<div class="hiddenHand h${p}">${backs(v.counts[p])}</div>`
+ const standing='<span class="back"><i></i></span>'.repeat(v.counts[p])
+ return `<div class="rack rack${p}"><div class="hiddenHand h${p}" aria-hidden="true">${standing}</div>${openGroup(v,p)}</div>`
 }
 function openGroup(v,p){
  return `<div class="meld m${p}">${v.melds[p].map(m=>{
@@ -70,7 +71,7 @@ function river(v,p){
  return `<div class="river r${p} ${river.length>18?'long':''}">${items.join('')}</div>`
 }
 function myHand(v,interactive){
- const pick=interactive&&showHints()?v.choices[0]:null
+ const pick=interactive&&showHints()?v.choices[planFor(v).pick]:null
  const cards=v.hand.map((t,i)=>{
    const a=v.actions.find(x=>x.index===i&&x.type==='discard')
    const drawn=!!v.drawn&&i===v.hand.length-1
@@ -83,13 +84,25 @@ function myHand(v,interactive){
 function actionButtons(v){
  const opts=v.choices.filter(a=>a.type!=='discard').sort((a,b)=>a.id-b.id)
  if(!opts.length)return ''
- return `<div class="calls">${opts.sort((a,b)=>(b.type==='pass')-(a.type==='pass')).map(a=>btn('call',(a.type==='chi'||a.type.includes('kan')||a.type==='pon'?`<span class="tiny">${tiles(a.consumed)}</span>`:'')+labels[a.type],`btn ${a.type==='pass'?'ghost':'pink'} ${showHints()&&a.id===v.choices[0].id?'topChoice':''}`,`data-id="${a.id}"`)).join('')}</div>`
+ return `<div class="calls">${opts.sort((a,b)=>(b.type==='pass')-(a.type==='pass')).map(a=>btn('call',(a.type==='chi'||a.type.includes('kan')||a.type==='pon'?`<span class="tiny">${tiles(a.consumed)}</span>`:'')+labels[a.type],`btn ${a.type==='pass'?'ghost':'pink'} ${showHints()&&a.id===v.choices[planFor(v).pick].id?'topChoice':''}`,`data-id="${a.id}"`)).join('')}</div>`
 }
 function boardHTML(v,interact=true){
+ // Some software renderers accept perspective() but paint an affine skew.
+ // Measure convergence once and use a symmetric oblique projection there.
+ if(boardHTML.affine===undefined){
+   const probe=document.createElement('div')
+   probe.style.cssText='position:fixed;left:0;top:0;width:100px;height:100px;visibility:hidden;transform:perspective(125px) rotateX(35deg);transform-style:preserve-3d'
+   probe.innerHTML='<i style="display:block;height:1px"></i><i style="display:block;margin-top:98px;height:1px"></i>'
+   document.body.append(probe)
+   boardHTML.affine=probe.lastChild.getBoundingClientRect().width < probe.firstChild.getBoundingClientRect().width*1.25
+   probe.remove()
+ }
  const message=v.event?names[v.event.actor]+' · '+labels[v.event.type]+(v.event.type==='dahai'?' '+tileName(v.event.pai):''):!interact?'':v.declaring?'请选择立直宣言牌':v.actions.some(a=>a.type==='discard')?(pref.confirm&&selected!==null?'再次点击确认出牌':'轮到你出牌'):'请选择操作'
  const big=Math.max(...v.rivers.map(r=>r.length))>12
  const last=v.source?names[v.source.actor]+labels[v.source.type]+tileName(v.source.tile):''
- return `<div class="layout ${big?'late':''}">${dora(v)}${[1,2,3].map(p=>otherHand(v,p)+openGroup(v,p)).join('')}${[0,1,2,3].map(p=>player(v,p)+river(v,p)).join('')}${compass(v)}
+ return `<div class="layout ${big?'late':''} ${boardHTML.affine?'affine':''}">
+ <div class="playPlane"><div class="mat" aria-hidden="true"></div>${[1,2,3].map(p=>otherHand(v,p)).join('')}${[0,1,2,3].map(p=>river(v,p)).join('')}${compass(v)}</div>
+ ${dora(v)}${[0,1,2,3].map(p=>player(v,p)).join('')}
  <div class="prompt">${v.furiten?'<span class="warning">振听</span>':''}${message||last?`<span>${last||message}</span>`:''}</div>
  ${interact?actionButtons(v):''}${myHand(v,interact)}</div>`
 }
@@ -132,17 +145,18 @@ function optionRows(v){
 function percent(a){return a.pref<.05?'<0.1%':a.pref.toFixed(1)+'%'}
 
 function coachHTML(v){
- const a=v.choices[0], d=a?.type==='discard'
+ const s=v.choices.length?planFor(v):null,a=s&&v.choices[s.pick],d=a?.type==='discard'
  let top=`<div class="coachLine">${ico('bulb')}<strong>实时提示</strong>${toggle('hint',pref.hint,'自动显示实时提示')}</div>`
  if(!a)return top+`<div class="coachOff">本局已结束${btn('result','查看本局复盘','btn pink')}</div>`
  if(!showHints())return top+`<div class="coachOff">${ico('eye')}<h3>先试着自己判断</h3><p>${v.turn>6?'先看看对手的牌河，再想想哪张牌可以安全打出。':'看看哪些牌已经成组，再找找单独留下的字牌或数牌。'}</p>${btn('reveal','查看本巡提示','btn outline')}</div>`
- return top+`<div class="recommend">
+ return top.replace('</strong>',`</strong>${stance(s)}`)+`<div class="recommend">
   ${d?tile(a.tile):`<span class="actionSymbol">${labels[a.type][0]}</span>`}
-  <div><h2>${d?'推荐打出':'推荐操作'} <b>${d?tileName(a.tile):labels[a.type]}</b></h2>
+  <div><h2>${d?(s.pick?'攻守建议':'推荐打出'):'推荐操作'} <b>${d?tileName(a.tile):labels[a.type]}</b></h2>
   <div class="stats">${d?`<span>${stText(a.shanten)}</span><span>进张 ${usefulText(a)}</span>`:actionText(a)}</div></div>
-  </div><div class="why">${describe(v,a)}</div>
-  <div class="preferences"><div class="coachLine">${ico('chart')}<strong>AI 偏好</strong>${btn('score',ico('info'),'plain','title="偏好如何计算" aria-label="偏好如何计算"')}</div>
+  </div><div class="why">${d?s.summary:describe(v,a)}</div>
+  <div id="danger">${dangerStrip(v,focusIndex(v))}</div>
+  <div class="preferences"><div class="coachLine">${ico('chart')}<strong>模型偏好</strong>${btn('score',ico('info'),'plain','title="偏好如何计算" aria-label="偏好如何计算"')}</div>
   <div class="options">${optionRows(v)}</div></div>
-  ${btn('analysis','查看详细分析'+ico('next'),'btn detail')}`
+  ${btn('analysis','查看攻守与进张'+ico('next'),'btn detail',`data-index="${focusIndex(v)}"`)}`
 }
 

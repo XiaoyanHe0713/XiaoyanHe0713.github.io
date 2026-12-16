@@ -48,10 +48,12 @@ function learn(){
  <p>教学局从第七巡接手。摸到的新牌放在最右侧。触屏默认点一次选牌，再点一次打出。可以在设置中调整二次确认。白板是没有图案的白色牌。</p>
  <h3>吃碰、杠和宝牌</h3><p>只能吃上家的牌，可以碰任意其他家的牌。副露前先确定自己的役，例如役牌或断幺九。宝牌能加番，但单靠宝牌不能和牌。指示牌的下一张才是宝牌。</p>
  <h3>立直后观察现物</h3><p>如果自己打过的牌在当前听牌中，就会振听，所有听牌都无法荣和。因而某家曾打过的牌对该家安全，叫现物，但仍可能给别人放铳。放过可荣和的牌也可能造成振听。</p>
+ <h3>怎样决定进攻还是防守</h3><p>鼠标停在某张牌上，或在二次确认时点选手牌，教练会分别显示对下家、对家和上家的风险。点击风险栏可以比较攻守建议、最快上听和避险三种选择。领先且离听牌还远时，遇到立直可以拆搭子打现物。需要追分、听牌好又有宝牌时，可以考虑进攻。</p>
+ <p>「压力」看每家的立直、副露和舍牌。「风险」还要结合这张牌是否是该家的现物、是否有筋和壁等线索。筋利用两面听的规律，壁利用某种牌已见四张的限制。它们都不能保证安全。</p>
  <h3>用复盘练习独立决策</h3><p>入门时对照教练的进张表。熟悉后关闭实时提示，先自己选牌。每局回看与教练分歧最大的几步，遮住答案再选一次，练习区分牌效、役种和防守。</p></div>`,'large',actionsFooter(btn('guide','查看役种图鉴','btn outline'),btn('close','回到牌桌','btn pink')))
 }
 function modelInfo(){
- modal('关于 AI 偏好',`<div class="textbook"><p>${scoreNote}</p><p>Q 值越高，代表模型对该动作后续价值的估计越高。不同局面之间不宜直接比较。赤牌组合等部分操作共享模型输出，分数可能相同。</p><p>推荐由本地 Mortal-S42 计算。它采用 Mortal v4 架构，主要针对四人半庄训练，短场末局的取舍可能不适用。</p><p>进张和现物由牌桌根据可见信息另行计算。教练文字说明牌形与规则，不代表模型内部推理。</p><a target="_blank" rel="noopener" href="https://huggingface.co/haor/Mortal-S42">查看权重来源和基准评测 ↗</a></div>`)
+ modal('关于 AI 偏好',`<div class="textbook"><p>${scoreNote}</p><p>Q 值越高，代表模型对该动作后续价值的估计越高。不同局面之间不宜直接比较。赤牌组合等部分操作共享模型输出，分数可能相同。</p><p>模型偏好由本地 Mortal-S42 计算。它采用 Mortal v4 架构，主要针对四人半庄训练，短场末局的取舍可能不适用。</p><p>教练用三家的可见信息、点差和进张评估攻守，在部分局面会调整推荐切牌。风险等级是经验估计，不能当作确切的放铳概率。模型排序和一致率仍按原始 Q 值计算。结算后才能用牌谱核对三家实牌。</p><a target="_blank" rel="noopener" href="https://huggingface.co/haor/Mortal-S42">查看权重来源和基准评测 ↗</a></div>`)
 }
 function doraPanel(v){
  modal('宝牌指示牌',`<div class="textbook"><p>按指示牌找下一张，每张宝牌可增加一番。宝牌本身不构成役。</p>
@@ -69,11 +71,8 @@ function metrics(v,a){
  <p class="sub">${a.dora?'这张是宝牌。':''}${a.safe.length?`对${a.safe.map(i=>names[i]).join('、')}是现物。`:'这张牌不是其他三家的现物。'}${a.furiten?'切后振听。':''}</p></div>`
 }
 function analysis(index=0){
- const v=state.view
- modal('本巡分析',`<p class="sub">${titleRound(v)}　 第 ${v.turn} 巡　 可见牌之外的有效张数是上限，还包括对手手牌和王牌。听牌按牌形统计，和牌仍需有役。</p>
- <div id="metrics">${metrics(v,v.choices[index])}</div>
- <div class="matrix"><div class="th"><span>选择</span><span>切后</span><span>有效牌</span><span>AI 偏好</span><span>Q 值</span></div>
- ${v.choices.map((a,i)=>btn('selectAnalysis',`<span>${a.tile?tile(a.tile):''} ${a.type==='discard'?tileName(a.tile):actionText(a)}</span><span>${a.useful?stText(a.shanten):'—'}</span><span>${a.useful?usefulText(a):'—'}</span><b>${percent(a)}</b><span>${a.q.toFixed(3)}</span>`,'tr '+(i===index?'on':''),`data-index="${i}"`)).join('')}</div><p class="sub">${scoreNote}</p>`,'large',actionsFooter(btn('close','返回牌桌','btn pink')))
+ if(!showHints()||!state?.view.choices.length)return
+ modal('本巡分析',analysisBody(state.view,index),'large analysis',actionsFooter(btn('close','返回牌桌','btn pink')))
 }
 function summary(r){
  return r.result.wins.map(w=>names[w.winner]+(w.winner===w.target?'自摸':'荣和')).join('、')||r.result.reason
@@ -84,7 +83,7 @@ function compareText(d){
  if(!d.rank)return '你的选择与模型首选一致。'
  if(gapOf(d)<.0001)return '两种操作的模型评分相同。'
  if(mine.useful&&best.useful){
-  if(mine.shanten!==best.shanten)return `你的切法是${stText(mine.shanten)}，教练的切法是${stText(best.shanten)}。${mine.shanten>best.shanten?'这一步增加了到听牌的距离。':'教练愿意牺牲速度，可再比较安全度与牌值。'}`
+  if(mine.shanten!==best.shanten)return `你的切法是${stText(mine.shanten)}，模型的切法是${stText(best.shanten)}。${mine.shanten>best.shanten?'这一步增加了到听牌的距离。':'模型愿意牺牲速度，可再比较安全度与牌值。'}`
   const diff=best.count-mine.count
   if(diff>0)return `同样是${stText(mine.shanten)}，你的切法少了 ${diff} 枚有效牌。`
   if(diff<0)return `你的切法多出 ${-diff} 枚有效牌。模型仍偏向另一张，请对比两种切法的安全度与后续牌形。`
@@ -111,11 +110,13 @@ function openReview(r){
  const decisionRows=ranked.slice(0,3).map(d=>btn('step',`<b>第 ${d.view.turn} 巡</b><span>${actionText(d.view.choices[d.rank])} → ${actionText(d.view.choices[0])}</span><small>ΔQ ${gapOf(d).toFixed(2)}</small>${ico('next')}`,'reviewRow',`data-index="${r.decisions.indexOf(d)}"`)).join('')
  modal('本局复盘',`<div class="resultHeading"><span>${titleRound(r.end)}　${modeNames[r.end.mode]}${z.done?' · 已结束':''}</span><b class="${change>=0?'good':'loss'}">${signed(change)} 点</b></div>${winBlocks||headText(z.reason)}
  <div class="scores">${points.map((p,i)=>`<div>${avatar(p)}<span>${i+1}. ${names[p]}</span><strong>${fmt(z.scores[p])}</strong><small class="${z.deltas[p]>=0?'good':'loss'}">${signed(z.deltas[p])}${!z.wins.length?' · '+(z.tenpai[p]?'听牌':'未听'):''}</small></div>`).join('')}</div>
- <div class="summaryStats">${[['主动决策',ds.length+' 次'],['首选一致率',grade(ds)],['独立决策一致率',grade(personal)]].map(([k,c])=>`<span>${k}<b>${c}</b></span>`).join('')}</div>
+ <div class="summaryStats">${[['主动决策',ds.length+' 次'],['模型一致率',grade(ds)],['独立决策一致率',grade(personal)]].map(([k,c])=>`<span>${k}<b>${c}</b></span>`).join('')}</div>
+ <div id="matchLink"></div><div id="recapHere">${r.decisions.length?pendingHands:''}</div>
  ${r.decisions.length?`<h3>${ranked.length?'优先回看的选择':'本局回顾'}</h3>${ranked.length?hint(compareText(hardest))+decisionRows:'<p>本局没有需要优先回看的分歧。可以关闭提示再练一局。</p>'}`:'<p>在轮到你作出选择前，本局已经结束。</p>'}
- <p class="sub">点数变化计入立直押棒。首选一致率只统计有多个选项的决策。独立决策指没有查看提示的选择。ΔQ 是模型评分差，分歧较大时值得复查。</p>
+ <p class="sub">点数变化计入立直押棒。一致率按模型原始首选统计，只计有多个选项的决策。独立决策指没有查看提示的选择。ΔQ 是模型评分差，分歧较大时值得复查。</p>
  <details><summary><b>终局手牌与宝牌</b>${ico('next')}</summary>${names.map((n,p)=>`<p>${n}</p><div class="example">${tiles(z.hands[p])}${z.melds[p].map(m=>`<span class="extraMeld">${tiles(m.tiles)}</span>`).join('')}</div>`).join('')}<p>宝牌指示牌　${z.dora.map(tileName).join('、')}</p></details>
  <details><summary><b>完整行牌记录</b>${ico('next')}</summary>${eventsHTML(r)}</details>`,'large review',actionsFooter(btn('download','导出牌谱','btn ghost'),r.decisions.length?btn('step','逐巡复盘','btn outline','data-index="0"'):'',r.key===latest?.key&&state.review?(z.done?btn('new','新对局','btn pink'):btn('continue','下一局','btn pink')):btn('records','全部牌谱','btn pink')))
+ renderRecap(r)
 }
 function eventsHTML(r){
  return r.events.map((e,i)=>{
@@ -131,9 +132,10 @@ function reviewStep(i,blind=false){
  const ds=record.decisions,d=ds[i],v=d.view,top=v.choices[0],chosen=v.choices[d.rank]
  const table=boardHTML(v,false).replace('data-act="dora"','data-act="pastDora"')
  const controls=`<div class="steps">${btn('openReview',ico('prev')+' 总览','plain')}<span>第 ${v.turn} 巡 · ${d.assisted?'已看提示':'独立判断'}</span>${btn('blind',blind?'查看答案':'遮住答案重练','chip on')}</div>`
- const report=`<div class="choiceCompare">${[['你的选择',chosen],['模型首选',top]].map(([k,c])=>`<div><p class="sub">${k}</p><b>${actionText(c)}</b><p>${c.useful?stText(c.shanten)+' · '+usefulText(c):''}</p><small>Q ${c.q.toFixed(3)}</small></div>`).join('')}</div>${hint(compareText(d))}${metrics(v,top)}${d.rank?`<details><summary>你的选择${ico('next')}</summary>${metrics(v,chosen)}</details>`:''}`
+ const report=`<div class="choiceCompare">${[['你的选择',chosen],['模型首选',top]].map(([k,c])=>`<div><p class="sub">${k}</p><b>${actionText(c)}</b><p>${c.useful?stText(c.shanten)+' · '+usefulText(c):''}</p><small>Q ${c.q.toFixed(3)}</small></div>`).join('')}</div>${replayPlan(d)}${hint(compareText(d))}<details><summary>模型首选${ico('next')}</summary>${metrics(v,top)}</details>${d.rank?`<details><summary>你的选择${ico('next')}</summary>${metrics(v,chosen)}</details>`:''}`
  const quiz=`<h3>如果再选一次，你会怎么打？</h3><p class="sub">只使用这一巡的可见信息。</p><div class="quiz">${v.choices.map((a,k)=>[a,k]).sort(([a],[b])=>a.id-b.id).map(([a,k])=>btn('guess',a.type==='discard'?tile(a.tile):actionText(a),'btn ghost',`data-index="${k}"`)).join('')}</div>`
  modal('逐巡复盘　'+titleRound(v),`${controls}<div class="replayBody"><div class="felt replay">${table}</div><div id="judge">${blind?quiz:report}</div></div>`,'wide',actionsFooter(btn('prev','上一步','btn ghost',i===0?'disabled':''),`<select id="seek" aria-label="选择复盘步骤">${ds.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1} / ${ds.length}　 第 ${x.view.turn} 巡${!blind&&gapOf(x)>.0001?' · 分歧':''}</option>`).join('')}</select>`,btn('next',i===ds.length-1?'返回总览':'下一步','btn pink')))
+ if(!blind)fillHands(record,i,d.rank)
  $('seek').onchange=e=>reviewStep(+e.target.value,guess)
 }
 async function records(){
@@ -167,9 +169,16 @@ function handlePanel(act,b){
  case 'score':modelInfo();break
  case 'analysis':analysis(i);break
  case 'selectAnalysis':
-   $('metrics').innerHTML=metrics(state.view,state.view.choices[i])
-   dialog.querySelectorAll('.tr').forEach(x=>x.classList.toggle('on',x===b))
-   dialog.querySelector('.content').scrollTop=0;break
+   if(showHints()&&dialog.classList.contains('analysis')){
+     const content=dialog.querySelector('.content')
+     content.innerHTML=analysisBody(state.view,i)
+     content.scrollTop=0
+   }
+   break
+ case 'inspectChoice':inspectChoice(i);break
+ case 'match':matchReview();break
+ case 'matchHand':openReview(matchRows[i]);break
+ case 'matchStep':record=matchRows[i];reviewStep(+b.dataset.step);break
  case 'guide':guideGroup='全部';guide();break
  case 'group':guideGroup=b.dataset.g;guide();break
  case 'help':learn();break
@@ -185,11 +194,18 @@ function handlePanel(act,b){
  case 'guess':{
    const d=record.decisions[stepNo],a=d.view.choices[i],best=d.view.choices[0]
    reviewStep(stepNo,false)
+   inspectChoice(i)
    $('judge').insertAdjacentHTML('afterbegin',hint(`这次选择了${actionText(a)}。${best.q-a.q<.0001?'与模型首选一致。':describe(d.view,a)}`))
    break
  }
  case 'download':download();break
  case 'practice':startPractice();break
+ case 'practiceChoice':{
+  const v=questions[practiceIndex].d.view
+  $('practiceRisk').innerHTML=riskBreakdown(v,i)+metrics(v,v.choices[i])
+  dialog.querySelectorAll('.route').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})
+  break
+ }
  case 'submitPractice':practiceStep(i);break
  case 'nextPractice':advancePractice();break
  }
@@ -200,7 +216,7 @@ function classify(d){
  const a=d.view.choices[d.rank],b=d.view.choices[0]
  if(['riichi','ron','tsumo'].some(t=>a.type===t||b.type===t))return '立直与和牌'
  if([a,b].some(x=>x.type!=='discard'))return '鸣牌判断'
- if(d.view.riichi.slice(1).some(Boolean))return '攻守选择'
+ if(d.view.riichi.slice(1).some(Boolean)||planFor(d.view).mode==='fold')return '攻守选择'
  if(a.shanten!==b.shanten)return '向听数'
  return '牌效取舍'
 }
@@ -234,7 +250,7 @@ function practiceStep(answer=-1){
  if(chose){
   const same=gapOf({view:v,rank:answer})<.0001
   if(same)matched++
-  side=`<h3>${same?'和模型首选一致':'再比较一下两种选择'}</h3><p>本次${actionText(opts[answer])}　上次${actionText(opts[d.rank])}</p><p class="sub">模型首选　${actionText(best)}</p>${hint(compareText({view:v,rank:answer}))}${metrics(v,best)}`
+  side=`<h3>${same?'和模型首选一致':'再比较一下两种选择'}</h3><p>本次${actionText(opts[answer])}　上次${actionText(opts[d.rank])}</p><p class="sub">模型首选　${actionText(best)}</p>${hint(compareText({view:v,rank:answer}))}${situation(v,answer,'practiceChoice')}<div id="practiceRisk">${riskBreakdown(v,answer)}${metrics(v,opts[answer])}</div>`
  }
  modal('分歧重练',`<div class="steps"><span>${practiceIndex+1} / ${questions.length}</span><span>${titleRound(v)} · 第 ${v.turn} 巡</span><b>${topic}</b></div><div class="replayBody"><div class="felt replay">${view}</div><div id="judge">${side}</div></div>`,'wide',actionsFooter(btn('records','返回牌谱','btn ghost'),chose?btn('nextPractice',practiceIndex+1===questions.length?'查看结果':'下一题','btn pink'):''))
 }
