@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 730" preserveAspectRatio="none">
+<defs>
+  <pattern id="waves" x="0" y="0" width="62" height="31" patternUnits="userSpaceOnUse">
+    <g id="rings" fill="none" stroke="#8cf6dd" stroke-width="1.1"><path d="M0 31a31 31 0 0 1 62 0M5 31a26 26 0 0 1 52 0M10 31a21 21 0 0 1 42 0M15 31a16 16 0 0 1 32 0M20 31a11 11 0 0 1 22 0M25 31a6 6 0 0 1 12 0"/></g>
+    <use href="#rings" x="-31" y="15.5"/><use href="#rings" x="31" y="15.5"/>
+  </pattern>
+  <radialGradient id="fade"><stop stop-color="white"/><stop offset="1"/></radialGradient>
+  <mask id="fade-mask"><ellipse rx="565" ry="295" cx="0" cy="720" fill="url(#fade)"/><ellipse rx="365" ry="305" cx="1000" cy="30" fill="url(#fade)"/></mask>
+  <path id="petal" d="M0 -3Q-23 -20 -10 -45Q-6 -51 -4 -50L0 -44L4 -50Q7 -51 10 -45Q23 -20 0 -3Z"/>
+  <g id="flower" fill="none" stroke="currentColor"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="14" stroke-dasharray="1.5 5.26" stroke-width="10"/></g>
+  <g id="branch" fill="currentColor" stroke="currentColor">
+    <path d="M-20 12Q53 87 176 90L95 82L47 59Q90 52 103 12Q63 65 23 38ZM72 76Q151 154 173 154L132 133L102 100L106 114Z"/>
+    <path d="M127 88Q178 84 217 42Q201 66 162 81L247 76Z"/>
+    <use href="#flower" transform="translate(85 38) rotate(17) scale(0.68)"/>
+    <use href="#flower" transform="translate(164 97) scale(0.72)"/>
+    <use href="#flower" transform="translate(211 47) rotate(18) scale(.45)"/>
+    <use href="#flower" transform="translate(52 111) scale(1.05)"/>
+    <use href="#flower" transform="translate(152 167) rotate(-24) scale(.47)"/>
+    <use href="#petal" transform="translate(250 119) scale(.4) rotate(67)"/>
+    <use href="#petal" transform="translate(208 178) scale(.46) rotate(-33)"/>
+    <use href="#petal" transform="translate(16 193) scale(.6) rotate(18)"/>
+  </g>
+  <g id="swirl" stroke="currentColor" fill="none"><path d="M-50 45 C 145 270, 288 -112, 560 -12" /><path d="M-50 49 C 145 276, 288 -110, 560 -10.5" /><path d="M-50 53 C 145 282, 288 -108, 560 -9" /><path d="M-50 57 C 145 288, 288 -106, 560 -7.5" /><path d="M-50 61 C 145 294, 288 -104, 560 -6" /><path d="M-50 65 C 145 300, 288 -102, 560 -4.5" /><path d="M-50 69 C 145 306, 288 -100, 560 -3" /><path d="M-50 73 C 145 312, 288 -98, 560 -1.5" /><path d="M-50 77 C 145 318, 288 -96, 560 0" /><path d="M-50 81 C 145 324, 288 -94, 560 1.5" /><path d="M-50 85 C 145 330, 288 -92, 560 3" /><path d="M-50 89 C 145 336, 288 -90, 560 4.5" /><path d="M-50 93 C 145 342, 288 -88, 560 6" /><path d="M-50 97 C 145 348, 288 -86, 560 7.5" /><path d="M-50 101 C 145 354, 288 -84, 560 9" /><path d="M-50 105 C 145 360, 288 -82, 560 10.5" /><path d="M-50 109 C 145 366, 288 -80, 560 12" /><path d="M-50 113 C 145 372, 288 -78, 560 13.5" /></g>
+</defs>
+<rect width="100%" height="100%" fill="url(#waves)" mask="url(#fade-mask)" opacity=".17"/>
+<g color="#80d2c2" opacity=".16"><use href="#swirl"/><use href="#swirl" transform="translate(1000 730) rotate(180)"/><use href="#branch" transform="translate(1000 730) rotate(180) scale(1.4)"/><use href="#branch" transform="translate(0 6) scale(1.2)"/><use href="#branch" transform="translate(0 690) scale(1 -1)"/><use href="#branch" transform="translate(1000 0) scale(-1.35 1.35)"/></g></svg>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#171626">
+  <meta name="description" content="与三位 Mortal-S42 对手练习立直麻将，随时查看进张和实时提示，逐巡复盘，重练关键选择。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="樱雀道场">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="art/icon180.png">
+  <title>樱雀道场 · 立直麻将训练</title>
+  <link rel="icon" href="art/sakura.svg">
+  <link rel="preload" href="art/brush.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="panels.css">
+  <link rel="stylesheet" href="dialogs.css">
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="browser.css">
+  <script src="yaku.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="panels.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div id="petals" aria-hidden="true"></div>
+  <header class="header"><div class="headInner">
+    <a href="./" class="brand" aria-label="樱雀道场"><img src="art/sakura.svg" alt="">樱雀道场<span>立直</span></a>
+    <nav>
+      <button data-act="table" class="active"><i data-i="game"></i>对局训练</button>
+      <button data-act="records"><i data-i="history"></i>牌谱复盘</button>
+      <button data-act="guide"><i data-i="book"></i>役种图鉴</button>
+    </nav>
+    <div class="toolbar">
+      <button data-act="sound" class="iconbtn" aria-label="音效" title="音效"><i data-i="sound"></i></button>
+      <button data-act="full" class="iconbtn" aria-label="全屏" title="全屏"><i data-i="full"></i></button>
+      <button data-act="settings" class="iconbtn" aria-label="设置" title="设置"><i data-i="settings"></i></button>
+      <button class="new btn pink" data-act="new"><i data-i="add"></i>新对局</button>
+    </div>
+  </div></header>
+  <main id="game">
+    <section class="frame" aria-label="日麻牌桌">
+      <div class="felt"><div id="ornaments"></div><div class="table" id="board"><div class="loading startup" role="status">
+        <img src="art/sakura.svg" alt=""><h2>樱雀道场</h2>
+        <span id="progress">正在准备浏览器引擎…</span><div class="loadingBar"><i id="progressFill"></i></div>
+        <small>首次加载需要下载 AI 和规则引擎，建议使用 Wi-Fi。</small>
+      </div></div></div>
+    </section>
+    <aside class="coach" aria-label="AI 教练">
+      <div id="coachHead"><div class="signature"><h1><i data-i="stars"></i>AI 教练</h1><div><b></b>Mortal-S42</div></div></div>
+      <div id="advice">
+        <div class="coachOff"><h3>来练一手吧</h3><p>轮到你时，我会提示推荐切牌和进张。想先自己思考，也可以随时关闭提示。</p>
+        <button class="btn outline" data-act="help">新手指南</button></div>
+      </div>
+    </aside>
+  </main>
+  <div class="foot" id="footer"></div>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status"></div>
+  <noscript>请启用 JavaScript 后打开牌桌。</noscript>
+</body>
+</html>

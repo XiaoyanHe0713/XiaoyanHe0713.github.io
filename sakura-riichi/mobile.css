@@ -1,0 +1,349 @@
+/* Touch screens keep the hand in a single row. The felt is the sizing
+   container so the same geometry works inside the review and quiz panels. */
+@media (max-width:1024px) {
+  :root {
+    --edge:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --mw:calc(100% - 2 * var(--edge));
+    --head:56px;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+  body {padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .header .brand {font-size:clamp(22px,3vw,28px)}
+  .headInner {padding-inline:4px}
+  .toolbar .iconbtn {height:40px;width:34px}
+  .toolbar .new {margin-left:2px;min-height:34px}
+  .foot {flex-wrap:wrap;column-gap:1em;row-gap:.3em;margin-top:12px;padding-bottom:12px}
+  .foot button {min-height:34px}
+  #game {margin-top:12px;gap:12px}
+  .frame {
+    border-radius:16px;padding:6px;
+    box-shadow:0 0 0 1px #241427,0 5px #1d1925,0 6px #7e5944,0 9px 15px #15132481;
+  }
+  .felt {border-radius:11px}
+  .frame .felt {inset:6px;position:absolute;width:auto;height:auto}
+  #ornaments {inset:4px;border-radius:8px}
+  .coach {border-radius:16px}
+  .toggle {font-size:16px}
+  .toggle:after {content:"";position:absolute;inset:-9px -4px}
+  .option {min-height:32px}
+  .detail {min-height:38px}
+  .coach:has(.options) #advice {overflow-y:auto}
+  .actionSymbol {font-size:1.5em;width:2em;height:2.2em}
+  #toast {font-size:13px;max-width:92vw;width:max-content;bottom:max(18px,env(safe-area-inset-bottom))}
+  dialog {max-width:calc(100vw - 2 * var(--edge))}
+  article {max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)}
+  .modalTitle,.wide .modalTitle {padding:9px 14px}
+  .modalTitle h2 {font-size:17px}
+  .modalTitle .iconbtn {width:38px;height:38px;flex:none}
+  .content,.wide .content {padding:14px}
+  .modalFooter,.wide .modalFooter {padding:10px;gap:7px;flex-wrap:wrap}
+  .modalFooter .btn {font-size:13px;min-height:39px;padding:.55em .85em}
+  .modalFooter select {min-width:0;flex:1;max-width:300px;padding:8px 3px;font-size:14px}
+  .steps .plain,.chip {min-height:36px;align-items:center}
+  #search {font-size:16px}
+  .metricHead {flex-wrap:wrap}
+  .tr,.th {grid-template-columns:1.5fr 1fr 1.43fr 1fr .95fr;gap:4px;min-height:42px}
+  .tr span,.th span {min-width:0}
+  .tr span:last-child,.th span:last-child {text-align:right}
+  .reviewRow {min-height:44px}
+  .event {flex-wrap:wrap;gap:.4em;min-height:38px}
+  .event b,.event small {flex:none}
+  .resultHeading {flex-wrap:wrap;gap:.3em}
+  .steps {gap:6px;flex-wrap:wrap}
+  .wide .replayBody {display:block}
+  .wide .felt.replay {height:auto;aspect-ratio:1.15;max-height:none;position:relative;margin:0 auto 1em}
+  #judge .quiz {justify-content:center;gap:8px 4px}
+  #judge .quiz .btn {padding:.48em .3em .68em;--tw:clamp(26px,7vw,38px)}
+  #judge .quiz .btn:has(.tile) {min-width:calc((100% - 24px) / 7)}
+}
+
+@media (max-width:1024px) and (orientation:portrait), (max-width:539px) {
+  #game {display:flex;flex-direction:column;height:auto;gap:17px}
+  .frame {width:100%;height:auto;flex:none;aspect-ratio:1.15}
+  .coach {display:flex;width:100%;height:auto;flex-direction:row;container-type:inline-size}
+  #coachHead {width:32%;height:auto;flex:none;background-size:cover;background-position:67% 34%}
+  .signature {left:7%;bottom:9%}
+  .signature h1 {font-size:22px}
+  .signature div {font-size:13px}
+  #advice {padding:14px 4cqw;height:auto;flex:1;font-size:15px;gap:10px}
+  .recommend {--tw:37px;padding:0 0 4px;gap:14px}
+  .why {font-size:1em;line-height:1.6;min-height:0}
+  .preferences {padding:10px 0 4px;gap:6px}
+  .options {gap:6px}
+  .option {--tw:22px}
+  .coachOff {min-height:180px}
+}
+@media (min-width:821px) and (orientation:portrait) and (max-width:1024px) {
+  #game {max-width:915px}
+}
+@media (max-width:820px) and (orientation:portrait), (max-width:539px) {
+  :root {--head:92px}
+  .header .brand,.toolbar {height:49px}
+  .header .brand {font-size:clamp(21px,5.8vw,29px)}
+  nav {height:43px}
+}
+@media (max-width:580px) and (orientation:portrait), (max-width:539px) {
+  .frame {padding:5px;aspect-ratio:.942}
+  .frame .felt {inset:5px}
+  #game {margin-top:10px;gap:15px}
+  .coach {display:block}
+  #coachHead {width:100%;height:clamp(72px,21vw,100px);background-position:center 31%}
+  .signature {left:5.2%;bottom:15%}
+  .signature h1 {font-size:20px}
+  .signature div {font-size:12px;margin-top:.46em}
+  #advice {padding:9px 5cqw 14px;font-size:14px;gap:8px}
+  .recommend {--tw:34px;gap:12px}
+  .recommend h2 {margin:0}
+  .recommend h2 b {font-size:1.24em}
+  .stats {font-size:13px}
+  .options {gap:4px}
+  .option {--tw:20px}
+  .preferences {padding-top:8px}
+  .why {font-size:13.5px}
+  .foot {gap:.65em}
+  .wide .felt.replay {aspect-ratio:.942}
+  .wide .content {padding:9px}
+  .content {padding:12px}
+  .content h3 {font-size:16px}
+  .example,.extraMeld {--tw:5.4vw}
+  .example:has(>:nth-child(15)) {--tw:4.65vw}
+  .example:has(>:nth-child(17)) {--tw:4.25vw}
+  .metricHead {gap:6px}
+  .tr,.th {gap:2px;--tw:17px}
+  .doraline {--tw:29px;gap:8px;padding:.8em}
+  .steps {font-size:13px}
+  summary {gap:.55em}
+  .scores strong {font-size:1.14em}
+  #judge .quiz .btn:has(.tile) {width:calc((100% - 24px) / 7);padding-inline:0}
+}
+@media (max-width:359px) {
+  .toolbar {gap:2px}
+  .toolbar .iconbtn {width:30px}
+  .header .brand {font-size:20px}
+  nav button {font-size:12px}
+  .foot {gap:.4em}
+  .modalFooter .btn {font-size:12px;padding-inline:.63em}
+  .modalFooter select {font-size:12px}
+  .steps {font-size:12px}
+  .tr,.th {font-size:11px}
+  .layout .calls:has(.btn:nth-child(4)) .btn {padding-inline:.44em}
+}
+
+@media (min-width:540px) and (max-width:1024px) and (orientation:landscape) {
+  :root {--head:clamp(43px,10svh,58px)}
+  .headInner {flex-wrap:nowrap;align-content:center}
+  .header .brand {height:100%;font-size:clamp(19px,3.1vw,26px);flex:none}
+  .header .brand span {display:none}
+  nav {order:0;height:100%;width:auto;gap:clamp(13px,2.5vw,22px)}
+  nav button {font-size:clamp(12px,1.9vw,14px);gap:.3em}
+  .toolbar {height:100%;gap:2px}
+  .toolbar .iconbtn {width:30px;height:34px}
+  .toolbar .new {font-size:12px;padding:.52em .72em;min-height:32px}
+  #game {
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(192px,30%,287px);
+    height:clamp(271px,calc(100svh - var(--head) - 25px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),64vw);
+    margin-top:9px;gap:10px;
+  }
+  .frame {aspect-ratio:auto;width:100%;height:100%;padding:5px}
+  .frame .felt {inset:5px}
+  .coach {display:block;width:100%;height:100%;container-type:size}
+  #coachHead {width:100%;height:22%;background-position:center 30%;background-size:cover}
+  .signature {left:6%;bottom:13%}
+  .signature h1 {font-size:clamp(16px,7.4cqw,22px)}
+  .signature div {font-size:clamp(10px,4.6cqw,13px);margin-top:.4em}
+  #advice {height:78%;font-size:clamp(12px,5.6cqw,14px);padding:2.5cqh 5cqw;gap:2cqh;overflow-y:auto;overscroll-behavior:contain}
+  #advice>* {flex-shrink:0}
+  .coachLine strong {font-size:1.06em}
+  .recommend {--tw:clamp(25px,10cqh,37px);gap:10px;padding:0}
+  .recommend h2 {font-size:1em}
+  .recommend h2 b {font-size:1.22em}
+  .stats {font-size:clamp(11px,5.2cqw,13px);gap:.36em}
+  .why {font-size:1em;line-height:1.58;min-height:0}
+  .preferences {padding:2cqh 0 0;gap:1.5cqh}
+  .options {gap:3px}
+  .option {--tw:19px;gap:.54em}
+  .detail {min-height:34px}
+  .coachOff {gap:.65em;line-height:1.5}
+  .coachOff>.icon {display:none}
+}
+@media (min-width:540px) and (max-width:700px) and (orientation:landscape) {
+  nav button .icon,.toolbar [data-act="full"] {display:none}
+  nav {gap:13px}
+  .stats {gap:.25em}
+}
+@media (min-width:540px) and (max-width:1024px) and (orientation:landscape) and (max-height:540px) {
+  article {max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);border-radius:14px}
+  .modalTitle,.modalFooter,.wide .modalTitle,.wide .modalFooter {padding:4px 14px}
+  .modalTitle h2 {font-size:16px}
+  .modalFooter .btn {min-height:34px}
+  .wide .content {padding:5px 9px 9px}
+  .wide .steps {margin-bottom:6px;font-size:13px}
+  .wide article {height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px)}
+  .wide .content {display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+  .wide .replayBody {display:grid;flex:1;min-height:0;align-items:stretch;grid-template-columns:minmax(0,1.46fr) minmax(212px,1fr);grid-template-rows:minmax(0,1fr);gap:10px}
+  .wide .felt.replay {position:relative;aspect-ratio:auto;height:100%;max-height:none;margin:0}
+  #judge {font-size:13px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  #judge .quiz .btn {--tw:22px;min-height:40px;padding:.4em}
+  .choiceCompare {gap:5px}
+}
+@media (min-width:540px) and (max-width:1024px) and (orientation:landscape) and (max-height:496px) {
+  #coachHead {height:19.5%}
+  #advice {height:80.5%;gap:5px;padding-block:7px}
+  .signature {bottom:9%}
+  .signature h1 {font-size:16px}
+  .signature div {font-size:10.5px;margin-top:.32em}
+  .recommend {--tw:clamp(24px,9.5cqh,33px)}
+  .preferences {padding:6px 0 2px;gap:4px}
+  .options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .option {display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;gap:0 4px;min-height:32px;--tw:min(7.2cqw,20px)}
+  .option .tile,.option .blank {grid-row:span 2}
+  .option .meter {display:none}
+  .option span:nth-child(2),.option b {min-width:0;font-size:clamp(10px,4.6cqw,12px);white-space:nowrap;text-align:left;line-height:1.2}
+  .option span:nth-child(2) {font-size:clamp(10px,4.2cqw,11px)}
+  .detail {min-height:32px;padding:.46em}
+  .why {line-height:1.48;font-size:clamp(12px,5.38cqw,13px)}
+}
+
+@media (max-width:1024px) {
+  .layout {
+    --u:min(1cqw,.94cqh);
+    --mid:42%;
+    --dialSize:21.6em;
+    --riverSize:calc(3.82 * var(--u));
+    --radius:calc(13.25 * var(--u));
+    --backSize:calc(3.66 * var(--u));
+    --handSize:6.48cqw;
+    --handoff:calc(100% - 20 * var(--u));
+    --outer:calc(4.7 * var(--u));
+    --upper:calc(7.4 * var(--u));
+  }
+  .dialFace strong {font-size:3.72em}
+  .dialFace>span {font-size:2.15em;line-height:1.12}
+  .dial>span {font-size:2.58em}
+  .counters {font-size:1.96em}
+  .dora {--tw:calc(3.86 * var(--u));left:3.2%;top:4.25em}
+  .dora>span,.replay .dora>span {font-size:2.74em;margin-bottom:.47em;letter-spacing:.02em}
+  .row {gap:.23em}
+  .hiddenHand {gap:.1em}
+  .h2 {top:var(--upper)}
+  .h1,.h3,.m1,.m3 {bottom:auto;right:auto;transform-origin:0 0}
+  .h1,.m1 {left:calc(100% - var(--outer))}
+  .h3,.m3 {left:var(--outer)}
+  .m3,.layout:has(.m1 .group) .h1,.h1 {top:calc(var(--mid) - 26em);transform:rotate(90deg) translateY(-50%)}
+  .m1,.layout:has(.m3 .group) .h3,.h3 {top:calc(var(--mid) + 26em);transform:rotate(-90deg) translateY(-50%)}
+  .m2,.m1,.m3 {--tw:2.75em;gap:.8em}
+  .m2 {top:var(--upper);right:24%;transform:translateY(-50%)}
+  .h2:has(+.m2:not(:empty)) {left:24%}
+  .player {gap:.88em}
+  .portrait,.seat0 .portrait {width:9.35em;height:9.35em}
+  .portrait em {font-size:2.64em}
+  .tag,.seat0 .tag,.seat2 .tag {font-size:2.86em;gap:.13em}
+  .tag strong,.seat0 .tag strong,.seat2 .tag strong {display:flex;justify-content:center}
+  .tag b {font-size:1.05em;font-weight:700;letter-spacing:0}
+  .tag small {display:none}
+  .seat0,.seat2 {flex-direction:row;transform:translateY(-50%)}
+  .seat2 {left:auto;right:3.35%;top:var(--upper)}
+  .seat1 {left:auto;right:calc(13.25 * var(--u));transform:translate(50%,-50%)}
+  .seat3 {left:calc(13.25 * var(--u))}
+  .seat0 {left:4%;top:var(--handoff)}
+  .reach {font-size:2.35em;line-height:1.2;white-space:nowrap}
+  .seat1 .reach,.seat3 .reach {margin-top:.7em}
+  .seat0 .reach {top:auto;bottom:calc(100% + .4em);left:.3em}
+  .seat2 .reach {top:calc(100% + .4em);left:0}
+  .late .river {--radius:calc(13.25 * var(--u));--tw:var(--riverSize)}
+  .layout:not(.late) {--dialSize:23em;--riverSize:calc(4.2 * var(--u));--radius:calc(14.25 * var(--u))}
+  .river.long .pile:last-child {--tw:3.3em}
+  .river.long .pile:last-child:has(.drop:nth-child(9)) {--tw:2.64em}
+  .river.long .pile:last-child:has(.drop:nth-child(12)) {--tw:2.1em}
+  .yourHand {left:2%;right:2%;top:calc(100% - 7.65cqw);gap:.115cqw}
+  .card.drawn {margin-left:1.2cqw}
+  .m0 {--tw:calc(var(--handSize)*.61)}
+  .card {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .card .arrow {height:1.6em;width:2.6em;bottom:calc(100% + .8em)}
+  .card.selected .tile {outline:2px solid #fff1b0;background:#ffe4a0;z-index:2}
+  .prompt,.late .prompt,.replayBody .prompt {top:var(--handoff);font-size:3.16em;letter-spacing:.035em}
+  .prompt:not(:empty):before,.prompt:not(:empty):after {width:1.7em}
+  .prompt:has(.warning):before,.prompt:has(.warning):after {display:none}
+  .layout:has(.calls) .prompt {display:none}
+  .layout:has(.calls) .calls {right:3%;max-width:71%;top:var(--handoff);bottom:auto;transform:translateY(-50%);font-size:13px;gap:5px;flex-wrap:nowrap}
+  .calls .btn {font-size:13px;min-height:35px;padding:.5em .77em;gap:.35em}
+  .layout:has(.calls .btn:nth-child(4)) .calls {max-width:94%;justify-content:flex-start;overflow-x:auto;padding:4px 0}
+  .layout:has(.calls .btn:nth-child(4)) .seat0 {display:none}
+  .calls:has(.btn:nth-child(4)) .btn {padding:.44em .62em}
+  @container (min-aspect-ratio: 1 / 1) {
+    .layout {
+      --u:min(1cqw,1.04cqh);
+      --outer:4.55cqw;
+      --upper:6.1cqh;
+      --handoff:78.2%;
+      --handSize:min(5.74cqw,9.65cqh);
+    }
+    .dora {--tw:min(3.7cqw,4.6cqh);top:3.6%;left:3.6%}
+    .dora>span,.replay .dora>span {font-size:clamp(10px,2.12cqw,14px)}
+    .h1,.m1 {left:calc(100% - var(--outer))}
+    .seat3 {left:clamp(13.25em,16%,calc(50% - 37em))}
+    .seat1 {right:clamp(13.25em,16%,calc(50% - 37em))}
+    .seat2 {top:8.6%}
+    .seat0 {flex-direction:column;left:7.75%;top:88%;transform:translate(-50%,-50%);gap:.6em}
+    .seat0 .tag strong {display:none}
+    .seat0 .reach {left:50%;transform:translateX(-50%)}
+    .yourHand {left:13.85%;right:2%;top:90.6%}
+    .card .arrow {bottom:calc(100% + .58em);height:1.2em}
+    .prompt,.late .prompt,.replayBody .prompt {line-height:1.2;font-size:3.38em}
+    .layout:has(.calls) {--u:min(1cqw,.885cqh);--handoff:75.6%;--mid:40.4%}
+    .layout:has(.calls) .calls,.layout:has(.calls .btn:nth-child(4)) .calls {max-width:82%;right:3.5%}
+    .layout:has(.calls .btn:nth-child(4)) .seat0 {display:flex}
+    .layout:has(.calls):not(:has(.calls .btn:nth-child(3))) .prompt {display:flex;left:32%;white-space:nowrap;max-width:none}
+    .calls .btn {min-height:min(37px,11.8cqh);padding:.47em .72em}
+  }
+  @container (min-aspect-ratio: 1 / 1) and (max-height:350px) {
+    .dora {top:2.7%;--tw:3.95cqh}
+    .dora>span,.replay .dora>span {margin-bottom:.25em}
+    .calls:has(.btn:nth-child(4)) .btn {padding-inline:.46em}
+  }
+  @container (min-aspect-ratio: 1.37 / 1) {
+    .portrait,.seat0 .portrait {width:11.5em;height:11.5em}
+    .tag,.seat0 .tag,.seat2 .tag {font-size:3.23em}
+    .tag small {display:block}
+    .portrait em {font-size:2.85em}
+    .seat0 {top:87.4%}
+    .seat2 {top:9.4%;right:8.8%}
+    .dora {left:8.8%;top:5%;--tw:4.7cqh}
+    .layout {--backSize:3.86em}
+    .m1,.m2,.m3 {--tw:3.04em}
+    .h2:has(+.m2:not(:empty)) {left:28%}
+    .m2 {right:28%}
+    .m3,.layout:has(.m1 .group) .h1,.h1 {top:calc(var(--mid) - 28em)}
+    .m1,.layout:has(.m3 .group) .h3,.h3 {top:calc(var(--mid) + 28em)}
+    .prompt,.late .prompt,.replayBody .prompt {font-size:clamp(11px,3.6cqh,16px)}
+  }
+}
+@media (max-width:1024px) and (pointer:coarse) {
+  .card:enabled:before {content:"";position:absolute;inset:-2px 0 -5px}
+  .card.selected:enabled:before {bottom:calc(-5px - 1em)}
+  .card:enabled:hover:not(.selected,.suggested) {transform:none}
+  .card:enabled:hover:not(.selected,.suggested) .tile {outline:none;background:#fffdf6}
+  .card.selected:enabled,.card.selected.suggested {transform:translateY(-.88em) scale(1.06);z-index:3}
+  .card.selected .arrow {display:none}
+}
+
+/* Keep exposed melds on the same edge as the concealed hand. */
+@media (min-width:1025px) {
+  .layout:has(.m1 .group) .h1,.layout:has(.m3 .group) .h3,.m1,.m3 {
+    transform-origin:0 0;right:auto;bottom:auto;
+  }
+  .layout:has(.m1 .group) .h1,.m3 {top:17%;transform:rotate(90deg) translateY(-50%)}
+  .layout:has(.m3 .group) .h3,.m1 {top:73%;transform:rotate(-90deg) translateY(-50%)}
+  .m1 {left:94.5%}
+  .m3 {left:5.5%}
+  .layout:has(.m1 .group) .h1,.layout:has(.m3 .group) .h3 {--tw:min(2.9cqw,3.45cqh)}
+  .m1,.m3 {--tw:min(2.24cqw,2.87cqh)}
+  .m1:has(.group:nth-child(3)),.m3:has(.group:nth-child(3)) {--tw:min(2.12cqw,2.48cqh)}
+  .layout:not(.late) .river:has(.pile:nth-child(2)) {--tw:min(3.23cqw,4.15cqh)}
+  .late .river {--tw:min(2.94cqw,3.54cqh)}
+  .calls {bottom:18.65%;right:5%}
+  .layout:has(.calls) .arrow {display:none}
+  .layout.late:has(.calls) {--mid:43%}
+  .layout.late:has(.calls) .river {--tw:min(2.7cqw,3.54cqh);--radius:9.6em}
+}
