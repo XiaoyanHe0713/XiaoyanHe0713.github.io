@@ -80,13 +80,13 @@
       g.dot(x, y, 'orange', 5);
       return [['Current x', format(x)], ['Current y', format(y)], ['Limit', start === 0 ? '(0, 0)' : start > 0 ? '(1, 0)' : '(−1, 0)']];
     },
-    note: String.raw`Every step multiplies $y$ by $1-\eta$. Near zero, $x$ grows by a factor close to $1+\eta$. For the displayed starts and steps, only the line $x_0=0$ leads to the saddle. That line has area zero.`
+    note: String.raw`Every step multiplies $y$ by $1-\eta$. Near zero, $x$ grows by a factor close to $1+\eta$. The gradient is not globally Lipschitz here. We can still prove the displayed limits. For $0<r=|x|<1$, $r^+-r=\eta r(1-r^2)>0$ and $1-r^+=(1-r)[1-\eta r(1+r)]>0$ since $\eta\le0.45$. Thus $r$ increases to the only possible positive fixed point, $1$. Among the displayed starts, only those with $x_0=0$ lead to the saddle.`
   });
 
   lab(15, {
     title: 'How flat is the minimum?',
-    intro: String.raw`Start at $x_0=1$ and minimize $f(x)=x^p/p$ for even $p$. The teal curve tracks distance to zero versus iteration. Compare it with the dashed quadratic run at the same step size. Set $p=2$ to make them coincide.`,
-    controls: [['p', 'Power p', 2, 10, 2, 4], ['step', 'Step size', 0.05, 0.4, 0.05, 0.2], ['k', 'Inspect iteration', 0, 60, 1, 24]],
+    intro: String.raw`Start at $x_0=1$ and minimize $f(x)=x^d/d$ for even degree $d=2p$ in the notation of §15.4. The static figure starts at $0.8$. The teal curve tracks distance to zero versus iteration. Compare it with the dashed quadratic run at the same step size. Set $d=2$ to make them coincide.`,
+    controls: [['p', 'Degree d', 2, 10, 2, 4], ['step', 'Step size', 0.05, 0.4, 0.05, 0.2], ['k', 'Inspect iteration', 0, 60, 1, 24]],
     draw({p, step, k}, g) {
       const path = [[0, 1]], ref = [[0, 1]];
       let x = 1;
@@ -103,7 +103,7 @@
       g.dot(k, path[k][1], 'orange', 5);
       return [['KL exponent', (p - 1) + '/' + p], ['Distance', format(path[k][1], 4)], ['Quadratic', format(ref[k][1], 4)]];
     },
-    note: String.raw`Here $\theta=1-1/p$. For $p=2$, the distance is $(1-\eta)^k$. For $p>2$, each step subtracts $\eta x_k^{p-1}$, so progress slows near zero and the distance decays like $k^{-1/(p-2)}$.`
+    note: String.raw`Here $\theta=1-1/d$. For $d=2$, the distance is $(1-\eta)^k$. For $d>2$, each step subtracts $\eta x_k^{d-1}$, so progress slows near zero and the distance decays like $k^{-1/(d-2)}$.`
   });
 
   lab(16, {
@@ -124,7 +124,7 @@
       if (tie || delta > 0) g.dot(z, z, 'orange', 5);
       return [['Cost at 0', format(z * z, 4)], ['Cost at z', format(z === 0 ? 0 : cost)], ['Minimizers', tie ? '0 and ' + format(z) : delta < 0 ? '0' : format(z)]];
     },
-    note: String.raw`For $z\ne0$ the candidates are $0$ and $z$, with costs $z^2$ and $\lambda$. Exactly at $|z|=\sqrt{\lambda}$ both minimize the objective. This is why a proximal step can be set-valued.`
+    note: String.raw`Here $\eta=1/2$, so the threshold $\sqrt{2\eta\lambda}$ simplifies to $\sqrt\lambda$. For $z\ne0$ the candidates are $0$ and $z$, with costs $z^2$ and $\lambda$. Exactly at $|z|=\sqrt{\lambda}$ both minimize the objective. This is why a proximal step can be set-valued.`
   });
 })();
 
@@ -305,7 +305,7 @@
       g.dot(X, Y, 'teal', 4.5);
       return [['Initial f', before.toFixed(4)], ['Updated f', after.toFixed(4)], ['Gradient norm', (3 * x * y).toFixed(4)]];
     },
-    note: String.raw`The tangent gradient is $3xy(-y,x)$. Normalizing the trial point restores feasibility, even when a large step raises $f$. At $90^\circ$ the gradient vanishes and the method stays at the maximum.`
+    note: String.raw`Split the ambient gradient $(x,4y)$ into its radial component $(x^2+4y^2)(x,y)$ and its tangent component $3xy(-y,x)$. The orange step follows the negative tangent component. Normalizing the trial point restores feasibility, even when a large step raises $f$. At $90^\circ$ the gradient vanishes and the method stays at the maximum.`
   });
 })();
 
@@ -473,6 +473,6 @@ lab(2, {
       g.path(series(x), 'teal', 3);
       return [['Total variation', fmt(tv)], ['Objective', fmt(fit + lambda * tv)], ['Duality gap', small(gap)]];
     },
-    note: String.raw`PDHG clips each dual entry to $[-\lambda,\lambda]$. The duality gap bounds how far the current objective lies above the minimum. A large weight can erase real jumps even when the gap is tiny.`
+    note: String.raw`Here $\lambda$ weights TV. For $\lambda>0$ this corresponds to fidelity weight $1/\lambda$ in the notes. At zero the solution is $d$. Dual-first PDHG uses $\theta=1$, $\eta=\tau=0.49$ and $4(0.49)^2<1$. It clips each dual entry to $[-\lambda,\lambda]$. The duality gap bounds how far the current objective lies above the minimum. A large weight can erase real jumps even when the gap is tiny.`
   });
 })();

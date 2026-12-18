@@ -39,10 +39,10 @@ y_{k+1}&amp;=x_{k+1}+\frac{t_k-1}{t_{k+1}}(x_{k+1}-x_k),
 <span class="tex">$t_k^2-t_k\le t_{k-1}^2$</span>, and <span class="tex">$t_k\ge(k+2)/2$</span>.
 Then the source states</p><div class="equation">$$F(x_{k+1})-F^*\le\frac{2L\|x_0-x^*\|^2}{k^2},\qquad k\ge1.$$</div><p>Its proof actually gives the sharper indexed estimate</p><div class="equation">$$F(x_{k+1})-F^*\le\frac{L\|x_0-x^*\|^2}{2t_k^2}
 \le\frac{2L\|x_0-x^*\|^2}{(k+2)^2},\qquad k\ge0.$$</div></section>
-<section class="item remark" id="item-2"><h3>Remark 5.24 — Smooth acceleration is recovered<a href="#item-2" aria-label="Link to this item">#</a></h3><p>Taking <span class="tex">$f\equiv0$</span> gives the accelerated gradient result of Theorem 2.28. The class's Chapter 2 proof and this proof use the same distance-plus-gap energy mechanism.</p></section>
+<section class="item remark" id="item-2"><h3>Remark 5.24 — Smooth acceleration is recovered<a href="#item-2" aria-label="Link to this item">#</a></h3><p>Taking <span class="tex">$f\equiv0$</span> gives the accelerated gradient result of <a class="xref" href="2.9.html#item-4">Theorem 2.28</a>. The class's Chapter 2 proof and this proof use the same distance-plus-gap energy mechanism.</p></section>
 <details class="proof" id="item-3"><summary>Complete accelerated proof</summary><div><p>Write <span class="tex">$R_k=F(x_k)-F^*\ge0$</span>. Convexity of <span class="tex">$g$</span> lets us simplify (PG) at <span class="tex">$\eta=1/L$</span> to
 <span class="tex">$F(z)-F(x_{k+1})\ge\frac L2\|z-x_{k+1}\|^2-\frac L2\|z-y_k\|^2$</span>.</p>
-<p>Choose <span class="tex">$z=x^*/t_k+(1-1/t_k)x_k$</span>, a convex combination because <span class="tex">$t_k\ge1$</span>.
+<p>First take <span class="tex">$k\ge1$</span>, when <span class="tex">$x_k$</span> is a proximal output with finite objective. We handle the initial step separately below, since <span class="tex">$F(x_0)$</span> could be infinite and <span class="tex">$0\cdot\infty$</span> would be undefined. Choose <span class="tex">$z=x^*/t_k+(1-1/t_k)x_k$</span>, a convex combination because <span class="tex">$t_k\ge1$</span>.
 Convexity of <span class="tex">$F$</span> bounds <span class="tex">$F(z)-F(x_{k+1})$</span> above by
 <span class="tex">$(1-1/t_k)R_k-R_{k+1}$</span>.
 Multiply the resulting inequality by <span class="tex">$t_k^2$</span>:</p><div class="equation">$$(t_k^2-t_k)R_k-t_k^2R_{k+1}
@@ -113,7 +113,7 @@ The case <span class="tex">$q=1$</span> is included: one step gives <span class=
 <section class="item remark" id="item-7"><h3>§5.5 retrieval questions<a href="#item-7" aria-label="Link to this item">#</a></h3><ol>
 <li>What inequality must the <span class="tex">$t_k$</span> sequence satisfy?</li>
 <li>Does an <span class="tex">$O(1/k^2)$</span> bound imply that objective values decrease every step?</li>
-<li>Why does Theorem 5.25 use the strong convexity parameter of <span class="tex">$g$</span>, not just any arbitrary penalty coefficient?</li>
+<li>Why does <a class="xref" href="5.5.html#item-4">Theorem 5.25</a> use the strong convexity parameter of <span class="tex">$g$</span>, not just any arbitrary penalty coefficient?</li>
 </ol></section>
 <details class="proof" id="item-8"><summary>Worked answers</summary><div><ol>
 <li><span class="tex">$t_k^2-t_k\le t_{k-1}^2$</span>, together with <span class="tex">$t_0=1$</span> and <span class="tex">$t_k\ge(k+2)/2$</span> for the rate. The first condition makes the gap-plus-distance energy decrease.</li>

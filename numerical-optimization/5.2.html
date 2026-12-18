@@ -33,7 +33,7 @@
 <span class="tex">$x_{k+1}=(I+\eta\partial f)^{-1}(x_k)$</span>. The inverse is a resolvent of a set-valued map, not a matrix inverse.</p>
 <p>The ODE analogy is forward Euler versus backward Euler for <span class="tex">$\dot x=-\nabla f(x)$</span>. With nonsmooth <span class="tex">$f$</span>, the continuous object is more naturally a differential inclusion <span class="tex">$\dot x\in-\partial f(x)$</span>.</p>
 <section class="item definition" id="item-1"><h3>Definition 5.4 — Proximal operator<a href="#item-1" aria-label="Link to this item">#</a></h3><p>For <span class="tex">$\gamma&gt;0$</span>,</p><div class="equation">$$\operatorname{prox}_{\gamma f}(z)
-=\operatorname*{argmin}_u\left(f(u)+\frac1{2\gamma}\|u-z\|^2\right).$$</div><p>For proper closed convex <span class="tex">$f$</span>, the minimized function is proper, closed, and <span class="tex">$1/\gamma$</span>-strongly convex. Theorem 4.26 therefore gives a unique minimizing <strong>point</strong> for every <span class="tex">$z$</span>. Finite convex functions are a special case because they are continuous.</p></section>
+=\operatorname*{argmin}_u\left(f(u)+\frac1{2\gamma}\|u-z\|^2\right).$$</div><p>For proper closed convex <span class="tex">$f$</span>, the minimized function is proper, closed, and <span class="tex">$1/\gamma$</span>-strongly convex. <a class="xref" href="4.4.html#item-5">Theorem 4.26</a> therefore gives a unique minimizing <strong>point</strong> for every <span class="tex">$z$</span>. Finite convex functions are a special case because they are continuous.</p></section>
 <p>The quadratic discourages a large displacement from <span class="tex">$z$</span>, while <span class="tex">$f$</span> asks us to move toward lower objective values. Exact evaluation of this minimizer can itself be expensive; an unconditional convergence statement does not assert a free computational step.</p>
 <section class="item example" id="item-2"><h3>Problem 5.5 — Derive the three source proximal formulas<a href="#item-2" aria-label="Link to this item">#</a></h3><p>Derive soft thresholding for <span class="tex">$f(u)=|u|$</span> and <span class="tex">$f(u)=\|u\|_1$</span>, and Euclidean projection for <span class="tex">$f=\iota_S$</span>, where <span class="tex">$S$</span> is nonempty closed convex.</p></section>
 <details class="proof" id="item-3"><summary>Worked solution</summary><div><p>For one coordinate, optimality says <span class="tex">$0\in\partial|u|+(u-z)/\gamma$</span>.</p>
@@ -57,7 +57,7 @@ For <span class="tex">$f(x)=\mu x^2/2$</span>, <span class="tex">$\operatorname{
 <li><span class="tex">$\nabla f_\eta$</span> is Lipschitz with constant <span class="tex">$1/\eta$</span>.</li>
 </ol></section>
 <section class="item remark" id="item-7"><h3>Remark 5.8 — Strong convexity survives Moreau regularization<a href="#item-7" aria-label="Link to this item">#</a></h3><p>The class cites the equivalence: <span class="tex">$f$</span> is strongly convex if and only if <span class="tex">$f_\eta$</span> is strongly convex. The constants need not agree. If <span class="tex">$f$</span> is <span class="tex">$\mu$</span>-strongly convex, <span class="tex">$f_\eta$</span> is <span class="tex">$\mu/(1+\eta\mu)$</span>-strongly convex.
-A proof of the forward quantitative statement is supplied below. The converse is a cited convex-duality fact in the source; its proof uses the strong-convexity/smooth-conjugate equivalence, outside this chapter's prerequisites. None of this chapter's convergence proofs needs that converse.</p></section>
+The proof below gives the forward constant and derives the converse directly from <a class="xref" href="4.3.html#item-19">Lemma 4.23</a>.</p></section>
 <section class="item example" id="item-8"><h3>Problem 5.9 — Prove convexity of the Moreau envelope<a href="#item-8" aria-label="Link to this item">#</a></h3><p>Show that minimizing over <span class="tex">$u$</span> preserves convexity for this jointly convex expression.</p></section>
 <details class="proof" id="item-9"><summary>Worked solution to Problem 5.9</summary><div><p>Let <span class="tex">$u=\operatorname{prox}_{\eta f}(x)$</span> and <span class="tex">$v=\operatorname{prox}_{\eta f}(y)$</span>.
 For <span class="tex">$0\le a\le1$</span>, use <span class="tex">$(1-a)u+av$</span> as a candidate at <span class="tex">$(1-a)x+ay$</span>:</p><div class="equation">$$\begin{aligned}
@@ -83,11 +83,15 @@ Expanding the residual norm yields</p><div class="equation">$$\|(x-u)-(y-v)\|^2
 <span class="tex">$f_\eta(y)\ge f_\eta(x)+\langle\nabla f_\eta(x),y-x\rangle+
 \frac\eta2\|\nabla f_\eta(y)-\nabla f_\eta(x)\|^2$</span>.
 It follows by applying strong convexity to <span class="tex">$w\mapsto f(w)+\|w-x\|^2/(2\eta)$</span> at its minimizer <span class="tex">$u$</span>, evaluating at <span class="tex">$v$</span>, and completing a square. Adding it to the version with <span class="tex">$x,y$</span> swapped gives the same Lipschitz bound.</p></div></details>
-<details class="proof" id="item-11"><summary>Supplementary — the forward strong convexity statement in Remark 5.8</summary><div><p>Repeat the candidate-point proof of Problem 5.9, keeping the strong convexity remainder of <span class="tex">$f$</span> and the exact quadratic identity. With <span class="tex">$a=u-v$</span> and <span class="tex">$b=x-y$</span>, the additional curvature is
+<details class="proof" id="item-11"><summary>Supplementary — the forward strong convexity statement in Remark 5.8</summary><div><p>Repeat the candidate-point proof of <a class="xref" href="5.2.html#item-8">Problem 5.9</a>, keeping the strong convexity remainder of <span class="tex">$f$</span> and the exact quadratic identity. With <span class="tex">$a=u-v$</span> and <span class="tex">$b=x-y$</span>, the additional curvature is
 <span class="tex">$\mu\|a\|^2+\eta^{-1}\|a-b\|^2$</span>.
 Complete the square:</p><div class="equation">$$\mu\|a\|^2+\eta^{-1}\|a-b\|^2
 =(\mu+\eta^{-1})\left\|a-\frac{b}{1+\eta\mu}\right\|^2
-+\frac{\mu}{1+\eta\mu}\|b\|^2.$$</div><p>Dropping the first term proves the strong convexity inequality for <span class="tex">$f_\eta$</span> with parameter <span class="tex">$\mu/(1+\eta\mu)$</span>.</p></div></details>
++\frac{\mu}{1+\eta\mu}\|b\|^2.$$</div><p>Dropping the first term proves the strong convexity inequality for <span class="tex">$f_\eta$</span> with parameter <span class="tex">$\mu/(1+\eta\mu)$</span>.</p>
+<p><strong>Converse.</strong> Suppose the envelope is <span class="tex">$\nu$</span>-strongly convex. For <span class="tex">$v\in\partial f(x)$</span> set <span class="tex">$z=x+\eta v$</span>. Proximal optimality gives <span class="tex">$\operatorname{prox}_{\eta f}(z)=x$</span>, so <span class="tex">$\nabla f_\eta(z)=v$</span> and <span class="tex">$f_\eta(z)=f(x)+\eta\|v\|^2/2$</span>. In the envelope at <span class="tex">$w=y+\eta v$</span>, use <span class="tex">$y$</span> as a trial point. Then</p><div class="equation">$$\begin{aligned}
+f(y)+\tfrac\eta2\|v\|^2&amp;\ge f_\eta(w)\\
+&amp;\ge f_\eta(z)+\langle v,y-x\rangle+\tfrac\nu2\|y-x\|^2 .
+\end{aligned}$$</div><p>Substitute the value at <span class="tex">$z$</span> and cancel the common quadratic term. <a class="xref" href="4.3.html#item-19">Lemma 4.23</a>(ii) gives <span class="tex">$\nu$</span>-strong convexity of <span class="tex">$f$</span> under our proper, closed, convex hypotheses.</p></div></details>
 <section class="item example" id="item-12"><h3>Supplementary — the Moreau envelope of absolute value is Huber-shaped<a href="#item-12" aria-label="Link to this item">#</a></h3><p>Substitute soft thresholding into the minimum:</p><div class="equation">$$(|\cdot|)_\eta(x)=
 \begin{cases}
 x^2/(2\eta),&amp;|x|\le\eta,\\
@@ -101,11 +105,19 @@ Conversely, if <span class="tex">$f_\eta(x)=f^*$</span> and <span class="tex">$u
 <p>The proximal iteration is therefore ordinary gradient descent on the envelope:</p>
 <div class="equation">$$x_{k+1}=\operatorname{prox}_{\eta f}(x_k)
 =x_k-\eta\nabla f_\eta(x_k).$$</div>
-<p>Since the envelope has gradient Lipschitz constant <span class="tex">$L_\eta=1/\eta$</span>, this is the standard step <span class="tex">$1/L_\eta$</span>. The convex gradient-descent theorem from Chapter 2 gives</p>
+<p>Since the envelope has gradient Lipschitz constant <span class="tex">$L_\eta=1/\eta$</span>, this is the standard step <span class="tex">$1/L_\eta$</span>. <a class="xref" href="2.3.html#item-4">Theorem 2.11</a> gives the order <span class="tex">$1/k$</span>. To get the smaller constant below, put <span class="tex">$h=f_\eta$</span>, <span class="tex">$d_j=\nabla h(x_j)$</span> and <span class="tex">$r_j=\|x_j-x^*\|$</span>. Combine the descent lemma and the supporting plane at <span class="tex">$x_j$</span>:</p>
+<div class="equation">$$\begin{aligned}
+h(x_{j+1})-h(x^*)&amp;\le h(x_j)-h(x^*)-\tfrac\eta2\|d_j\|^2\\
+&amp;\le\langle d_j,x_j-x^*\rangle-\tfrac\eta2\|d_j\|^2\\
+&amp;=\frac{r_j^2-r_{j+1}^2}{2\eta}.
+\end{aligned}$$</div>
+<p>The last identity expands <span class="tex">$x_{j+1}=x_j-\eta d_j$</span>. Sum from <span class="tex">$j=0$</span> through <span class="tex">$k-1$</span>. The left side sums to at least <span class="tex">$k(h(x_k)-h(x^*))$</span> because the envelope decreases. Hence</p>
 <div class="equation">$$f_\eta(x_k)-f_\eta(x^*)\le\frac{\|x_0-x^*\|^2}{2\eta k},\qquad k\ge1.$$</div>
 <p>The source emphasizes that this first argument directly bounds the <strong>envelope</strong> objective; §5.4 gives a direct statement about <span class="tex">$f(x_k)$</span>. The exact identity
 <span class="tex">$f_\eta(x_k)=f(x_{k+1})+\|x_{k+1}-x_k\|^2/(2\eta)$</span>
 also relates them, with an index shift.</p>
+<p><strong>When <span class="tex">$f$</span> is strongly convex.</strong> Set <span class="tex">$\mu_\eta=\mu/(1+\eta\mu)$</span> and <span class="tex">$L_\eta=1/\eta$</span>. Since <span class="tex">$\mu_\eta\le L_\eta$</span>, the step <span class="tex">$\eta$</span> satisfies <span class="tex">$\eta\le 2/(L_\eta+\mu_\eta)$</span>. <a class="xref" href="2.4.html#item-8">Theorem 2.18</a> yields</p><div class="equation">$$r_k^2\le\left(1-\frac{2\eta\mu_\eta L_\eta}{L_\eta+\mu_\eta}\right)^k r_0^2
+=\frac{r_0^2}{(1+2\eta\mu)^k}.$$</div><p>Compare this with the direct proximal contraction in Chapter 6.</p>
 <section class="item remark" id="item-13"><h3>§5.2 retrieval questions<a href="#item-13" aria-label="Link to this item">#</a></h3><ol>
 <li>What is the distinction between <span class="tex">$\operatorname{prox}_{\eta f}$</span> and <span class="tex">$f_\eta$</span>?</li>
 <li>Why is <span class="tex">$P_S$</span> independent of <span class="tex">$\eta$</span>?</li>

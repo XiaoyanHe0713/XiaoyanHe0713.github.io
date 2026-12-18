@@ -295,3 +295,6 @@ dialog input{font:16px var(--sans);outline:none!important;flex:1;min-width:0;bac
  .moreLeft{box-shadow:inset 9px 0 10px -10px var(--axis)}
  .moreRight.moreLeft{box-shadow:inset -9px 0 10px -10px var(--axis),inset 9px 0 10px -10px var(--axis)}
 }
+
+.prose a.xref{font-weight:inherit;text-decoration:underline;text-decoration-color:var(--axis);text-underline-offset:.16em}
+.prose a.xref:hover,.prose a.xref:focus-visible{text-decoration-color:currentColor}

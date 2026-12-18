@@ -95,7 +95,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The source marks the last smooth accelerated rate as not proved in its notes. The supplementary proof of Theorem 5.25 above proves it by taking <span class="tex">$f=0$</span>.
+<p>The source marks the last smooth accelerated rate as not proved in its notes. The supplementary proof of <a class="xref" href="5.5.html#item-4">Theorem 5.25</a> above proves it by taking <span class="tex">$f=0$</span>.
 The table remarks that <span class="tex">$1-\sqrt{\mu/L}&lt;((L/\mu-1)/(L/\mu+1))^2$</span> when <span class="tex">$\mu/L\le0.085$</span>. This is a sufficient rounded comparison range, not an assertion that acceleration always wins at every iteration or for every conditioning.</p>
 <p><strong>Source Table 5.3</strong>, local smooth comparison:</p>
 <p>Let <span class="tex">$x^*$</span> be a local minimizer with
@@ -123,6 +123,7 @@ The table remarks that <span class="tex">$1-\sqrt{\mu/L}&lt;((L/\mu-1)/(L/\mu+1)
 <p>Figures 5.1–5.2 use a LASSO example with <span class="tex">$A\in\mathbb R^{40\times1000}$</span> and a squared residual term, with the factor <span class="tex">$1/2$</span> dropped:</p>
 <div class="equation">$$F(x)=\|x\|_1+\|Ax-b\|_2^2.$$</div>
 <p>The wide matrix cannot have full column rank, so the least-squares Hessian is singular and the composite is not globally strongly convex. Nevertheless the plots show fast local behavior, including an apparent local linear rate and improvement from restarting.</p>
+<p><strong>Reading the plots.</strong> Figure 5.1(a) compares three methods through 100 steps. Look beyond step 150 in the logarithmic plot in Figure 5.1(b). FISTA's peaks can shrink even as individual steps raise the objective. The plotted value <span class="tex">$F(x_k)-F^*$</span> measures one iterate, whereas <a class="xref" href="5.1.html#item-2">Theorem 5.1</a> bounds the best iterate so far. In Figure 5.2 the restarted curve levels off near step 320. The plot alone does not identify a restart period. The small diagonal experiment below isolates acceleration on a different problem with positive definite smooth Hessian.</p>
 <p>The suggested mechanism is an <strong>active set</strong>: eventually some coordinates remain zero and the signs of other coordinates stop changing. On a fixed nonzero support with fixed signs, the <span class="tex">$\ell^1$</span> term is affine and the restricted quadratic can have positive curvature if the corresponding columns of <span class="tex">$A$</span> are independent. This explains why fast behavior is possible without global strong convexity.</p>
 <section class="item remark" id="item-1"><h3>What the plots establish<a href="#item-1" aria-label="Link to this item">#</a></h3><p>The class's figures illustrate a particular successful run. They do not establish finite active-set identification for every problem, nonsingularity of every active Hessian, or a universal superiority of restarted FISTA. Those require additional hypotheses and analysis.
 Subgradient objective values need not decrease; Polyak controls distances. ISTA has monotone objective values under the stated step restriction. FISTA's objective values can oscillate.</p></section>
@@ -144,7 +145,7 @@ The high-curvature coordinate reaches its optimum in one step; the first coordin
 <li>In the diagonal example, compute the optimality residual certificate.</li>
 </ol></section>
 <details class="proof" id="item-5"><summary>Worked answers</summary><div><ol>
-<li>Theorem 5.1 explicitly estimates <span class="tex">$\bar x_k$</span>, the best objective among the iterates so far; the raw objective sequence can oscillate.</li>
+<li><a class="xref" href="5.1.html#item-2">Theorem 5.1</a> explicitly estimates <span class="tex">$\bar x_k$</span>, the best objective among the iterates so far; the raw objective sequence can oscillate.</li>
 <li>Restriction to an identified support can remove null directions of the full least-squares matrix. If the restricted Hessian is positive definite, local dynamics can behave like a strongly convex smooth problem.</li>
 <li>Only if the cost of a proximal evaluation is accounted for. Exact proximal point may involve a substantial inner solve, while the LASSO prox in ISTA is coordinatewise thresholding.</li>
 <li>Since <span class="tex">$x^*=(3/2,-5/18)$</span> has signs <span class="tex">$(1,-1)$</span>,

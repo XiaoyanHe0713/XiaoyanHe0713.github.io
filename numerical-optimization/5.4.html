@@ -29,9 +29,9 @@
 <article><div class="eyebrow"><a href="chapter-5.html">Subgradients and proximal methods</a> &nbsp; / &nbsp; § 5.4</div><h1>The second convergence proof of proximal point method</h1><div class="meta"><span>Lecture notes &nbsp;·&nbsp; p. 91</span><a class="labLink" href="chapter-5.html#experiment"><svg class="icon experiment" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l4-10 4 18 4-8h4"/></svg>Experiment</a><button class="expand">Expand all proofs</button></div><div class="prose"><p>Now apply the composite analysis directly to <span class="tex">$f$</span>, taking <span class="tex">$g\equiv0$</span>.</p>
 <section class="item theorem" id="item-1"><h3>Theorem 5.20 — Proximal-point Fejér monotonicity and <span class="tex">$O(1/k)$</span> rate<a href="#item-1" aria-label="Link to this item">#</a></h3><p>Let <span class="tex">$f$</span> be proper closed convex with a minimizer. For every fixed <span class="tex">$\eta&gt;0$</span>,</p><div class="equation">$$x_{k+1}=\operatorname{prox}_{\eta f}(x_k),\qquad
 \|x_{k+1}-x^*\|\le\|x_k-x^*\|,$$</div><div class="equation">$$f(x_k)-f^*\le\frac{\|x_0-x^*\|^2}{2\eta k},\qquad k\ge1.$$</div></section>
-<details class="proof" id="item-2"><summary>Proof</summary><div><p>Use Remark 5.14 to obtain
+<details class="proof" id="item-2"><summary>Proof</summary><div><p>Use <a class="xref" href="5.3.html#item-8">Remark 5.14</a> to obtain
 <span class="tex">$2\eta(f(x_{k+1})-f^*)\le r_k^2-r_{k+1}^2$</span> for any positive <span class="tex">$\eta$</span>.
-Sum, and use the objective decrease from Remark 5.12, exactly as in Theorem 5.16.
+Sum, and use the objective decrease from <a class="xref" href="5.3.html#item-5">Remark 5.12</a>, exactly as in <a class="xref" href="5.3.html#item-11">Theorem 5.16</a>.
 Lower semicontinuity and the Fejér subsequence argument also show that the iterates converge to one minimizer, including extended-valued objectives.</p></div></details>
 <section class="item theorem" id="item-3"><h3>Theorem 5.21 — Linear convergence for strongly convex proximal point<a href="#item-3" aria-label="Link to this item">#</a></h3><p>If <span class="tex">$f$</span> is proper closed <span class="tex">$\mu$</span>-strongly convex, its minimizer is unique. For every <span class="tex">$\eta&gt;0$</span>,</p><div class="equation">$$\|x_k-x^*\|\le(1+2\eta\mu)^{-k/2}\|x_0-x^*\|,$$</div><div class="equation">$$f(x_k)-f^*\le\frac{1+2\eta\mu}{2\eta}
 (1+2\eta\mu)^{-k}\|x_0-x^*\|^2,\qquad k\ge1.$$</div></section>
@@ -41,7 +41,7 @@ Since <span class="tex">$0\in\partial f(x^*)$</span>, strong monotonicity gives
 <span class="tex">$\langle v_{k+1},x_{k+1}-x^*\rangle\ge\mu r_{k+1}^2$</span>.
 Expand:</p><div class="equation">$$r_k^2=r_{k+1}^2+2\eta\langle v_{k+1},x_{k+1}-x^*\rangle+\eta^2\|v_{k+1}\|^2
 \ge(1+2\eta\mu)r_{k+1}^2.$$</div><p>Iterate to get the distance bound.
-Remark 5.14 also gives
+<a class="xref" href="5.3.html#item-8">Remark 5.14</a> also gives
 <span class="tex">$f(x_{k+1})-f^*\le(r_k^2-r_{k+1}^2)/(2\eta)\le r_k^2/(2\eta)$</span>.
 Substitute the distance bound and reindex to obtain the claimed objective estimate.</p></div></details>
 <details class="proof" id="item-6"><summary>Supplementary — sharper contraction explaining Table 5.1</summary><div><p>Instead of squaring first, take the inner product of
@@ -49,7 +49,7 @@ Substitute the distance bound and reindex to obtain the claimed objective estima
 \langle x_k-x^*,x_{k+1}-x^*\rangle
 \ge(1+\eta\mu)r_{k+1}^2.$$</div><p>Hence <span class="tex">$r_{k+1}\le r_k/(1+\eta\mu)$</span>, with the zero-distance case immediate.
 Together with <span class="tex">$f(x_k)-f^*\le r_{k-1}^2/(2\eta)$</span> this yields</p><div class="equation">$$f(x_k)-f^*\le
-\frac{(1+\eta\mu)^2}{2\eta}(1+\eta\mu)^{-2k}r_0^2.$$</div><p>This is the sharper <span class="tex">$O((1+\eta\mu)^{-2k})$</span> objective rate anticipated by the source's comparison table and developed further in Chapter 6. It is consistent with, and stronger than, Theorem 5.21.</p></div></details>
+\frac{(1+\eta\mu)^2}{2\eta}(1+\eta\mu)^{-2k}r_0^2.$$</div><p>This is the sharper <span class="tex">$O((1+\eta\mu)^{-2k})$</span> objective rate anticipated by the source's comparison table and developed further in Chapter 6. It is consistent with, and stronger than, <a class="xref" href="5.4.html#item-3">Theorem 5.21</a>.</p></div></details>
 <section class="item remark" id="item-7"><h3>§5.4 retrieval questions<a href="#item-7" aria-label="Link to this item">#</a></h3><ol>
 <li>Is there a condition <span class="tex">$\eta\le1/L$</span> here?</li>
 <li>Why does “larger step gives a better rate” not settle the best computational step?</li>

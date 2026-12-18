@@ -28,8 +28,8 @@
 <main id="main" tabindex="-1">
 <article><div class="eyebrow"><a href="chapter-7.html">Fenchel duality and primal–dual methods</a> &nbsp; / &nbsp; § 7.6</div><h1>Equivalence of popular algorithms</h1><div class="meta"><span>Lecture notes &nbsp;·&nbsp; p. 126</span><a class="labLink" href="chapter-7.html#experiment"><svg class="icon experiment" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l4-10 4 18 4-8h4"/></svg>Experiment</a><button class="expand">Expand all proofs</button></div><div class="prose"><p>The source ends with a list of seven equivalent descriptions for</p>
 <div class="equation">$$P:\min_x[f(x)+g(x)],\qquad
-D:\min_y[f^*(y)+g^*(-y)],$$</div><div class="equation">$$PD:\min_x\max_y[g(x)+\langle x,y\rangle-f^*(y)].$$</div>
-<p>The primal optimal value is the negative of the dual minimization value. Under the earlier solution assumptions, matched initial states, the indicated reciprocal parameters, and corresponding reflection orders, the list is:</p>
+D:\min_y[f^*(y)+g^*(-y)],$$</div><div class="equation">$$PD:\inf_{x\in\operatorname{dom}g}\sup_{y\in\operatorname{dom}f^*}[g(x)+\langle x,y\rangle-f^*(y)].$$</div>
+<p>Restricting to the two effective domains avoids an undefined difference of infinities. Under strong duality the finite primal optimal value is the negative of the dual minimization value. Under the earlier solution assumptions, matched initial states, the indicated reciprocal parameters, and corresponding reflection orders, the list is:</p>
 <div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
@@ -68,10 +68,37 @@ D:\min_y[f^*(y)+g^*(-y)],$$</div><div class="equation">$$PD:\min_x\max_y[g(x)+\l
 </tr>
 </tbody>
 </table></div>
-<section class="item remark" id="item-1"><h3>How to use the equivalence without mixing variables<a href="#item-1" aria-label="Link to this item">#</a></h3><p><strong>PDHG to primal DR:</strong> use <span class="tex">$v_k=x_k-\eta y_k$</span>, with the primal shadow indexed as <span class="tex">$x_{k+1}$</span>.</p>
-<p><strong>Primal to dual DR:</strong> in the order of equations (7.1)–(7.2), use <span class="tex">$u_k=v_k/\eta$</span> and <span class="tex">$y_k=(v_k-x_k)/\eta$</span>. Swapping which function comes first changes which subgradient and shadow these symbols represent.</p>
-<p><strong>Dual DR to primal ADMM:</strong> use <span class="tex">$w_k=(v_k-y_k)/\eta$</span> and <span class="tex">$z_{k+1}=(v_{k+1}-y_k)/\eta$</span> for a dual DR step of size <span class="tex">$\eta$</span>.</p>
-<p><strong>ADMM to split Bregman:</strong> use <span class="tex">$u_k=y_k/\tau$</span>.</p>
+<section class="item remark" id="item-1"><h3>How to use the equivalence without mixing variables<a href="#item-1" aria-label="Link to this item">#</a></h3><p><strong>Match the order first.</strong> Section 7.3 applies the <span class="tex">$g$</span> proximal map first. This reverses the order in (7.1). Suppress the index <span class="tex">$k$</span> and denote the next state by a superscript <span class="tex">$+$</span>. Put</p><div class="equation">$$v=x-\eta y,\qquad p=\operatorname{prox}_{\eta g}(v)=x^+,\qquad q=\frac{p-v}{\eta}.$$</div><p>Then <span class="tex">$-q\in\partial g(p)$</span>. Primal DR takes <span class="tex">$v^+=v+\operatorname{prox}_{\eta f}(2p-v)-p$</span>. Moreau decomposition gives <span class="tex">$y^+=\operatorname{prox}_{f^*/\eta}((2p-v)/\eta)$</span> and <span class="tex">$v^+=p-\eta y^+$</span>.</p>
+<p><strong>Track the dual sign.</strong> Set <span class="tex">$s=-v/\eta$</span> and use the local notation <span class="tex">$G(y)=g^*(-y)$</span> in this comparison. Since <span class="tex">$-p\in\partial G(q)$</span> and <span class="tex">$\eta(s-q)=-p$</span>, the first dual proximal point is <span class="tex">$q=\operatorname{prox}_{G/\eta}(s)$</span>. The next input is <span class="tex">$2q-s=(2p-v)/\eta$</span>, so the second proximal point is <span class="tex">$y^+$</span>. The dual DR state updates as</p><div class="equation">$$s^+=s+y^+-q=-v^+/\eta.$$</div>
+<p><strong>Match ADMM and split Bregman.</strong> With the negative multiplier convention of §7.4, match <span class="tex">$(w_k,\text{multiplier}_k)$</span> as follows. The <span class="tex">$z$</span> block updates first.</p>
+<div class="scroll-table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Objective</th>
+  <th>Term on <span class="tex">$w$</span></th>
+  <th>Term on <span class="tex">$z$</span></th>
+  <th>Penalty <span class="tex">$\tau$</span></th>
+  <th>Matched pair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="tex">$P$</span></td>
+  <td><span class="tex">$g$</span></td>
+  <td><span class="tex">$f$</span></td>
+  <td><span class="tex">$1/\eta$</span></td>
+  <td><span class="tex">$(p,-q)$</span></td>
+</tr>
+<tr>
+  <td><span class="tex">$D$</span></td>
+  <td><span class="tex">$G$</span></td>
+  <td><span class="tex">$f^*$</span></td>
+  <td><span class="tex">$\eta$</span></td>
+  <td><span class="tex">$(q,-p)$</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>For instance the primal <span class="tex">$z$</span> input is <span class="tex">$p+\eta q=2p-v$</span> and the dual <span class="tex">$z$</span> input is <span class="tex">$q+p/\eta=2q-s$</span>. The primal update gives <span class="tex">$z^+=v^++\eta q$</span>, so the next <span class="tex">$w$</span> input is <span class="tex">$z^+-\eta q=v^+$</span>. The new multiplier is <span class="tex">$-q+(z^+-p^+)/\eta=-q^+$</span>. On the dual side <span class="tex">$z^+=y^+$</span>, the next input is <span class="tex">$y^+-p/\eta=s^+$</span> and the new multiplier is <span class="tex">$-p+\eta(y^+-q^+)=-p^+$</span>. This closes the induction. Dividing either multiplier by its penalty gives the corresponding scaled Bregman variable.</p>
 <p>These are exact transformations of recurrences, not an assertion that arbitrary implementations with the same starting vector have equal iterates. Inexact proximal solves, different relaxation, unmatched initialization, or different stopping rules can break the observed equivalence.</p></section>
 <h2>Chapter consolidation and worked recall</h2>
 <section class="item remark" id="item-2"><h3>Core proof chain<a href="#item-2" aria-label="Link to this item">#</a></h3><p>Conjugacy encodes supporting affine functions. Fenchel equality identifies inverse subgradients. Inverse subgradients produce Moreau decomposition. Moreau transforms primal proximal evaluations into dual ones, and these identities reveal the DR–PDHG–ADMM–split-Bregman correspondences.</p>
@@ -83,7 +110,7 @@ D:\min_y[f^*(y)+g^*(-y)],$$</div><div class="equation">$$PD:\min_x\max_y[g(x)+\l
 <details class="proof" id="item-6"><summary>Worked answer</summary><div><p>It is the sum of the two nonnegative Fenchel–Young gaps:</p><div class="equation">$$[f(x)+f^*(y)-\langle x,y\rangle]+[g(x)+g^*(-y)+\langle x,y\rangle].$$</div><p>If all quantities are finite, it vanishes exactly when <span class="tex">$y\in\partial f(x)$</span> and <span class="tex">$-y\in\partial g(x)$</span>, certifying primal and dual optimality. This certificate is different from a small consecutive-iterate difference, which alone need not bound objective error.</p></div></details>
 <section class="item example" id="item-7"><h3>Recall 3 — can smoothness survive a nonsmooth primal term?<a href="#item-7" aria-label="Link to this item">#</a></h3><p>For <span class="tex">$f(x)=|x|+x^2/(2\alpha)$</span>, locate the flat region of <span class="tex">$f^*$</span> and explain differentiability at its boundary.</p></section>
 <details class="proof" id="item-8"><summary>Worked answer</summary><div><p><span class="tex">$f^*(y)=\alpha(\max(|y|-1,0))^2/2$</span> vanishes on <span class="tex">$[-1,1]$</span>. Its derivative is <span class="tex">$\alpha\operatorname{soft}(y,1)$</span>, which is continuous and equals zero at <span class="tex">$\pm1$</span>. Thus it is differentiable and <span class="tex">$\alpha$</span>-smooth; a jump in the second derivative does not contradict Lipschitz continuity of the first derivative.</p></div></details>
-<section class="item example" id="item-9"><h3>Recall 4 — identify an invalid ADMM relaxation shortcut<a href="#item-9" aria-label="Link to this item">#</a></h3><p>Is replacing the multiplier update by <span class="tex">$y^+=y-\lambda\eta(w^+-z^+)$</span>, while leaving both proximal subproblems unchanged, the relaxed DR method of Problem 7.20?</p></section>
+<section class="item example" id="item-9"><h3>Recall 4 — identify an invalid ADMM relaxation shortcut<a href="#item-9" aria-label="Link to this item">#</a></h3><p>Is replacing the multiplier update by <span class="tex">$y^+=y-\lambda\eta(w^+-z^+)$</span>, while leaving both proximal subproblems unchanged, the relaxed DR method of <a class="xref" href="7.4.html#item-6">Problem 7.20</a>?</p></section>
 <details class="proof" id="item-10"><summary>Worked answer</summary><div><p>No. The derived method forms <span class="tex">$\overline z=(1-\lambda)w+\lambda z^+$</span>, uses <span class="tex">$\overline z$</span> inside the second proximal evaluation, and updates <span class="tex">$y^+=y-\eta(w^+-\overline z)$</span>. Changing only the multiplier coefficient does not reproduce the same recurrence, so its convergence does not follow from that derivation.</p></div></details>
 <section class="item example" id="item-11"><h3>Recall 5 — do finite duality and a dual minimizer imply a primal minimizer?<a href="#item-11" aria-label="Link to this item">#</a></h3><p>Give a one-dimensional counterexample and say what fails in a saddle-point interpretation.</p></section>
 <details class="proof" id="item-12"><summary>Worked answer</summary><div><p><span class="tex">$f=e^x$</span>, <span class="tex">$g=0$</span> has primal infimum zero without attainment, while the dual minimizer is <span class="tex">$y=0$</span>. There is no finite <span class="tex">$x^*$</span> satisfying <span class="tex">$0\in\partial f(x^*)=\{e^{x^*}\}$</span>, so no finite primal–dual saddle pair exists. A splitting convergence theorem requiring a balanced solution therefore cannot be applied merely because the dual optimum exists.</p></div></details>

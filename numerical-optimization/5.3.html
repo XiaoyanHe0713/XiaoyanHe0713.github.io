@@ -62,7 +62,7 @@ Fermat's rule makes its minimum condition equivalent to 2. Statement 3 is exactl
 <section class="item theorem" id="item-4"><h3>Theorem 5.11 — Sufficient Decrease Lemma<a href="#item-4" aria-label="Link to this item">#</a></h3><p>Under the chapter's composite assumptions, for <span class="tex">$\bar x=T_\eta(x)$</span> and <span class="tex">$\eta&gt;0$</span>,</p><div class="equation">$$F(x)-F(\bar x)\ge\left(\frac1\eta-\frac L2\right)\|\bar x-x\|^2.$$</div><p>The inequality is informative about strict decrease for <span class="tex">$0&lt;\eta&lt;2/L$</span> unless the iterate is already fixed.</p></section>
 <section class="item remark" id="item-5"><h3>Remark 5.12 — Unconditional proximal-point decrease<a href="#item-5" aria-label="Link to this item">#</a></h3><p>Set <span class="tex">$g\equiv0$</span>. Then
 <span class="tex">$f(x_k)-f(x_{k+1})\ge\eta^{-1}\|x_k-x_{k+1}\|^2$</span> for every <span class="tex">$\eta&gt;0$</span>.</p></section>
-<details class="proof" id="item-6"><summary>Proof of Theorem 5.11</summary><div><p>Theorem 5.10 gives
+<details class="proof" id="item-6"><summary>Proof of Theorem 5.11</summary><div><p><a class="xref" href="5.3.html#item-2">Theorem 5.10</a> gives
 <span class="tex">$(x-\bar x)/\eta-\nabla g(x)\in\partial f(\bar x)$</span>.
 Evaluate its supporting inequality at <span class="tex">$x$</span>:
 <span class="tex">$f(\bar x)\le f(x)-\langle\nabla g(x),\bar x-x\rangle-\|x-\bar x\|^2/\eta$</span>.
@@ -78,7 +78,7 @@ g(x)-g(y)-\langle\nabla g(y),x-y\rangle
 \ge[\|x-\operatorname{prox}_{\eta f}(y)\|^2-\|x-y\|^2]/(2\eta)$</span>.</p></section>
 <section class="item remark" id="item-9"><h3>Remark 5.15 — Monotone objective values for proximal gradient<a href="#item-9" aria-label="Link to this item">#</a></h3><p>Set <span class="tex">$x=y=x_k$</span> in (PG):
 <span class="tex">$F(x_k)-F(x_{k+1})\ge\|x_k-x_{k+1}\|^2/(2\eta)$</span> for <span class="tex">$\eta\le1/L$</span>.
-This is a weaker decrease coefficient than Theorem 5.11 in some cases, but (PG) carries the distance terms needed for convergence.</p></section>
+This is a weaker decrease coefficient than <a class="xref" href="5.3.html#item-4">Theorem 5.11</a> in some cases, but (PG) carries the distance terms needed for convergence.</p></section>
 <details class="proof" id="item-10"><summary>Proof of Theorem 5.13</summary><div><p>Define
 <span class="tex">$\phi(u)=f(u)+g(y)+\langle\nabla g(y),u-y\rangle+\|u-y\|^2/(2\eta)$</span>.
 It is proper closed <span class="tex">$1/\eta$</span>-strongly convex, and its optimality condition says its unique minimizer is <span class="tex">$\bar y$</span>.
@@ -96,11 +96,11 @@ F(x_k)-F^*\le\frac{\|x_0-x^*\|^2}{2\eta k},\quad k\ge1,$$</div><p>for every mini
 \tag{D}$$</div><p>The left side is nonnegative, so distances to every minimizer decrease.
 Sum (D) for <span class="tex">$k=0,\ldots,N-1$</span> to obtain
 <span class="tex">$2\eta\sum_{k=1}^N(F(x_k)-F^*)\le r_0^2$</span>.
-Remark 5.15 makes <span class="tex">$F(x_k)$</span> nonincreasing, so the sum is at least <span class="tex">$N(F(x_N)-F^*)$</span>. Divide by <span class="tex">$2\eta N$</span>.</p></div></details>
+<a class="xref" href="5.3.html#item-9">Remark 5.15</a> makes <span class="tex">$F(x_k)$</span> nonincreasing, so the sum is at least <span class="tex">$N(F(x_N)-F^*)$</span>. Divide by <span class="tex">$2\eta N$</span>.</p></div></details>
 <section class="item theorem" id="item-13"><h3>Theorem 5.17 — Convergence of the iterates<a href="#item-13" aria-label="Link to this item">#</a></h3><p>In the source's finite-valued case <span class="tex">$f:\mathbb R^n\to\mathbb R$</span>, with <span class="tex">$g$</span> and the step as above and with a minimizer assumed, <span class="tex">$x_k$</span> converges to one global minimizer.</p></section>
 <section class="item remark" id="item-14"><h3>Remark 5.18 — Proximal point is included<a href="#item-14" aria-label="Link to this item">#</a></h3><p>Setting <span class="tex">$g\equiv0$</span> gives convergence of proximal-point iterates. The direct extended-valued version is described in §5.4.</p></section>
 <details class="proof" id="item-15"><summary>Source proof and its extended-valued extension</summary><div><p>Fejér monotonicity gives boundedness. Choose a subsequence <span class="tex">$x_{k_j}\to z$</span>.
-In the source's finite-valued case, <span class="tex">$F$</span> is continuous by Theorem 4.5; therefore <span class="tex">$F(z)=\lim_jF(x_{k_j})=F^*$</span> using Theorem 5.16.
+In the source's finite-valued case, <span class="tex">$F$</span> is continuous by <a class="xref" href="4.2.html#item-7">Theorem 4.5</a>; therefore <span class="tex">$F(z)=\lim_jF(x_{k_j})=F^*$</span> using <a class="xref" href="5.3.html#item-11">Theorem 5.16</a>.
 Thus <span class="tex">$z$</span> is a minimizer, and the nonincreasing distances <span class="tex">$\|x_k-z\|$</span> have a subsequence tending to zero. The full sequence converges to <span class="tex">$z$</span>.</p>
 <p><strong>Supplementary extension:</strong> for proper closed <span class="tex">$f$</span> and finite continuous <span class="tex">$g$</span>, <span class="tex">$F$</span> is lower semicontinuous, so <span class="tex">$F(z)\le\liminf_jF(x_{k_j})=F^*$</span>. This suffices for the same conclusion; continuity is stronger than necessary.</p></div></details>
 <h3>5.3.4 Convergence under strong convexity</h3>
@@ -117,9 +117,9 @@ For <span class="tex">$\mu=L$</span>, the inequality makes <span class="tex">$x_
 <li>Does rank-deficient <span class="tex">$A$</span> make <span class="tex">$g(x)=\tfrac12\|Ax-b\|^2$</span> strongly convex?</li>
 </ol></section>
 <details class="proof" id="item-19"><summary>Worked answers</summary><div><ol>
-<li><span class="tex">$\eta\le1/L$</span> ensures the quadratic local model lies above <span class="tex">$g$</span>. The weaker condition <span class="tex">$\eta&lt;2/L$</span> already gives decrease by Theorem 5.11, but does not justify using this particular majorization proof unchanged.</li>
+<li><span class="tex">$\eta\le1/L$</span> ensures the quadratic local model lies above <span class="tex">$g$</span>. The weaker condition <span class="tex">$\eta&lt;2/L$</span> already gives decrease by <a class="xref" href="5.3.html#item-4">Theorem 5.11</a>, but does not justify using this particular majorization proof unchanged.</li>
 <li>If <span class="tex">$x=T_\eta(x)$</span>, the proximal characterization gives <span class="tex">$-\nabla g(x)\in\partial f(x)$</span>, or <span class="tex">$0\in\partial F(x)$</span>. Thus <span class="tex">$x$</span> is a global minimizer.</li>
-<li>No. Its Hessian is <span class="tex">$A^TA$</span>, which has a nonzero null direction if <span class="tex">$A$</span> lacks full column rank. LASSO can still have a unique minimizer for other reasons, but Theorem 5.19 cannot be invoked solely from smoothness.</li>
+<li>No. Its Hessian is <span class="tex">$A^TA$</span>, which has a nonzero null direction if <span class="tex">$A$</span> lacks full column rank. LASSO can still have a unique minimizer for other reasons, but <a class="xref" href="5.3.html#item-16">Theorem 5.19</a> cannot be invoked solely from smoothness.</li>
 </ol></div></details></div></article><nav class="turn" aria-label="Reading order"><a href="5.2.html"><span><svg class="icon prev" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Previous</span>5.2 · Proximal point method</a><a href="5.4.html"><span><svg class="icon next" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Next</span>5.4 · The second convergence proof of proximal point method</a></nav>
 <footer><div>Study notes by <a href="../#notes">Xiaoyan He <svg class="icon ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p>Based on Xiangxiong Zhang’s <cite>MA 574 Numerical Optimization</cite> lecture notes, Purdue University, Fall 2026, September 23 edition. These independent notes follow the lecture numbering and add explanations, examples and experiments.</p></div><a href="#main" aria-label="Back to top"><svg class="icon up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
 </main>

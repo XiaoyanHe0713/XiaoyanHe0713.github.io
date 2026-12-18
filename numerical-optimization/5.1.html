@@ -29,12 +29,12 @@
 <article><div class="eyebrow"><a href="chapter-5.html">Subgradients and proximal methods</a> &nbsp; / &nbsp; § 5.1</div><h1>Subgradient method</h1><div class="meta"><span>Lecture notes &nbsp;·&nbsp; p. 77</span><a class="labLink" href="chapter-5.html#experiment"><svg class="icon experiment" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h4l4-10 4 18 4-8h4"/></svg>Experiment</a><button class="expand">Expand all proofs</button></div><div class="prose"><p>Chapter 4 replaced <span class="tex">$\nabla f(x^*)=0$</span> by <span class="tex">$0\in\partial f(x^*)$</span>. The explicit method chooses a supporting slope at the old point:</p>
 <div class="equation">$$x_{k+1}=x_k-\alpha_kv_k,\qquad v_k\in\partial f(x_k),\quad\alpha_k&gt;0.
 \tag{5.1}$$</div>
-<p>The source denotes this multiplier by <span class="tex">$\eta_k$</span> before switching to a <strong>normalized</strong> scheme in Theorem 5.1. We distinguish the two symbols to keep the stated rates unambiguous. For extended-valued objectives, assume all required subgradients exist and the iterations are well defined; an explicit step can otherwise leave the domain.</p>
+<p>The source denotes this multiplier by <span class="tex">$\eta_k$</span> before switching to a <strong>normalized</strong> scheme in <a class="xref" href="5.1.html#item-2">Theorem 5.1</a>. We distinguish the two symbols to keep the stated rates unambiguous. For extended-valued objectives, assume all required subgradients exist and the iterations are well defined; an explicit step can otherwise leave the domain.</p>
 <section class="item example" id="item-1"><h3>Supplementary — a subgradient step need not decrease the objective<a href="#item-1" aria-label="Link to this item">#</a></h3><p>For <span class="tex">$f(x)=|x|$</span>, start at <span class="tex">$x_0=0.2$</span> and take <span class="tex">$\alpha=1$</span>. Its unique subgradient is <span class="tex">$1$</span>, so <span class="tex">$x_1=-0.8$</span> and the objective rises from <span class="tex">$0.2$</span> to <span class="tex">$0.8$</span>. Repeating fixed steps produces a two-cycle.</p>
 <p>A supporting slope describes a global lower plane; it is not a promise that every finite step in its negative direction decreases the nonsmooth objective.</p></section>
 <h3>5.1.1 Convergence of subgradient method</h3>
 <section class="item theorem" id="item-2"><h3>Theorem 5.1 — Rates for normalized subgradient steps<a href="#item-2" aria-label="Link to this item">#</a></h3><p>Consider</p><div class="equation">$$x_{k+1}=x_k-\eta_k\frac{v_k}{\|v_k\|},\qquad
-v_k\in\partial f(x_k),\quad0&lt;\|v_k\|\le M,$$</div><p>until an optimum is reached. Let <span class="tex">$f$</span> be proper convex with a minimizer <span class="tex">$x^*$</span>, and let <span class="tex">$\bar x_N$</span> be an actual best iterate among <span class="tex">$x_0,\ldots,x_N$</span>:
+v_k\in\partial f(x_k),\quad0&lt;\|v_k\|\le M,\quad\eta_k&gt;0,$$</div><p>until an optimum is reached. Let <span class="tex">$f$</span> be proper convex with a minimizer <span class="tex">$x^*$</span>, and let <span class="tex">$\bar x_N$</span> be an actual best iterate among <span class="tex">$x_0,\ldots,x_N$</span>:
 <span class="tex">$f(\bar x_N)=\min_{0\le k\le N}f(x_k)$</span>.</p>
 <ol>
 <li>If <span class="tex">$\sum_k\eta_k=\infty$</span> and <span class="tex">$\sum_k\eta_k^2&lt;\infty$</span>, then <span class="tex">$f(\bar x_N)\to f(x^*)$</span>.</li>
@@ -73,7 +73,7 @@ In unnormalized form the same rule is
 <p><strong>4.</strong> Strong convexity sharpens the support inequality to
 <span class="tex">$\langle v_k,x_k-x^*\rangle\ge\delta_k+\frac\mu2D_k$</span>.
 In the unnormalized distance identity,
-<span class="tex">$D_{k+1}\le(1-\mu\alpha_k)D_k-2\alpha_k\delta_k+\alpha_k^2M^2$</span>.
+<span class="tex">$D_{k+1}\le(1-\mu\alpha_k)D_k-2\alpha_k\delta_k+\alpha_k^2\|v_k\|^2$</span>.
 With <span class="tex">$\alpha_k=2/[\mu(k+1)]$</span>, rearrange before estimating:</p><div class="equation">$$\delta_k\le
 \frac{\mu(k-1)}4D_k-\frac{\mu(k+1)}4D_{k+1}
 +\frac{\|v_k\|^2}{\mu(k+1)}.$$</div><p>Multiply by <span class="tex">$k$</span> and sum from <span class="tex">$k=0$</span> to <span class="tex">$N$</span>. The distance terms telescope:</p><div class="equation">$$\sum_{k=0}^Nk\delta_k
@@ -87,7 +87,7 @@ gives the distance bound.</p></div></details>
 <section class="item definition" id="item-4"><h3>Definition 5.2 — Fejér monotonicity<a href="#item-4" aria-label="Link to this item">#</a></h3><p>A sequence is Fejér monotone with respect to a nonempty set <span class="tex">$S$</span> if
 <span class="tex">$\|x_{k+1}-y\|\le\|x_k-y\|$</span> for every <span class="tex">$y\in S$</span> and every <span class="tex">$k$</span>.</p></section>
 <p>Polyak's rule uses the minimum <strong>value</strong>, which is shared by all minimizers. Its distance inequality therefore holds for every point of the solution set <span class="tex">$X^*$</span>. That does not imply convergence to every arbitrarily selected <span class="tex">$x^*\in X^*$</span>; one sequence cannot converge to two distinct points.</p>
-<section class="item theorem" id="item-5"><h3>Theorem 5.3 — Polyak subgradient iterates converge<a href="#item-5" aria-label="Link to this item">#</a></h3><p>Under Theorem 5.1's assumptions, if <span class="tex">$f$</span> is also closed, Polyak's rule produces a sequence converging to <strong>one</strong> global minimizer.</p></section>
+<section class="item theorem" id="item-5"><h3>Theorem 5.3 — Polyak subgradient iterates converge<a href="#item-5" aria-label="Link to this item">#</a></h3><p>Under <a class="xref" href="5.1.html#item-2">Theorem 5.1</a>'s assumptions, if <span class="tex">$f$</span> is also closed, Polyak's rule produces a sequence converging to <strong>one</strong> global minimizer.</p></section>
 <details class="proof" id="item-6"><summary>Supplementary — proof of the class's cited result in finite dimension</summary><div><p>Fejér monotonicity bounds the sequence in a ball around any minimizer.
 The preceding proof also gives <span class="tex">$\sum_k\delta_k^2&lt;\infty$</span>, so every objective gap <span class="tex">$\delta_k$</span> tends to zero.
 Choose a convergent subsequence <span class="tex">$x_{k_j}\to z$</span>. Lower semicontinuity implies
@@ -96,7 +96,7 @@ Fejér monotonicity now applies to <span class="tex">$z$</span>: <span class="te
 <section class="item remark" id="item-7"><h3>§5.1 retrieval questions<a href="#item-7" aria-label="Link to this item">#</a></h3><ol>
 <li>In the unnormalized method, what is Polyak's multiplier?</li>
 <li>Does <span class="tex">$\eta_k=1/\sqrt{k+1}$</span> satisfy both series conditions in part 1?</li>
-<li>Why is closedness used in Theorem 5.3?</li>
+<li>Why is closedness used in <a class="xref" href="5.1.html#item-5">Theorem 5.3</a>?</li>
 </ol></section>
 <details class="proof" id="item-8"><summary>Worked answers</summary><div><ol>
 <li><span class="tex">$\alpha_k=(f(x_k)-f^*)/\|v_k\|^2$</span>. For <span class="tex">$f(x)=|x|$</span> and <span class="tex">$x\ne0$</span>, it sends <span class="tex">$x$</span> exactly to zero in one step.</li>

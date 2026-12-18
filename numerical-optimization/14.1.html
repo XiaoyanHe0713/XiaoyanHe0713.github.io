@@ -60,8 +60,45 @@
 </table></div>
 <p>For a finite convex function, supporting slopes exist at interior points of its domain. For a nonconvex function, asking for a line below the graph <strong>everywhere</strong> may be too restrictive. For <span class="tex">$f(t)=-|t|$</span>, the global-support set is empty at every <span class="tex">$x$</span>: the support inequality as <span class="tex">$t\to+\infty$</span> forces its slope <span class="tex">$v\le-1$</span>, while <span class="tex">$t\to-\infty$</span> forces <span class="tex">$v\ge1$</span>. Both cannot hold. Chapter 16 replaces global support by local constructions. At zero, this example has limiting slopes <span class="tex">$\{-1,1\}$</span> and Clarke set <span class="tex">$[-1,1]$</span>.</p>
 <p>For a locally Lipschitz function these two local subdifferentials are nonempty; for a <span class="tex">$C^1$</span> function both reduce to the gradient, and for convex locally Lipschitz functions they agree with the convex subdifferential. Extended-valued objectives need the more careful definitions and domain qualifications of Chapter 16.</p>
-<p>The source's automatic-differentiation picture uses <span class="tex">$\operatorname{relu}(t)=\max(0,t)$</span>. Under its selected-branch convention, the program returns derivative zero at <span class="tex">$t=0$</span>, while the Clarke set is <span class="tex">$[0,1]$</span>. The deeper issue is representation dependence: ordinary chain rules at nonsmooth intermediate nodes can return a value outside the generalized derivative of the final function. Remark 16.20 supplies an example. This is a mathematical warning about a program convention, not a claim about every current software package.</p>
-<section class="item remark" id="item-1"><h3>Read source Table 14.1 with its hypotheses attached<a href="#item-1" aria-label="Link to this item">#</a></h3><p>The familiar <span class="tex">$O(1/k)$</span> smooth-convex objective bound, <span class="tex">$O(1/\sqrt{k})$</span> subgradient bound, and ISTA/FISTA bounds belong to their specified algorithms and assumptions. For a smooth, lower-bounded nonconvex objective with a Lipschitz gradient and an allowed constant step, sufficient decrease yields a best-gradient bound of order <span class="tex">$k^{-1/2}$</span>. Its quantity is a stationarity residual, not an objective gap to a global minimizer. No unconditional convergence guarantee follows merely from choosing a row of the table. Part V adds hypotheses that turn descent into whole-sequence convergence.</p></section></div></article><nav class="turn" aria-label="Reading order"><a href="chapter-14.html"><span><svg class="icon prev" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Previous</span>14. Nonconvex problems</a><a href="14.2.html"><span><svg class="icon next" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Next</span>14.2 · Where nonconvex problems come from</a></nav>
+<p>The source's automatic-differentiation picture uses <span class="tex">$\operatorname{relu}(t)=\max(0,t)$</span>. Under its selected-branch convention, the program returns derivative zero at <span class="tex">$t=0$</span>, while the Clarke set is <span class="tex">$[0,1]$</span>. The deeper issue is representation dependence: ordinary chain rules at nonsmooth intermediate nodes can return a value outside the generalized derivative of the final function. <a class="xref" href="16.4.html#item-1">Remark 16.20</a> supplies an example. This is a mathematical warning about a program convention, not a claim about every current software package.</p>
+<section class="item remark" id="item-1"><h3>Read source Table 14.1 with its hypotheses attached<a href="#item-1" aria-label="Link to this item">#</a></h3><p><strong>Read Table 14.1 by asking what is measured.</strong> For convex objectives with a minimizer, compare these function-value gaps after <span class="tex">$k$</span> steps.</p>
+<div class="scroll-table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Method</th>
+  <th>Representative assumptions</th>
+  <th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Gradient descent</td>
+  <td><span class="tex">$L$</span>-Lipschitz gradient, step <span class="tex">$1/L$</span> with <span class="tex">$L&gt;0$</span></td>
+  <td><span class="tex">$O(1/k)$</span></td>
+</tr>
+<tr>
+  <td>Gradient descent</td>
+  <td>As above with <span class="tex">$\mu$</span>-strong convexity, <span class="tex">$0&lt;\mu&lt;L$</span></td>
+  <td><span class="tex">$O((1-\mu/L)^k)$</span></td>
+</tr>
+<tr>
+  <td>Subgradient</td>
+  <td>Subgradients bounded by <span class="tex">$G&gt;0$</span>, horizon step <span class="tex">$R/(G\sqrt{k})$</span> with <span class="tex">$R&gt;0$</span> bounding the initial distance to a solution</td>
+  <td><span class="tex">$O(1/\sqrt{k})$</span> for the best value</td>
+</tr>
+<tr>
+  <td>ISTA</td>
+  <td>Convex <span class="tex">$L$</span>-smooth term plus a proper closed convex term, step <span class="tex">$1/L$</span></td>
+  <td><span class="tex">$O(1/k)$</span></td>
+</tr>
+<tr>
+  <td>FISTA</td>
+  <td>Same composite problem and step, with the acceleration weights of Chapter 5</td>
+  <td><span class="tex">$O(1/k^2)$</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What changes without convexity?</strong> For a smooth, lower-bounded nonconvex objective with a Lipschitz gradient and an allowed constant step, sufficient decrease yields a best-gradient bound of order <span class="tex">$k^{-1/2}$</span>. Its quantity is a stationarity residual, not an objective gap to a global minimizer. No unconditional convergence guarantee follows merely from choosing a row of the table. Part V adds hypotheses that turn descent into whole-sequence convergence.</p></section></div></article><nav class="turn" aria-label="Reading order"><a href="chapter-14.html"><span><svg class="icon prev" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Previous</span>14. Nonconvex problems</a><a href="14.2.html"><span><svg class="icon next" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Next</span>14.2 · Where nonconvex problems come from</a></nav>
 <footer><div>Study notes by <a href="../#notes">Xiaoyan He <svg class="icon ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p>Based on Xiangxiong Zhang’s <cite>MA 574 Numerical Optimization</cite> lecture notes, Purdue University, Fall 2026, September 23 edition. These independent notes follow the lecture numbering and add explanations, examples and experiments.</p></div><a href="#main" aria-label="Back to top"><svg class="icon up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
 </main>
 <dialog id="search" aria-label="Search course notes"><div><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16l5 5m-3-11a8 8 0 1 0-16 0 8 8 0 0 0 16 0"/></svg><input type="search" autocomplete="off" spellcheck="false" placeholder="Search chapters, theorems, examples…" aria-label="Search terms"><button aria-label="Close search"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="matches"></div></dialog>

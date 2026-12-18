@@ -37,7 +37,7 @@
 <p>A bound over only part of the domain gives a Lipschitz estimate on that part when the connecting interval stays inside it.</p></section>
 <section class="item lemma" id="item-4"><h3>Lemma 1.23 — A bounded gradient makes the function Lipschitz<a href="#item-4" aria-label="Link to this item">#</a></h3><p>If <span class="tex">$f\in C^1(\mathbb R^n)$</span> and <span class="tex">$\|\nabla f(x)\|\le L$</span> for every <span class="tex">$x$</span>, then</p><div class="equation">$$|f(x)-f(y)|\le L\|x-y\|
 \quad\text{for all }x,y.$$</div></section>
-<details class="proof" id="item-5"><summary>Proof of Lemma 1.23 — slope along the connecting segment</summary><div><p>Apply Theorem 1.4 to the scalar function <span class="tex">$f$</span> along the segment from <span class="tex">$y$</span> to <span class="tex">$x$</span>. For some <span class="tex">$\theta\in(0,1)$</span>,</p><div class="equation">$$f(x)-f(y)=\langle\nabla f(y+\theta(x-y)),x-y\rangle.$$</div><p>Taking absolute values, Cauchy–Schwarz gives</p><div class="equation">$$|f(x)-f(y)|
+<details class="proof" id="item-5"><summary>Proof of Lemma 1.23 — slope along the connecting segment</summary><div><p>Apply <a class="xref" href="1.1.html#item-7">Theorem 1.4</a> to the scalar function <span class="tex">$f$</span> along the segment from <span class="tex">$y$</span> to <span class="tex">$x$</span>. For some <span class="tex">$\theta\in(0,1)$</span>,</p><div class="equation">$$f(x)-f(y)=\langle\nabla f(y+\theta(x-y)),x-y\rangle.$$</div><p>Taking absolute values, Cauchy–Schwarz gives</p><div class="equation">$$|f(x)-f(y)|
 \le\|\nabla f(y+\theta(x-y))\|\,\|x-y\|
 \le L\|x-y\|.$$</div><p>No convexity is used.</p></div></details>
 <section class="item theorem" id="item-6"><h3>Theorem 1.24 — A bounded Hessian makes the gradient Lipschitz<a href="#item-6" aria-label="Link to this item">#</a></h3><p>If <span class="tex">$f\in C^2(\mathbb R^n)$</span> and</p><div class="equation">$$\|\nabla^2f(x)\|_2\le L\quad\text{for every }x,$$</div><p>then</p><div class="equation">$$\|\nabla f(y)-\nabla f(x)\|\le L\|y-x\|
@@ -50,7 +50,7 @@ Its eigenvalue is</p><div class="equation">$$\lambda_j=4h^{-2}\sin^2\!\left(\fra
 \quad j=1,\ldots,n.$$</div><p>These are <span class="tex">$n$</span> distinct eigenvalues of a real symmetric <span class="tex">$n\times n$</span> matrix, so they give its full spectrum. Each is positive and strictly less than <span class="tex">$4h^{-2}$</span>, proving the stated bound in this model.</p>
 <p>The main optimization message is that finer spatial grids can create larger curvature and therefore smaller guaranteed explicit gradient-descent steps.</p></section>
 <details class="proof" id="item-8"><summary>Proof of Theorem 1.24 — use the integral identity, not a vector Mean Value Theorem</summary><div><p>Let <span class="tex">$h=y-x$</span>. Equation (1.1) gives</p><div class="equation">$$\nabla f(x+h)-\nabla f(x)
-=\int_0^1\nabla^2f(x+th)h\,dt.$$</div><p>Lemma 1.18 moves the norm inside the integral, and the definition of operator norm bounds each integrand:</p><div class="equation">$$\begin{aligned}
+=\int_0^1\nabla^2f(x+th)h\,dt.$$</div><p><a class="xref" href="1.2.html#item-30">Lemma 1.18</a> moves the norm inside the integral, and the definition of operator norm bounds each integrand:</p><div class="equation">$$\begin{aligned}
 \|\nabla f(x+h)-\nabla f(x)\|
 &amp;\le\int_0^1\|\nabla^2f(x+th)h\|\,dt\\
 &amp;\le\int_0^1\|\nabla^2f(x+th)\|_2\,\|h\|\,dt\\
@@ -59,7 +59,7 @@ Its eigenvalue is</p><div class="equation">$$\lambda_j=4h^{-2}\sin^2\!\left(\fra
 <section class="item remark" id="item-9"><h3>Remark 1.26 — <span class="tex">$L$</span>-smoothness<a href="#item-9" aria-label="Link to this item">#</a></h3><p>When <span class="tex">$\nabla f$</span> is <span class="tex">$L$</span>-Lipschitz, optimization texts commonly call <span class="tex">$f$</span> <strong><span class="tex">$L$</span>-smooth</strong>. This is the main regularity assumption for the Descent Lemma in Chapter 2.</p>
 <p>Be explicit about which map is Lipschitz. For <span class="tex">$f(x)=x^2$</span>, the gradient <span class="tex">$2x$</span> is <span class="tex">$2$</span>-Lipschitz, but <span class="tex">$f$</span> is not globally Lipschitz: <span class="tex">$|f(x+1)-f(x)|=|2x+1|$</span> is unbounded while the input displacement is always <span class="tex">$1$</span>.</p></section>
 <section class="item remark" id="item-10"><h3>Remark 1.27 — An alternative proof using the matrix integral bound<a href="#item-10" aria-label="Link to this item">#</a></h3><p>Factor the fixed vector <span class="tex">$h$</span> out of the entrywise integral:</p><div class="equation">$$\nabla f(x+h)-\nabla f(x)
-=\left(\int_0^1\nabla^2f(x+th)\,dt\right)h.$$</div><p>The operator norm and Theorem 1.19 give</p><div class="equation">$$\begin{aligned}
+=\left(\int_0^1\nabla^2f(x+th)\,dt\right)h.$$</div><p>The operator norm and <a class="xref" href="1.2.html#item-32">Theorem 1.19</a> give</p><div class="equation">$$\begin{aligned}
 \|\nabla f(x+h)-\nabla f(x)\|
 &amp;\le\left\|\int_0^1\nabla^2f(x+th)\,dt\right\|_2\|h\|\\
 &amp;\le\int_0^1\|\nabla^2f(x+th)\|_2\,dt\,\|h\|
