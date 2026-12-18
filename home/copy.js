@@ -226,9 +226,9 @@ const homeCopy = {
     "数値最適化"
   ],
   optText: [
-    "Explore 16 interactive figures. Change the step size and trace the path of gradient descent.",
-    "通过 16 个交互图探索优化方法。试着调整步长，观察梯度下降的轨迹。",
-    "ステップ幅を変えると勾配降下法の軌跡はどう変わるでしょうか。16 の図を動かして学べます。"
+    "Explore 32 interactive experiments. Compare algorithms and download the Python code.",
+    "通过 32 个交互实验探索优化方法，比较算法表现并下载 Python 代码。",
+    "32 の実験で最適化手法を比較できます。Python コードもダウンロードできます。"
   ],
   teaching: [
     "Courses I teach",
