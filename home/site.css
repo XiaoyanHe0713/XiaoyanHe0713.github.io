@@ -217,14 +217,10 @@ h3,h4{font-size:clamp(26px,2vw,32px);letter-spacing:-.02em;font-weight:545}
 .cover .icon{width:57%;height:auto;aspect-ratio:1;stroke-width:1.4}
 .complex .cover{background:#28668d}
 .algebra .cover{background:#77669c}
+.optimization .cover{background:#176977}
 .laplacian .cover{background:#94465a}
 .laplacian .by{display:flex;align-items:center;gap:5px}
 .laplacian .by .icon{width:1.1em;height:1.1em;stroke-width:2}
-@media (min-width:1100px){
-  .note-group:first-child{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3%}
-  .note-group:first-child .book{grid-template-columns:clamp(46px,4.2vw,60px) minmax(0,1fr) 15px;gap:clamp(12px,1.1vw,17px)}
-  .note-group:first-child h4{font-size:clamp(23px,1.85vw,29px)}
-}
 .atlas .cover{background:#217364}
 .econ .cover{background:#ab5d3d}
 .book h4{margin:6px 0 7px}

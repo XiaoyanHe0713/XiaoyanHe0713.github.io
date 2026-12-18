@@ -220,6 +220,16 @@ const homeCopy = {
     "探索子群格，按陪集给乘法表上色，逐步学习伽罗瓦理论。",
     "部分群束を調べたり、乗積表を剰余類ごとに色分けしたりしながら、ガロア理論まで学べます。"
   ],
+  optCourse: [
+    "Numerical Optimization",
+    "数值优化",
+    "数値最適化"
+  ],
+  optText: [
+    "Explore 16 interactive figures. Change the step size and trace the path of gradient descent.",
+    "通过 16 个交互图探索优化方法。试着调整步长，观察梯度下降的轨迹。",
+    "ステップ幅を変えると勾配降下法の軌跡はどう変わるでしょうか。16 の図を動かして学べます。"
+  ],
   teaching: [
     "Courses I teach",
     "我教的课程",

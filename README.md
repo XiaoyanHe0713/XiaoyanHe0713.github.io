@@ -24,6 +24,7 @@ The supplied WebP illustrations in `home/wallpapers/` are © Nihon Falcom Corpor
 
 - [Complex Analysis](https://xiaoyanhe0713.github.io/stein-complex-analysis/) follows Stein and Shakarchi, chapters 1, 2, 3 and 8.
 - [Abstract Algebra](https://xiaoyanhe0713.github.io/dummit-abstract-algebra/) follows Dummit and Foote, chapters 1–5, 7, 8, 13 and 14.
+- [Numerical Optimization](https://xiaoyanhe0713.github.io/numerical-optimization/) follows Xiangxiong Zhang’s MA 574 lecture notes with 16 interactive chapter experiments, worked examples, proofs and three appendices.
 - [Ubiquitous Laplacian](https://xiaoyanhe0713.github.io/ubiquitous-laplacian/) is a separate graduate notebook. Its own unlock page handles the password.
 - [Calculus Atlas](https://xiaoyanhe0713.github.io/calculus-atlas/) covers 35 MA 16200 Calculus II lessons.
 - [What a Price Can Tell Us](https://xiaoyanhe0713.github.io/what-a-price-can-tell-us/) accompanies Todd G. Buchholz’s *New Ideas from Dead Economists*.
