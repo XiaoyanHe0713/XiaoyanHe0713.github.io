@@ -311,7 +311,7 @@
 
 lab(2, {
  title:'When does the path zigzag?',
- intro:String.raw`The overview uses the same quadratic, $f(u,v)=(u^2+10v^2)/2$, with the axes rotated. Here the axes follow the eigenvectors. Increase the step size through $0.1$ and then $0.2$.`,
+ intro:String.raw`The overview uses the same quadratic, $f(u,v)=(u^2+10v^2)/2$, shown as a surface or as rotated contours. Here the axes follow the eigenvectors. Increase the step size through $0.1$ and then $0.2$.`,
  controls:[['step','Step size η',0.01,0.22,0.01,0.18],['k','Iterations',0,18,1,10]],
  draw({step,k},g){
   const v=Math.max(1.5,Math.abs(1-10*step)**k*1.14);

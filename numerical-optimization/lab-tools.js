@@ -104,7 +104,7 @@ function draw(el,series,xtitle,ytitle,main){
 function mark(){
   if(!traceScale)return;
   const {X,Y,top,bottom}=traceScale;
-  coordinate=positions[Number(input.value)];
+  coordinate=positions[Number(input.value)];tintTrack(input);
   id('read').textContent=spec.chapter===1?'j = '+coordinate+' · h = 1e−'+coordinate:fmt(coordinate);
   input.setAttribute('aria-valuetext',fmt(coordinate)+' · '+spec.xaxis);
   let html=line(X(coordinate),top,X(coordinate),bottom,'var(--axis)','stroke-width="1.5"');

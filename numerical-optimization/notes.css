@@ -254,7 +254,7 @@ dialog input{font:16px var(--sans);outline:none!important;flex:1;min-width:0;bac
  .brand{padding:0 6px;font-size:18px;gap:7px}
  .brand svg{width:29px}
  .entries small{display:none}
- .eyebrow:not(.lead .eyebrow){display:block}
+ .eyebrow:not(.lead .eyebrow){display:flex;flex-wrap:wrap}
  .labTop .icon{vertical-align:middle;margin-right:5px}
  .labTop{font-size:13px}
  .board text{font-size:16px}

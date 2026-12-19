@@ -90,3 +90,48 @@ function fragment(){
 }
 if(location.hash)addEventListener('load',()=>document.fonts.ready.then(fragment));
 addEventListener('hashchange',fragment);
+
+// Reader preferences apply to every chapter, section and lab.
+const railSwitch=$('#railSwitch');
+if(railSwitch){
+ function focusView(on){
+   const name=on?'Show contents':'Hide contents';
+   document.documentElement.dataset.focus=on?'yes':'no';
+   railSwitch.setAttribute('aria-expanded',String(!on));
+   railSwitch.setAttribute('aria-label',name);railSwitch.title=name;
+ }
+ focusView(document.documentElement.dataset.focus==='yes');
+ railSwitch.onclick=()=>{
+   const on=railSwitch.getAttribute('aria-expanded')==='true';
+   focusView(on);
+   try{localStorage.setItem('ma574-focus',on?'yes':'no')}catch{}
+   if(!on&&current)rail.scrollTop=Math.max(0,current.offsetTop-rail.clientHeight*.33);
+ };
+}
+const progress=$('.reading-progress');
+if(progress&&railSwitch){
+ function updateRead(){
+   const span=document.documentElement.scrollHeight-innerHeight;
+   progress.style.setProperty('--read',span>0?Math.max(0,Math.min(1,scrollY/span)):0);
+ }
+ addEventListener('scroll',updateRead,{passive:true});
+ new ResizeObserver(updateRead).observe($('main'));
+ updateRead();
+}
+if($('.landing .mastlinks')){
+ const navLinks=$$('.mastlinks a');
+ function updateNav(){
+   const dest=scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-8?'#appendices':$('#contents').getBoundingClientRect().y<innerHeight*.43?'#contents':'#main';
+   for(const a of navLinks)a.classList.toggle('active',a.getAttribute('href')===dest);
+ }
+ addEventListener('scroll',updateNav,{passive:true});updateNav();
+}
+
+// Repaint after a drag, a keyboard change, a reset or a replay.
+function tintTrack(control){
+  const lo=Number(control.min||0),hi=Number(control.max||100);
+  control.style.setProperty('--amount',((control.valueAsNumber-lo)*100/(hi-lo||1))+'%');
+}
+document.addEventListener('input',e=>{if(e.target.type==='range')tintTrack(e.target)});
+document.addEventListener('click',()=>$$('input[type=range]').forEach(tintTrack));
+document.addEventListener('DOMContentLoaded',()=>$$('input[type=range]').forEach(tintTrack));
