@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Designing and testing a metric · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Solve a two-point cell exactly, predict a repair direction and keep the modified solver consistent.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/design.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html" aria-current="page"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Task B · Design the metric &nbsp; / &nbsp; 08</div>
+<h1>Designing and testing a metric</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#one-cell-with-an-exact-answer">One cell with an exact answer</a><a href="#predict-the-direction-of-an-energy-repair">Predict the direction of an energy repair</a><a href="#set-up-a-controlled-metric-experiment">Set up a controlled metric experiment</a><a href="#keep-the-solver-mathematically-consistent">Keep the solver mathematically consistent</a><a href="#what-accuracy-can-we-justify-before-running-a-flow">What accuracy can we justify before running a flow?</a><a href="#design-the-tests-around-the-scientific-claim">Design the tests around the scientific claim</a><a href="#check-your-understanding">Check your understanding</a></div></details>
+<p class="lead">Suppose every density in a cell is already accurate and only the energy is wrong. Can a perfectly converged optimizer spoil the density? Yes. A two-point calculation shows exactly when that happens and how to design an experiment that detects it.</p>
+
+<h2 id="one-cell-with-an-exact-answer">One cell with an exact answer</h2>
+<p>Consider a linear polynomial on <span class="tex">[-1,1]</span> described by its two endpoint values. Its average is the arithmetic mean of the endpoints. Work in the dimensionless moving frame with <span class="tex">\gamma=5/3</span>, no extra energy margin and no discount for scaling. The sample order is density, momentum, energy. Take</p>
+<span class="tex blockmath">y_L=(1,0,-0.1)^T,\qquad y_R=(1,0,1.9)^T.</span>
+<p>Their mean <span class="tex">(1,0,0.9)^T</span> is exactly the normalized ideal-gas mean since <span class="tex">1/[\gamma(\gamma-1)]=0.9</span>. Require density at least 0.4 and internal energy density at least 0.1. These illustrative floors make the arithmetic easy. The left endpoint lacks 0.2 units of internal energy. Its density is fine.</p>
+<p>To conserve the mean, add <span class="tex">w=(x,m,s)^T</span> on the left and subtract <span class="tex">w</span> on the right. Give each sample weight one in the cost, with the usual factor of <span class="tex">1/2</span> in front of the sum. Compare matrices of the form</p>
+<span class="tex blockmath">N_c=\begin{pmatrix}
+ 1&amp;0&amp;c\\0&amp;1&amp;0\\c&amp;0&amp;1
+ \end{pmatrix},\qquad |c|&lt;1 .</span>
+<p>Both endpoints contribute the same squared change, <span class="tex">x^2+m^2+s^2+2cxs</span>. If any correction with <span class="tex">m\ne0</span> is feasible, replacing <span class="tex">m</span> by zero increases the internal energy at both ends, preserves the mean and strictly lowers the cost. Therefore the optimum has <span class="tex">m=0</span>. We are left with</p>
+<span class="tex blockmath">\begin{aligned}
+ &amp;\min_{x,s}\ (x+cs)^2+(1-c^2)s^2,\\
+ &amp;-0.6\le x\le0.6,\qquad 0.2\le s\le1.8 .
+ \end{aligned}</span>
+<p>The cost is at least <span class="tex">(1-c^2)0.2^2</span>. Equality occurs at <span class="tex">s=0.2</span> and <span class="tex">x=-0.2c</span>, which is inside the density limits. We have found the global minimum without any iteration. All intermediate points are admissible because this polynomial is a linear interpolation between admissible endpoints and the gas set is convex.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Coupling <span class="tex">c</span></th><th>New left state</th><th>New right state</th><th>Largest density change</th></tr></thead>
+<tbody>
+<tr><td><span class="tex">-0.6</span></td><td><span class="tex">(1.12,0,0.1)</span></td><td><span class="tex">(0.88,0,1.7)</span></td><td><span class="tex">0.12</span></td></tr>
+<tr><td><span class="tex">0</span></td><td><span class="tex">(1,0,0.1)</span></td><td><span class="tex">(1,0,1.7)</span></td><td><span class="tex">0</span></td></tr>
+<tr><td><span class="tex">0.6</span></td><td><span class="tex">(0.88,0,0.1)</span></td><td><span class="tex">(1.12,0,1.7)</span></td><td><span class="tex">0.12</span></td></tr>
+</tbody>
+</table></div>
+<p>Each answer satisfies exactly the same constraints. If the true density is constant at 1, the coupled metrics have introduced a spurious slope. The error is <span class="tex">0.2|c|</span> at each endpoint and its average absolute value over the element is <span class="tex">0.1|c|</span>. If the true density had a slope that the input had lost, a particular coupling could help. The physical reference decides.</p>
+<aside class="idea"><strong>Why objective values cannot rank metrics.</strong><p>For <span class="tex">c=-0.6</span> the optimal squared cost in that metric is <span class="tex">0.0256</span>. For <span class="tex">c=0</span> it is <span class="tex">0.04</span>. The first number is smaller even though the density error is larger for a constant-density truth. The two methods have changed the ruler. Compare them using a common physical error or a common diagnostic.</p></aside>
+
+<figure id="lab-metric" class="lab" data-plot="metric">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 06</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>Which density is closest?</figcaption>
+<p class="caption">The axes show left density and energy. Change their coupling. The smallest cost ellipse touches the allowed region at the optimum.</p><div class="plot"></div>
+<div class="controls"><label><span>Coupling c</span><output>-0.6</output><input type="range" min="-0.9" max="0.9" step="0.01" value="-0.6" aria-label="Coupling c"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="design.html">Chapter 08</a> gives the calculation.</noscript></figure>
+<h2 id="predict-the-direction-of-an-energy-repair">Predict the direction of an energy repair</h2>
+<p>Now allow nonzero momentum. In coordinates where the energy condition is <span class="tex">I(y)=y_E-\|y_m\|^2/(2y_\rho)\ge f_E</span>, suppose <span class="tex">y_\rho&gt;0</span> and set <span class="tex">v=y_m/y_\rho</span>. The first derivative in a direction <span class="tex">w=(x,m,s)^T</span> is</p>
+<span class="tex blockmath">dI(y)[w]=\tfrac12\|v\|^2x-v\cdot m+s=n^Tw,
+ \qquad n=(\tfrac12\|v\|^2,-v,1)^T .</span>
+<p>The three terms describe adding mass at fixed momentum, slowing down and adding energy. When the extra margin is zero, <span class="tex">v</span> is the velocity relative to the mean in units of the mean sound speed. With a margin, the transformed momentum includes its additional factor. The normal <span class="tex">n</span> here lives in the space of gas states. A face normal lives in physical space.</p>
+<p>For a small positive deficit <span class="tex">\varepsilon</span>, first approximate the boundary by a plane. Minimizing <span class="tex">w^TNw/2</span> subject to <span class="tex">n^Tw\ge\varepsilon</span> gives the stationarity equation <span class="tex">Nw=\lambda n</span>. The constraint binds because any strict overshoot can be shortened. Thus</p>
+<span class="tex blockmath">\boxed{w_*=\varepsilon\,\frac{N^{-1}n}{n^TN^{-1}n}.}</span>
+<p>The inverse metric converts an energy gradient into a favored displacement. For a diagonal <span class="tex">N</span>, increasing the momentum weight decreases the momentum component of <span class="tex">N^{-1}n</span>. The other components then do more of the repair.</p>
+<aside class="example"><strong>Compare two directions at unit relative speed.</strong>
+<p>Set <span class="tex">\gamma=5/3</span>, <span class="tex">v=1</span> and zero margin. Then <span class="tex">n=(1/2,-1,1)^T</span>. Using the identity matrix and the entropy Hessian from the previous lesson gives the following first-order displacements per unit deficit.</p>
+<span class="tex blockmath">\begin{aligned}
+ w_{\rm id}/\varepsilon&amp;=(2/9,-4/9,4/9)^T,\\
+ w_{\rm ent}/\varepsilon&amp;=(14/31,-6/31,18/31)^T .
+ \end{aligned}</span>
+<p>Both dot products with <span class="tex">n</span> equal one. The second direction supplies a larger density increase and a smaller momentum reduction. A repeated bias of this kind could affect the density profile or wave speeds near a shock. This motivates measurements in a full simulation.</p></aside>
+<details><summary>Why the tangent-plane formula is only a diagnostic</summary>
+<p>For <span class="tex">y_\rho+x&gt;0</span> a direct expansion gives</p>
+<span class="tex blockmath">I(y+w)=I(y)+n^Tw-
+ \frac{\|m-xv\|^2}{2(y_\rho+x)} .</span>
+<p>The last term is always nonpositive. A step that exactly covers the deficit in the linearization can therefore leave the state outside the true set. The omitted term is quadratic in a small change when density stays bounded away from zero, but the denominator can be tiny near vacuum. A real limiter must recheck the nonlinear inequality at all required points. Polynomial consistency, conservation and other active constraints also modify the final direction.</p>
+</details>
+
+<h2 id="set-up-a-controlled-metric-experiment">Set up a controlled metric experiment</h2>
+<p>In Task B we choose one matrix <span class="tex">N</span> per cell in the coordinates <span class="tex">y=S_\eta T\mathbf u</span>. The positive floors, margin rule, scaling discount, polynomial evaluation map, cell average and physical time integrator are fixed. If the design permits inputs from the original polynomial, compute them once before the solve. Hold <span class="tex">N</span> fixed during every iteration in this cell.</p>
+<p>Start with <span class="tex">N=\mathrm{Id}</span>. Two useful one-parameter investigations are a momentum weight <span class="tex">b</span> with uncoupled unit density and energy weights, and a scalar coupling <span class="tex">c</span> with all diagonal entries one. Try changes on both sides of the baseline. This lets us ask separate questions about suppressing velocity fluctuations and moving mass together with energy.</p>
+<h3>Build a bounded parameterization</h3>
+<p>For a wider search, normalize the momentum block to the identity and choose a matrix with scalar block <span class="tex">\left(\begin{smallmatrix}a&amp;c\\c&amp;e\end{smallmatrix}\right)</span>. One possible design uses three real numbers <span class="tex">s_1,s_2,s_3</span> and</p>
+<span class="tex blockmath">a=2^{\tanh s_1},\qquad e=2^{\tanh s_2},\qquad
+ c=\tfrac12\tanh(s_3)\sqrt{ae}.</span>
+<p>This is an example search domain. It makes the baseline easy to recover with all inputs zero and bounds both cost ratios and coupling. To check the conditioning, note that</p>
+<span class="tex blockmath">|2cxs|\le \tfrac12( ax^2+es^2 ).</span>
+<p>Since <span class="tex">1/2\le a,e\le2</span>, the quadratic form of the scalar block lies between <span class="tex">1/4</span> and <span class="tex">3</span> times <span class="tex">x^2+s^2</span>. The unit momentum weight also lies in this interval, so the spectral condition number of <span class="tex">N</span> is at most 12. This bound applies in the chosen <span class="tex">y</span> coordinates. The effective objective also contains the scaling discount.</p>
+
+<h3>Allow adaptation only when the task permits it</h3>
+<p>A constant rule is a useful baseline. If the task allows only the normalized mean and a fixed gas law, keep it constant. A separate adaptive experiment can admit dimensionless features of the original cell. For example, form <span class="tex">z_j=T\mathbf p(x_j)</span> before any margin rescaling. The following quantities work even at negative original densities.</p>
+<span class="tex blockmath">\begin{aligned}
+ \chi_\rho&amp;=\max_j |z_{\rho,j}-1|,\\
+ \chi_m&amp;=\max_j \|z_{m,j}\|,\\
+ \chi_E&amp;=\max_j\left|z_{E,j}-\frac1{\gamma(\gamma-1)}\right|.
+ \end{aligned}</span>
+<p>The energy feature measures total energy in the moving frame. None of these features divides by a local sample density or takes the logarithm of a possibly negative pressure. A bounded input such as <span class="tex">\chi/(1+\chi)</span> can then enter a simple formula for <span class="tex">s_i</span>. For instance, <span class="tex">s_1=\alpha\chi_m/(1+\chi_m)</span> tests whether the price of a density change should rise or fall with the size of the momentum fluctuation.</p>
+<p>These features cannot distinguish every shock from every smooth extreme. A smooth high-speed shear layer can have large <span class="tex">\chi_m</span> too. Always include a smooth counterexample when testing a rule designed to damp shocks. Such a feature may also depend on the choice of check points. Record that dependence when changing degree or mesh.</p>
+<details><summary>Why freeze the metric at the original polynomial?</summary>
+<p>If <span class="tex">N</span> depends on the candidate <span class="tex">Y</span> during minimization, differentiation must also account for <span class="tex">dN/dY</span>. Even a positive scalar weight can destroy convexity. For a scalar displacement <span class="tex">t</span>, the cost <span class="tex">t^2/(1+t^2)</span> uses a strictly positive weight <span class="tex">1/(1+t^2)</span>, yet its second derivative is <span class="tex">2(1-3t^2)/(1+t^2)^3</span>, negative for <span class="tex">|t|&gt;1/\sqrt3</span>. Freezing an SPD matrix at the input preserves a quadratic problem and the original solver assumptions.</p>
+</details>
+
+<h2 id="keep-the-solver-mathematically-consistent">Keep the solver mathematically consistent</h2>
+<p>“Use the same solver” means applying the same numerical method to each new objective. Some quantities are determined by the objective and must be recomputed. An unchanged gradient from the identity case would solve the wrong problem.</p>
+<p>Use the discrete objective with identical spatial weights in the cost and splitting inner product. We are differentiating a cost as a function of its input samples <span class="tex">Y</span>, which can be any array. Regard each entry <span class="tex">Y_j</span> as a column vector. Let <span class="tex">Y^0</span> be the original samples, <span class="tex">D=Y-Y^0</span> the change and <span class="tex">r_j=\bar y-Y^0_j</span> the direction toward the constant mean. When using this formula in a Davis–Yin step, evaluate it at the first projection. Then <span class="tex">D</span> here is the change from the original samples to that projection. The fixed-point residual <span class="tex">B-A</span> is a separate quantity. Define</p>
+<span class="tex blockmath">\langle X,Z\rangle_{\omega,N}=\sum_j\omega_jX_j^TNZ_j,\qquad
+ \|X\|_{\omega,N}^2=\langle X,X\rangle_{\omega,N}.</span>
+<p>For a fixed discount <span class="tex">0&lt;\delta\le1</span> and nonconstant input, the cost of a correction is</p>
+<span class="tex blockmath">h_N(Y)=\frac12\|D\|_{\omega,N}^2
+ -\frac{1-\delta}{2}
+ \frac{\langle D,r\rangle_{\omega,N}^2}{\|r\|_{\omega,N}^2}.</span>
+<p>In the splitting inner product <span class="tex">\langle X,Z\rangle_{\omega}=\sum_j\omega_j X_j^TZ_j</span>, write <span class="tex">ND</span> for the array whose <span class="tex">j</span>-th entry is <span class="tex">ND_j</span>. The required gradient is</p>
+<span class="tex blockmath">\nabla_\omega h_N(Y)=ND-(1-\delta)
+ \frac{\langle D,r\rangle_{\omega,N}}{\|r\|_{\omega,N}^2}\,Nr .</span>
+<p>Every inner product in the discount must use the same candidate <span class="tex">N</span>. For constant admissible input no repair is needed. Skip the division by <span class="tex">\|r\|_{\omega,N}^2</span> in that case.</p>
+<details><summary>Derive the gradient, a step bound and a conditioning estimate</summary>
+<p>Take a trial direction <span class="tex">Z</span> and differentiate <span class="tex">h_N(Y+tZ)</span> at zero. The derivative of the first term is <span class="tex">\langle ND,Z\rangle_\omega</span>. The second term contributes <span class="tex">-(1-\delta)\langle D,r\rangle_{\omega,N}\langle Nr,Z\rangle_\omega/\|r\|_{\omega,N}^2</span>. The array multiplying <span class="tex">Z</span> in this inner product is precisely the displayed gradient.</p>
+<p>By Cauchy–Schwarz, the squared normalized inner product with <span class="tex">r</span> is no larger than <span class="tex">\|D\|_{\omega,N}^2</span>. If <span class="tex">\lambda_-</span> and <span class="tex">\lambda_+</span> are the extreme eigenvalues of the full <span class="tex">N</span>, it follows that</p>
+<span class="tex blockmath">\delta\lambda_- \|D\|_\omega^2
+ \le 2h_N(Y)\le \lambda_+\|D\|_\omega^2 .</span>
+<p>The Hessian is constant. Applying the same bounds to arbitrary increments shows that <span class="tex">L=\lambda_+</span> is a safe gradient Lipschitz bound and <span class="tex">\delta\lambda_-</span> a strong convexity bound. An inverse-bound step <span class="tex">\tau=1/L</span> is within the usual unaccelerated Davis–Yin interval <span class="tex">0&lt;\tau&lt;2/L</span>. This gives a common step-selection <em>rule</em> across candidates. The numerical values need not coincide. A very small <span class="tex">\delta</span> can make one direction cheap even when <span class="tex">N</span> itself is well conditioned.</p>
+<p>For a different splitting weight <span class="tex">\mu_j</span>, the gradient row picks up the factor <span class="tex">\omega_j/\mu_j</span>, and one safe bound is <span class="tex">\lambda_+\max_j(\omega_j/\mu_j)</span>. For an integral objective represented through polynomial coefficients, use the appropriate mass matrix and splitting inner product on the polynomial space. The simple rowwise bound requires a pointwise weighted cost.</p>
+</details>
+<aside class="idea"><strong>A trap when changing coordinates.</strong><p>If <span class="tex">N=B^TB</span>, setting <span class="tex">\widehat y=By</span> turns the component norm into a Euclidean norm. Any scaling discount still applies in the transformed direction <span class="tex">Br</span>. The admissible set becomes <span class="tex">BG_y</span>. The old projection onto <span class="tex">G_y</span> would generally be incorrect in the new coordinates. An easy implementation is to keep <span class="tex">y</span> and its original projections and put <span class="tex">N</span> in the gradient. A preconditioner that preserves the optimization problem belongs to Task A. A new objective that changes the exact minimizer belongs to Task B.</p></aside>
+
+<h2 id="what-accuracy-can-we-justify-before-running-a-flow">What accuracy can we justify before running a flow?</h2>
+<p>Suppose the original samples are <span class="tex">Y^0</span>, the minimizing samples are <span class="tex">Y^*</span>, and <span class="tex">Y^c</span> is any feasible comparison polynomial expressed at the same points. The curvature bounds and optimality give</p>
+<span class="tex blockmath">\|Y^*-Y^0\|_\omega
+ \le \sqrt{\frac{\lambda_+}{\delta\lambda_-}}\,
+ \|Y^c-Y^0\|_\omega .</span>
+<p>If a feasible comparison exists with a correction of order <span class="tex">h^{k+1}</span>, and the factor on the right stays bounded under refinement, the optimizer’s correction has that order in the same norm. By the triangle inequality, an input already accurate to that order stays so after this single repair. This reasoning needs a sufficiently close feasible comparison with the required average. A floor above the true density can obstruct it. Extending the estimate to a complete time-dependent DG simulation would also require controlling propagation of errors through later stages.</p>
+
+<h2 id="design-the-tests-around-the-scientific-claim">Design the tests around the scientific claim</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Question</th><th>Test</th><th>Record</th></tr></thead>
+<tbody>
+<tr><td>Does the code solve the intended problem?</td><td>Exact two-point example, derivative checks and independent small optimization solves for each metric.</td><td>Mean defects, worst physical constraint violation, distance to an independent solution and fallback count.</td></tr>
+<tr><td>Is the result independent of coordinate conventions?</td><td>Convert units, add a uniform velocity shift or rotate the same cell and its geometry. Undo the transformation after limiting.</td><td>Differences in common moving coordinates, with tolerances that account for roundoff.</td></tr>
+<tr><td>What changes inside a cell?</td><td>Apply every rule to the same original polynomials before time evolution.</td><td>Density, momentum and energy changes in one common set of units, active bounds and maximum wave speed.</td></tr>
+<tr><td>Does the flow improve?</td><td>Run smooth near-vacuum and cold-flow accuracy tests, plus shock reflections and blast waves, at multiple resolutions.</td><td>Errors against known solutions when available, shock location, pressure profiles, symmetry and mesh sensitivity otherwise.</td></tr>
+<tr><td>What is the cost?</td><td>Time matched cell batches and complete runs to the same physical final time under the same step-selection rule.</td><td>Metric construction, projections, slow cells, step counts, failed attempts, CPU and GPU time separately.</td></tr>
+</tbody>
+</table></div>
+<p>Include ordinary scaling with matching floors, plain optimization and the full fixed-parameter baseline. Keep every other ingredient identical in the direct metric comparison. A comparison with scaling answers a broader practical question. Compare against one change at a time before attributing an observed gain to a particular entry of <span class="tex">N</span>.</p>
+<p>Split data by complete trajectories, initial conditions or independent flow configurations. Neighboring cells from the same time step may be nearly identical. Randomly splitting such cells can make transfer to a genuinely new flow look easier than it is. Freeze candidate formulas before evaluating held-out cases. Count every failed run and every use of a fallback. A candidate that routinely delegates difficult cells to scaling has a different effective algorithm from its nominal objective.</p>
+<aside class="example"><strong>Design task</strong>
+<p>Test the hypothesis that making momentum corrections slightly cheaper can reduce peak wave speeds in a shock without harming a smooth density minimum. Begin with the three matrices <span class="tex">N=\operatorname{diag}(1,b\,\mathrm{Id}_d,1)</span> for <span class="tex">b=1/2,1,2</span>. Predict the first-order direction at <span class="tex">v=1</span>, then evaluate the actual nonlinear repair. Keep the margin and discount identical. A cheaper change in momentum could help near a shock yet erase a real smooth velocity variation.</p>
+<p>Before testing, specify a maximum acceptable smooth-error increase, a common numerical feasibility tolerance and a cost budget. Select among passing candidates using one declared physical diagnostic. If none changes that diagnostic beyond measurement variation, report the null result. Try a state-dependent rule only after understanding the constant rules.</p></aside>
+
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details><summary>In the two-point example, what if the density floor is 0.95 and <span class="tex">c=-0.6</span>?</summary>
+<p>The bounds become <span class="tex">-0.05\le x\le0.05</span>. For every <span class="tex">s\ge0.2</span>, the unconstrained minimizer <span class="tex">x=0.6s</span> is above that interval, so take <span class="tex">x=0.05</span>. The derivative of the resulting cost with respect to <span class="tex">s</span> is <span class="tex">2s-0.06&gt;0</span>. Hence <span class="tex">s=0.2</span>. The right density now lies exactly on its floor. This second active constraint changes the preferred direction.</p>
+</details>
+<details><summary>How would you test the gradient independently?</summary>
+<p>Choose arrays <span class="tex">Y,Z</span> and compare <span class="tex">[h_N(Y+tZ)-h_N(Y-tZ)]/(2t)</span> with <span class="tex">\langle\nabla_\omega h_N(Y),Z\rangle_\omega</span>. For a quadratic the centered difference is exact in exact arithmetic for every nonzero <span class="tex">t</span>. Repeat at moderate scales to expose roundoff and include nonuniform weights, nonzero coupling and <span class="tex">\delta\ne1</span>.</p>
+</details>
+<details><summary>What if a candidate reduces the cell solve time but increases the full run time?</summary>
+<p>Check the minimum density, physical wave speeds and time-step history. A change to the corrected polynomial can force smaller future steps or create more troubled cells. Also compare the number of rejected attempts, where relevant. The faster cell timing remains useful evidence for the fixed inputs, but the candidate has lost the comparison of elapsed time to the same physical endpoint.</p>
+</details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="metric.html"><small>← Previous</small>Geometry of the metric</a><a href="experiments.html"><small>Next →</small>The Python lab</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#one-cell-with-an-exact-answer">One cell with an exact answer</a><a href="#predict-the-direction-of-an-energy-repair">Predict the direction of an energy repair</a><a href="#set-up-a-controlled-metric-experiment">Set up a controlled metric experiment</a><a href="#keep-the-solver-mathematically-consistent">Keep the solver mathematically consistent</a><a href="#what-accuracy-can-we-justify-before-running-a-flow">What accuracy can we justify before running a flow?</a><a href="#design-the-tests-around-the-scientific-claim">Design the tests around the scientific claim</a><a href="#check-your-understanding">Check your understanding</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

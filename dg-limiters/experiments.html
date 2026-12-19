@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From one cell to a research experiment · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Reproduce two small experiments in NumPy, then design a fair second-stage comparison on full flows.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/experiments.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html" aria-current="page"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Research practice &nbsp; / &nbsp; 09</div>
+<h1>From one cell to a research experiment</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#run-the-two-experiments">Run the two experiments</a><a href="#task-a-audit-a-faster-solver">Task A · Audit a faster solver</a><a href="#task-b-change-the-reference-and-repeat-the-verdict">Task B · Change the reference and repeat the verdict</a><a href="#what-changes-when-the-inputs-come-from-a-flow">What changes when the inputs come from a flow?</a><a href="#stage-two-test-the-research-workflow">Stage two · Test the research workflow</a><a href="#try-two-changes">Try two changes</a></div></details>
+<p class="lead">A solver wins by reaching the same answer with less work. A metric wins when the changed answer helps the flow. This lab gives you a case where you can check the first answer independently and a case where the second verdict changes with the reference solution.</p>
+
+<h2 id="run-the-two-experiments">Run the two experiments</h2>
+<p>Download <a href="cell_lab.py" download="cell_lab.py">cell_lab.py</a> and open a terminal in the folder containing it. The script uses Python 3 and NumPy. If NumPy is already installed, run only the second line.</p>
+<pre><code>python -m pip install numpy
+python cell_lab.py</code></pre>
+<p>All inputs are small arrays in the file. The first block counts actual evaluations of a splitting map. The second evaluates analytic repairs against two possible truths. Neither block needs a mesh, a GPU or a flow solver. The tables below give the output of a run with NumPy 2.5.4. The last digits can vary with the linear algebra library.</p>
+
+<h2 id="task-a-audit-a-faster-solver">Task A · Audit a faster solver</h2>
+<p>Take <span class="tex">n</span> equally weighted scalar samples <span class="tex">u</span> with mean <span class="tex">\mu&gt;0</span>. All samples can move independently except for their sum. The target is</p>
+<span class="tex blockmath">\min_x \tfrac12\|x-u\|_2^2,\qquad
+ \sum_{j=1}^n x_j=n\mu,\qquad x_j\ge0.</span>
+<p>Here is the unit-step Davis–Yin iteration in <code>evaluate</code>. Start at <span class="tex">Y=u</span>. First restore the mean, then step with the gradient <span class="tex">A-u</span> and enforce the floor.</p>
+<span class="tex blockmath">A=Y+(\mu-\operatorname{mean}Y)\mathbf1,\quad
+ B=\max(0,2A-Y-(A-u)),\quad D=B-A.</span>
+<p>The plain update is <span class="tex">Y\gets Y+D</span>. The accelerated version can use the last three differences to propose an alternative. Its type-II Anderson fit uses a scaled penalty of <span class="tex">10^{-6}</span> and caps the correction at ten times the ordinary step length. A trial must pass a fresh evaluation with <span class="tex">\|D_{\rm trial}\|_2\le\|D\|_2</span>. After rejection the code clears the history and takes the plain step. An accepted trial supplies the next evaluation directly.</p>
+<p>Both versions stop at <span class="tex">\|D\|_\infty\le10^{-10}</span>. They return <span class="tex">A</span> after contracting it toward its mean if any entry is still negative. An unfinished solve at 1,000 calls raises an error. That limit and the numerical thresholds are choices for these dimensionless inputs.</p>
+
+<h3>Find an answer without iterating</h3>
+<p>The feasible set is a scaled simplex. As in the opening lesson, its projection has the form <span class="tex">x_j^*=\max(0,u_j-\lambda)</span>. Sort the entries into descending order <span class="tex">v_1,\ldots,v_n</span>. If <span class="tex">k</span> entries remain positive, summing those entries tells us the only possible threshold,</p>
+<span class="tex blockmath">\lambda_k=\frac{v_1+\cdots+v_k-n\mu}{k}.</span>
+<p>Take the last <span class="tex">k</span> with <span class="tex">v_k&gt;\lambda_k</span>. Then <span class="tex">v_{k+1}\le\lambda_k</span> if another entry exists, since adding that entry would otherwise give one more passing index. The threshold therefore gives exactly the assumed positive entries and the required sum. The function <code>simplex_reference</code> uses this independent calculation only for grading.</p>
+<aside class="example"><strong>Check the mixed cell.</strong><p>The input <span class="tex">(-1,-0.5,0.1,0.9,2)</span> sums to <span class="tex">1.5</span>. Keeping just the largest entry gives <span class="tex">\lambda_1=0.5</span>, too small to remove <span class="tex">0.9</span>. Keeping the largest two gives <span class="tex">\lambda_2=0.7</span>. This removes <span class="tex">0.1</span> and leaves <span class="tex">(0,0,0,0.2,1.3)</span>. A constant answer of <span class="tex">0.3</span> everywhere would pass the sum and floor tests but miss the last entry by one.</p></aside>
+
+<h3>Read the counters</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Cell</th><th>Samples</th><th>Plain calls</th><th>AA calls</th><th>Rejected trials included in AA</th></tr></thead>
+<tbody>
+<tr><td>Unchanged</td><td>3</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>Pair</td><td>2</td><td>35</td><td>4</td><td>0</td></tr>
+<tr><td>Mixed</td><td>5</td><td>45</td><td>6</td><td>0</td></tr>
+<tr><td>Spread</td><td>8</td><td>158</td><td>9</td><td>1</td></tr>
+<tr><td>One peak</td><td>16</td><td>358</td><td>22</td><td>0</td></tr>
+<tr><td><strong>Total</strong></td><td>34</td><td><strong>597</strong></td><td><strong>42</strong></td><td>1</td></tr>
+</tbody></table></div>
+<p>The unchanged cell still needs one evaluation to establish success. The pair needs four calls with acceleration because regularization slightly shrinks the exact extrapolation derived earlier. For the spread cell, counting only the evaluations at accepted points would miss one of the nine calls.</p>
+<details><summary>Can we predict all 358 calls for one peak?</summary>
+<p>The input has fifteen copies of <span class="tex">-1</span> followed by <span class="tex">16</span>. In the plain iteration the last auxiliary value stays at <span class="tex">16</span>. Call the other fifteen identical auxiliary values <span class="tex">p</span>. Their common mean-corrected value is <span class="tex">a=(p-15)/16</span>. At the high entry <span class="tex">Y=u</span>, so <span class="tex">B=A&gt;0</span> there. At a low entry <span class="tex">B=\max(0,a-p-1)=0</span> for <span class="tex">-1\le p\le15</span>.</p>
+<p>Updating <span class="tex">p\gets p-a</span> multiplies <span class="tex">a</span> by <span class="tex">15/16</span>. Initially <span class="tex">a=-1</span>, so at evaluation <span class="tex">k+1</span> the residual norm is <span class="tex">(15/16)^k</span>. The first qualifying exponent is <span class="tex">\lceil\log(10^{-10})/\log(15/16)\rceil=357</span>. Add the initial call. The long run here comes from a single slowly decaying direction.</p>
+</details>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Worst defect over five cells</th><th>Plain</th><th>Accelerated</th></tr></thead>
+<tbody>
+<tr><td>Residual before contraction</td><td><span class="tex">9.86\times10^{-11}</span></td><td><span class="tex">7.40\times10^{-11}</span></td></tr>
+<tr><td>Returned mean error</td><td><span class="tex">2.78\times10^{-17}</span></td><td><span class="tex">1.67\times10^{-16}</span></td></tr>
+<tr><td>Returned floor violation</td><td>0</td><td>0</td></tr>
+<tr><td>Returned <span class="tex">\|x-x^*\|_\infty</span></td><td><span class="tex">1.41\times10^{-10}</span></td><td><span class="tex">9.99\times10^{-15}</span></td></tr>
+</tbody></table></div>
+<p>Both versions contracted four answers and passed the independent audit. The <span class="tex">597/42\approx14.2</span> ratio counts calls on this particular list. One cell accounts for over half the plain calls. Each call has a different cost as <span class="tex">n</span> changes, and acceleration also solves a least-squares problem. We measured no elapsed-time speedup. A gas solver adds polynomial consistency, coupled variables and curved admissibility constraints that this scalar exercise omits.</p>
+
+<h2 id="task-b-change-the-reference-and-repeat-the-verdict">Task B · Change the reference and repeat the verdict</h2>
+<p>The two endpoints start at <span class="tex">(1,0,-0.1)</span> and <span class="tex">(1,0,1.9)</span> in moving coordinates. Density must reach at least <span class="tex">0.4</span> and internal energy density at least <span class="tex">0.1</span>. For the metric <span class="tex">N_c</span> with unit diagonal and density–energy coupling <span class="tex">c</span>, the analytic repair adds <span class="tex">w=(-0.2c,0,0.2)</span> on the left and subtracts it on the right.</p>
+<p>In <code>task_b</code>, each metric gets its own minimized squared change <span class="tex">w^TN_cw</span>. We also score all repairs by one common measure, the larger of the two absolute density errors. Imagine two possible endpoint density references. The first is flat at <span class="tex">(1,1)</span>. The second slopes from <span class="tex">1.12</span> to <span class="tex">0.88</span>. Both preserve the original mean.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th><span class="tex">c</span></th><th>Own squared change</th><th>Flat reference error</th><th>Sloping reference error</th></tr></thead>
+<tbody>
+<tr><td><span class="tex">-0.6</span></td><td>0.0256</td><td>0.12</td><td>0.00</td></tr>
+<tr><td><span class="tex">0</span></td><td>0.0400</td><td>0.00</td><td>0.12</td></tr>
+<tr><td><span class="tex">0.6</span></td><td>0.0256</td><td>0.12</td><td>0.24</td></tr>
+</tbody></table></div>
+<p>The two coupled metrics tie on their own costs. Their errors under the sloping reference range from zero to <span class="tex">0.24</span>. Even the best choice changes between the two reference columns. These deliberately constructed truths illustrate what the score can detect. A real experiment needs a physical reference chosen independently of the candidates.</p>
+
+<h2 id="what-changes-when-the-inputs-come-from-a-flow">What changes when the inputs come from a flow?</h2>
+<p>Take a two-dimensional <span class="tex">Q^2</span> cell on a rectangle with three Gauss nodes in each coordinate and three points per face. In this example the nine interior points and twelve distinct face points give 21 samples. There are four conserved components. The actual input has <span class="tex">9\times4=36</span> coefficients, while the optimizer can carry <span class="tex">21\times4=84</span> sample entries. Prescribing the four means leaves 32 free coefficient directions. The extra rows protect traces and constrain the polynomial.</p>
+<p>Reconstruct the evaluation matrix <span class="tex">V</span> of shape <span class="tex">21\times9</span> from the declared basis and points. Use a constant polynomial and each basis vector to test the evaluation and mean maps before passing anything to the accelerator. If the flow implementation uses different points for a positivity proof, include them and update the dimensions accordingly.</p>
+<pre><code>For each physical stage
+    Evaluate the fluxes from the previous valid polynomial
+    Form the tentative stage and check its cell averages
+    Resolve any invalid averages with the scheme's prescribed procedure
+    For each cell
+        Save the input coefficients, mean and geometry for replay
+        Compute the floors, margin, frame and metric once
+        If all required samples pass, keep the polynomial
+        Otherwise solve, reconstruct, verify and record any fallback
+    Use the stored result to form the next stage</code></pre>
+<p>For an independently implemented audit, keep the original coefficients and output coefficients. Let <span class="tex">s_\ell&gt;0</span> be declared physical scales for the components. One useful mean defect is <span class="tex">\max_\ell|\langle q_\ell-p_\ell\rangle_K|/s_\ell</span>. For constraint violations record the largest positive part of <span class="tex">f_\rho-\rho</span> and of the required internal energy minus the available internal energy. Reject nonfinite entries and invalid densities before division. A reported zero residual never overrides a failed check of the stored polynomial.</p>
+<details><summary>What goes in a reproducible experiment record?</summary>
+<p>Save a run identifier, mesh, trajectory, physical time, stage, cell index, boundary type, gas parameters, units and precision. Store the basis ordering, evaluation points, objective and splitting weights, floors, discount, margin and metric. Record solver version, step policy, initial residual, tolerances, evaluation budget, accepted and rejected calls, restart count, final repair, runtime, objective gap and physical defects. For matched batches save hardware, software versions, warm-up and timing protocol. Separate files for input, candidate output and independent assessment help prevent a reference answer leaking into a proposal.</p></details>
+
+<h2 id="stage-two-test-the-research-workflow">Stage two · Test the research workflow</h2>
+<p>Suppose a first round produced several plausible solvers or metrics. The next question is whether a proposed selection procedure picks changes that still help on unseen problems. A fair test separates the value of generating good candidates from the value of choosing among them.</p>
+<ol>
+<li><strong>Define one claim per experiment.</strong> For A, try to lower elapsed time to a verified solution with a fixed objective. For B, try to lower a declared physical error under a cost budget. Choose safety and accuracy limits, a primary score and a rule for ties before looking at final results.</li>
+<li><strong>Construct independent sets.</strong> Reserve complete flow trajectories for final evaluation. Use other trajectories for development and selection. Store the pre-limiter polynomial, geometry, weights, mean, floors and stage information so each method sees identical inputs in replay. Include cells needing no repair and rare difficult cases. Keep the natural frequencies for timing and report the difficult subset separately.</li>
+<li><strong>Give each selector the same choices.</strong> Freeze a list of executable proposals, including the current method. Give each selection procedure the same development evidence and evaluation budget. Compare with keeping the baseline and with a simple choice such as ranking by the primary development score among candidates that pass the constraints. Log each choice and its reason. Repeat on independent lists if available.</li>
+<li><strong>Check the mathematics before ranking.</strong> Reject inconsistent objectives, infeasible returns and unreliable stopping tests. For A, compare with a common independent optimum on small cases. For B, verify each metric’s own optimum and then evaluate the returned states in common physical units. Record all failures, restarts and fallback repairs. Keep the original baselines available even when all new proposals fail.</li>
+<li><strong>Freeze the winners and run the flow.</strong> Give each method the same initial data, mesh, flux, boundary treatment, time integrator, CFL rule and physical end time. Let each generate its own later states. Compare against plain splitting and fixed memory three for A, and against the reference metric and conservative scaling for B. First isolate each change. Then test the combination to see whether a new metric changes the accelerator’s behavior.</li>
+<li><strong>Report the full consequences.</strong> On a smooth problem with an exact solution, tabulate errors and observed order under refinement. On shocks, compare locations and profiles against a justified reference and check sensitivity to mesh size. Record minimum density and pressure, conservation after accounting for boundary fluxes and sources, accepted time steps, failed attempts, modified cells and total runtime. Report variation over repeated timings and the cost of selecting the method separately.</li>
+</ol>
+<aside class="idea"><strong>What would count as a useful negative result?</strong><p>An acceleration policy can save calls on frozen cells yet cost more time on a GPU. A metric can lower a shock error yet damage smooth convergence. A selector can find a good proposal yet do no better than simply choosing the best development score. Each outcome narrows a different claim. Keep the final evaluation separate from the next round of design.</p></aside>
+
+<h3>How to separate mathematical review from scoring</h3>
+<p>Suppose one acceleration proposal reuses an old residual and another drops nearly parallel history columns. A mathematical reviewer can ask whether the stored residual belongs to the same auxiliary input, norm and fixed cell problem, and whether dropping columns changes the target. A measurement then asks how often each operation saves time. If the first proposal simply skips the acceptance test, counting fewer calls would reward a different safety policy.</p>
+<p>In the metric case, require a formula, its domain, a proof of positive definiteness and a valid step bound. Withhold final test solutions and scores during proposal and selection. After review, use an independent evaluator to run the frozen choices. If a discovery or diagnosis step supplies a new candidate after inspecting the final cases, treat it as the beginning of another development round with fresh final cases.</p>
+
+<h2 id="try-two-changes">Try two changes</h2>
+<details><summary>Add the opening cell <span class="tex">(-0.2,0.4,1)</span> to <code>CELLS</code>. What answer should the audit expect?</summary>
+<p>The largest two samples have a sum of <span class="tex">1.4</span>. Subtract <span class="tex">0.1</span> from each to recover the required total of <span class="tex">1.2</span>. The reference is <span class="tex">(0,0.3,0.9)</span>. Compare it with the scaled answer <span class="tex">(0,0.4,0.8)</span>. Both pass the bounds, and only one minimizes the prescribed cost.</p></details>
+<details><summary>Reverse the sloping truth in <code>task_b</code>. Which measurements change?</summary>
+<p>The errors in the sloping column become <span class="tex">0.24,0.12,0</span> from top to bottom. The constraint checks, costs and flat errors stay fixed. The reference enters only the evaluation, so it cannot change any computed repair.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="design.html"><small>← Previous</small>Metric design</a><a href="reference.html"><small>Next →</small>Reference &amp; reading</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#run-the-two-experiments">Run the two experiments</a><a href="#task-a-audit-a-faster-solver">Task A · Audit a faster solver</a><a href="#task-b-change-the-reference-and-repeat-the-verdict">Task B · Change the reference and repeat the verdict</a><a href="#what-changes-when-the-inputs-come-from-a-flow">What changes when the inputs come from a flow?</a><a href="#stage-two-test-the-research-workflow">Stage two · Test the research workflow</a><a href="#try-two-changes">Try two changes</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

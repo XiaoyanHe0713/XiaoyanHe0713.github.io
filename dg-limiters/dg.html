@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a DG update creates a bad trace · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Derive a weak form, follow a flux through a cell and see where positivity can fail.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/dg.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html" aria-current="page"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Foundations &nbsp; / &nbsp; 03</div>
+<h1>How a DG update creates a bad trace</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#one-polynomial-per-cell">One polynomial per cell</a><a href="#derive-the-equations-for-the-coefficients">Derive the equations for the coefficients</a><a href="#one-complete-update-by-hand">One complete update by hand</a><a href="#from-an-interval-to-a-rectangular-mesh">From an interval to a rectangular mesh</a><a href="#how-a-positive-average-survives-a-step">How a positive average survives a step</a><a href="#how-to-judge-a-change-to-the-algorithm">How to judge a change to the algorithm</a><a href="#check-your-understanding">Check your understanding</a></div></details>
+<p class="lead">A cell receives more gas than it loses. Its average density increases. At the same time, the polynomial representing the gas can become negative at the outgoing face. We will compute both changes from the same discontinuous Galerkin update and see exactly where the limiter enters.</p>
+
+<h2 id="one-polynomial-per-cell">One polynomial per cell</h2>
+<p>A mesh divides the region of interest into cells, also called elements. Start in one dimension on a cell <span class="tex">K=[x_L,x_R]</span> with width <span class="tex">h=x_R-x_L</span> and center <span class="tex">x_c</span>. Write <span class="tex">\xi=2(x-x_c)/h</span>, so that the left and right ends become <span class="tex">-1</span> and <span class="tex">1</span>. Every cell can now use the same reference interval.</p>
+<p>Discontinuous Galerkin (DG) methods approximate each conserved field by a polynomial on each cell. For example, a quadratic density can be written</p>
+<span class="tex blockmath">\rho_h(x)=A+B\xi+C\,\frac{3\xi^2-1}{2}.</span>
+<p>The three building blocks are the first three Legendre polynomials. Their coefficients describe the mean, a tilt and a curvature. To see that <span class="tex">A</span> really is the mean, substitute <span class="tex">dx=(h/2)d\xi</span> and integrate.</p>
+<span class="tex blockmath">\bar\rho=\frac1h\int_K\rho_h\,dx
+ =\frac12\int_{-1}^{1}\rho_h(\xi)\,d\xi=A .</span>
+<p>The linear part averages to zero by symmetry. The average of <span class="tex">\xi^2</span> is <span class="tex">1/3</span>, so the last term also averages to zero. In a different basis the mean can involve several coefficients. Always identify the functional that computes the integral before deciding which coefficients a limiter may change.</p>
+<h3>What makes the approximation discontinuous?</h3>
+<p>From cell <span class="tex">K</span>, the density at its right face is <span class="tex">A+B+C</span>. From the neighbor on the right, the same physical location has value <span class="tex">A_{\rm next}-B_{\rm next}+C_{\rm next}</span>. Each value approached from inside its own cell is called a <em>trace</em>. DG allows these two traces to disagree. Even a smooth exact solution generally has a small jump in its numerical traces.</p>
+<p>A shared <strong>numerical flux</strong> takes those two traces and returns one transfer across the face. With a common orientation, we subtract the transfer from one cell and add it to the next. This is the mechanism by which independently represented polynomials exchange mass, momentum and energy.</p>
+
+<h2 id="derive-the-equations-for-the-coefficients">Derive the equations for the coefficients</h2>
+<p>Consider a one-dimensional conservation law <span class="tex">\partial_t\mathbf u+\partial_x\mathbf F(\mathbf u)=0</span>. Multiply by a spatial test polynomial <span class="tex">\phi</span> and integrate over the cell. Integration by parts gives</p>
+<span class="tex blockmath">\int_K\phi\,\partial_x\mathbf F\,dx
+ =\phi(x_R)\mathbf F_R-\phi(x_L)\mathbf F_L
+   -\int_K\phi'\mathbf F\,dx .</span>
+<p>Now replace the state by its polynomial approximation <span class="tex">\mathbf p</span> and evaluate the face terms using the shared numerical flux. Both face fluxes here are oriented in the positive <span class="tex">x</span> direction.</p>
+<span class="tex blockmath">\int_K\phi\,\partial_t\mathbf p\,dx
+ =\int_K\phi'\mathbf F(\mathbf p)\,dx
+   +\phi(x_L)\widehat{\mathbf F}_L
+   -\phi(x_R)\widehat{\mathbf F}_R .</span>
+<p>This is a <em>weak form</em> because it asks for integrated balances against test functions. Using the same polynomial space for the approximation and for the test functions is the Galerkin choice. Taking each basis function in turn gives one equation per coefficient and conserved component.</p>
+<aside class="idea">
+<strong>Take the constant test first</strong>
+<p>With <span class="tex">\phi=1</span>, the volume term on the right vanishes. What remains is the finite-volume balance</p>
+<span class="tex blockmath">h\,\frac{d\bar{\mathbf u}}{dt}=
+ \widehat{\mathbf F}_L-\widehat{\mathbf F}_R .</span>
+<p>The fluxes have already decided how much the cell contains. A shape repair must keep this newly computed average. Resetting the mean to its old value would undo the net exchange. The new shape can still change the fluxes on the next evaluation.</p>
+</aside>
+<details>
+<summary>Where does the mass matrix come from?</summary>
+<p>Write <span class="tex">\mathbf p(x,t)=\sum_j\phi_j(x)\mathbf c_j(t)</span> and test with <span class="tex">\phi_i</span>. Moving the time derivatives of the coefficients outside the integral gives <span class="tex">\sum_j M_{ij}\dot{\mathbf c}_j</span> with <span class="tex">M_{ij}=\int_K\phi_i\phi_j\,dx</span>. The weak equations become <span class="tex">M\dot C=R(C)</span> in a cell, with the neighboring states entering through the fluxes. For independent basis functions, <span class="tex">z^TMz=\int_K(\sum_i z_i\phi_i)^2dx&gt;0</span> when <span class="tex">z\ne0</span>. Thus the matrix is invertible. For the Legendre basis above its diagonal entries are <span class="tex">h,h/3,h/5</span> and the other entries vanish by orthogonality.</p>
+</details>
+
+<h2 id="one-complete-update-by-hand">One complete update by hand</h2>
+<p>Take a gas contact moving to the right at velocity <span class="tex">v=1</span>, with constant pressure <span class="tex">p=1</span> and <span class="tex">\gamma=1.4</span>. Its momentum and energy densities are <span class="tex">m=\rho</span> and <span class="tex">E=2.5+\rho/2</span>. In this family the Euler equations reduce to the scalar equation <span class="tex">\rho_t+\rho_x=0</span>. Indeed the three flux components are <span class="tex">\rho,\rho+1,3.5+\rho/2</span>. The constant parts have zero spatial derivative. An exact upwind flux for this contact takes the state from the left side at each face.</p>
+<p>Use degree one, <span class="tex">\rho_h=A+B\xi</span>. Let the incoming density from the neighbor be <span class="tex">s</span>. Because the wave travels right, the left flux for mass is <span class="tex">s</span>, and the outgoing right flux is <span class="tex">A+B</span>. Test with <span class="tex">1</span> and then with <span class="tex">\xi</span>. For the second test, <span class="tex">\partial_x\xi=2/h</span> and the two face values of the test are <span class="tex">-1</span> and <span class="tex">+1</span>.</p>
+<span class="tex blockmath">\begin{aligned}
+ h\dot A &amp;=s-(A+B),\\
+ \frac h3\dot B &amp;=\frac2h\int_K\rho_h\,dx-s-(A+B)\\
+ &amp;=A-B-s .
+ \end{aligned}</span>
+<p>The factor <span class="tex">h/3</span> comes from integrating <span class="tex">\xi^2</span>. The signs of the incoming contribution differ in the two equations. A large incoming density adds mass but also tilts the profile toward the inflow.</p>
+<aside class="example">
+<strong>All old inputs are positive</strong>
+<p>Set <span class="tex">K=[0,1]</span>, <span class="tex">A=1</span>, <span class="tex">B=0.2</span>, <span class="tex">s=4</span>. The original cell varies linearly from 0.8 to 1.2. A forward Euler step uses the current derivatives once, multiplying by <span class="tex">\Delta t</span>. With unit velocity the Courant number is <span class="tex">r=\Delta t/h</span>. Set <span class="tex">r=1/4</span>.</p>
+<span class="tex blockmath">\begin{aligned}
+ A^+ &amp;= 1+r(s-1.2)=1.7,\\
+ B^+ &amp;= 0.2+3r(0.8-s)=-2.2 .
+ \end{aligned}</span>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Quantity</th><th>Initial</th><th>After the provisional update</th></tr></thead>
+<tbody>
+<tr><td>Mean</td><td>1</td><td>1.7</td></tr>
+<tr><td>Left trace</td><td>0.8</td><td>3.9</td></tr>
+<tr><td>Right trace</td><td>1.2</td><td>−0.5</td></tr>
+</tbody>
+</table></div>
+<p>The balance is correct. The cell gained <span class="tex">0.25(4-1.2)=0.7</span> units of mass per unit cross-sectional area. The slope equation has driven the other end below zero. This is one forward Euler stage of a contact calculation. We have not asserted stability of repeated forward Euler steps for a high-order DG method.</p>
+</aside>
+<figure id="lab-dg" class="lab" data-plot="dg">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 02</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>A positive mean and a negative face</figcaption>
+<p class="caption">Adjust the inflow and the time step. Watch the value at the right face.</p><div class="plot"></div>
+<div class="controls"><label><span>Inflow density</span><output>4</output><input type="range" min="0.5" max="5" step="0.05" value="4" aria-label="Inflow density"></label><label><span>Step ratio r</span><output>0.25</output><input type="range" min="0" max="0.333" step="0.001" value="0.25" aria-label="Step ratio r"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="dg.html">Chapter 03</a> gives the calculation.</noscript></figure>
+<p>At <span class="tex">r=1/4</span> the new right trace is <span class="tex">1.5-s/2</span>. It passes through zero at <span class="tex">s=3</span>. A limiter that enforces a density floor of 0.1 while preserving <span class="tex">A^+=1.7</span> must produce a slope in <span class="tex">[-1.6,1.6]</span>. The closest such slope to <span class="tex">-2.2</span> is <span class="tex">-1.6</span>. In this example <span class="tex">m</span> and <span class="tex">E</span> can follow the same density change to retain the constant velocity and pressure, leaving their means unchanged. A general gas state has far more possible repairs.</p>
+
+<h2 id="from-an-interval-to-a-rectangular-mesh">From an interval to a rectangular mesh</h2>
+<p>A polynomial space specifies the allowed shapes. A basis specifies how to represent them. The distinction matters when comparing two solvers.</p>
+<ul>
+<li><span class="tex">P^k</span> includes monomials whose <em>total</em> degree is at most <span class="tex">k</span>. In two dimensions, <span class="tex">P^2</span> contains <span class="tex">1,x,y,x^2,xy,y^2</span>.</li>
+<li><span class="tex">Q^k</span> allows degree at most <span class="tex">k</span> <em>in each coordinate</em>. On a rectangle <span class="tex">Q^2</span> additionally uses <span class="tex">x^2y,xy^2,x^2y^2</span>. This tensor-product structure supports computations one coordinate direction at a time.</li>
+</ul>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Space</th><th>Scalar coefficients in <span class="tex">d</span> dimensions</th><th>2D</th><th>3D</th></tr></thead>
+<tbody>
+<tr><td><span class="tex">P^2</span></td><td><span class="tex">\binom{d+2}{2}</span></td><td>6</td><td>10</td></tr>
+<tr><td><span class="tex">Q^2</span></td><td><span class="tex">3^d</span></td><td>9</td><td>27</td></tr>
+<tr><td><span class="tex">Q^4</span></td><td><span class="tex">5^d</span></td><td>25</td><td>125</td></tr>
+<tr><td><span class="tex">Q^6</span></td><td><span class="tex">7^d</span></td><td>49</td><td>343</td></tr>
+</tbody>
+</table></div>
+<p>A modal basis stores coefficients such as the Legendre coefficients above. A nodal basis stores values at nodes. In a nodal basis the function associated with a node equals one there and zero at the other nodes. Either representation can span the same space. Changing coordinates alone should leave a correctly transformed mathematical optimization problem unchanged.</p>
+
+<h3>Why more points are checked than stored</h3>
+<p>Quadrature approximates an integral by a weighted sum. The <span class="tex">q</span>-point Gauss–Legendre rule integrates polynomials of degree through <span class="tex">2q-1</span> exactly and uses interior points. Gauss–Lobatto rules include the endpoints and are exact through degree <span class="tex">2q-3</span> for <span class="tex">q\ge2</span>. These counts refer to one coordinate. In a tensor-product cell use a rule in each direction. For nonlinear gas fluxes the integrands can be rational even when the state is polynomial, so an exact rule for the mean does not automatically integrate every flux exactly.</p>
+<p>With <span class="tex">Q^2</span> on a cube and three interior Gauss nodes on each axis, there are <span class="tex">3^3=27</span> storage nodes. Checking all storage nodes and each face’s <span class="tex">3^2</span> flux points gives <span class="tex">J=27+6(9)=81</span> state evaluations. For a basis <span class="tex">\phi_i</span> with <span class="tex">n=27</span> coefficients per component, define</p>
+<span class="tex blockmath">V_{ji}=\phi_i(\mathbf x_j),\qquad
+ \bar\phi_i=\frac1{|K|}\int_K\phi_i(\mathbf x)\,d\mathbf x.</span>
+<p>Place the three-dimensional gas coefficients in <span class="tex">C\in\mathbb R^{27\times5}</span>. The tested samples are <span class="tex">Y=VC\in\mathbb R^{81\times5}</span>, and their polynomial’s mean is <span class="tex">\bar\phi^TC=\bar{\mathbf u}^{\,T}</span>. Each component has only 27 independent coefficients before fixing its mean. Editing the 81 samples independently can destroy this relationship.</p>
+<details>
+<summary>A positive rule over interior nodes can miss a negative face</summary>
+<p>Use <span class="tex">q=2</span> Gauss nodes at <span class="tex">\pm1/\sqrt{3}</span> with equal normalized weights. The linear density <span class="tex">\rho(\xi)=1+1.2\xi</span> has positive values at both nodes and mean 1. Its left endpoint value is <span class="tex">-0.2</span>. A code evaluating the flux there must also check the face. No finite set of tests generally proves positivity at every location inside a higher-degree element. The test set should cover the points needed by the numerical operations and the chosen positivity argument.</p>
+</details>
+
+<h2 id="how-a-positive-average-survives-a-step">How a positive average survives a step</h2>
+<p>For a general face flux the code needs a rule to combine two different gas states. One common choice, local Lax–Friedrichs, uses a face normal pointing from the minus side to the plus side and a bound <span class="tex">\alpha</span> on the wave speed relevant to the flux.</p>
+<span class="tex blockmath">\widehat{\mathbf F}_n=
+ \frac{\mathbf F_n(\mathbf u^-)+\mathbf F_n(\mathbf u^+)}2
+ -\frac\alpha2(\mathbf u^+-\mathbf u^-).</span>
+<p>The second term damps jumps. It introduces numerical diffusion even for the inviscid Euler equations. In a viscous scheme there are additional terms involving physical gradients and their numerical traces. The speed estimate, the treatment of those gradients and the allowable step size all enter a positivity analysis.</p>
+<h3>A positivity proof in three lines</h3>
+<p>For scalar unit-speed advection, suppose a quadrature for the mean includes the outgoing trace <span class="tex">u_R</span> with positive weight <span class="tex">w_R</span>. Write all the other weighted terms as <span class="tex">\sum_j w_j u_j</span>, with nonnegative weights summing to <span class="tex">1-w_R</span>. Using upwinding and a forward Euler step,</p>
+<span class="tex blockmath">\begin{aligned}
+ \bar u^+ &amp;=\bar u+r(s-u_R)\\
+ &amp;=(w_R-r)u_R+\sum_j w_j u_j+rs .
+ \end{aligned}</span>
+<p>For <span class="tex">0\le r\le w_R</span> this is a convex combination of the old samples and inflow. Any common lower bound passes to the new mean. For degree one the endpoints have weights <span class="tex">1/2</span>, so our hand calculation satisfies this condition while the new trace fails. This is what a <em>weak positivity</em> result protects.</p>
+<p>For Euler and Navier–Stokes, a corresponding theorem requires a suitable flux, an appropriate decomposition of the mean and the step restriction specific to that scheme. The scalar bound <span class="tex">r\le1/2</span> cannot simply be reused for gas dynamics. A theorem about strict positivity of the next mean may also fall short of guaranteeing an arbitrarily prescribed numerical floor.</p>
+
+<h3>Runge–Kutta stages and two kinds of correction</h3>
+<p>Collect the DG coefficients in <span class="tex">U</span> and call the time derivative from the spatial scheme <span class="tex">\mathcal L(U)</span>. It includes the solve with the mass matrix, so in the earlier notation the derivative on one cell is <span class="tex">M^{-1}R(C)</span>. Write <span class="tex">\mathcal E(U)=U+\Delta t\,\mathcal L(U)</span> for a single forward Euler step. A familiar third-order strong stability preserving method, SSPRK(3,3), has the following form before adding a limiter.</p>
+<span class="tex blockmath">\begin{aligned}
+ U^{(1)}&amp;=\mathcal E(U^n),\\
+ U^{(2)}&amp;=\tfrac34 U^n+\tfrac14\mathcal E(U^{(1)}),\\
+ U^{n+1}&amp;=\tfrac13 U^n+\tfrac23\mathcal E(U^{(2)}).
+ \end{aligned}</span>
+<p>Each displayed average uses nonnegative coefficients summing to one. Taking a cell mean is linear. Consequently a forward Euler guarantee for acceptable means in a common convex set can pass through these combinations if every stage entering <span class="tex">\mathcal L</span> has acceptable samples and obeys the required step bound. The limiter repairs the shape after each stage so the next evaluation has valid inputs.</p>
+<p>If a provisional average itself fails the required test, a shape correction cannot recover it while holding it fixed, provided the mean is a convex combination of the checked values. Two possible designs address this earlier problem.</p>
+<ol>
+<li><strong>Retry.</strong> Return to the last accepted state, reduce the time step and repeat the attempted step. A smaller step may restore the required condition when the previous state was admissible.</li>
+<li><strong>Redistribute.</strong> Correct the means of several cells together while preserving their volume-weighted total. This requires enough mass and energy in the selected region. Shift each affected polynomial by the change of its mean. Then apply the element-local limiter with the new mean fixed.</li>
+</ol>
+<p>Explicit methods such as classical four-stage, fourth-order Runge–Kutta do not inherit the above general SSP argument. An explicit correction of averages can be paired with such methods. They still need time-step restrictions for numerical stability. Pressure oscillations can grow even when every state satisfies the positivity tests.</p>
+
+<h2 id="how-to-judge-a-change-to-the-algorithm">How to judge a change to the algorithm</h2>
+<p>For Task A, start with an identical collection of provisional polynomials. Keep the objective and feasible set fixed and measure the work needed to return equally accurate solutions. Check the resulting means from the coefficients and recompute the face and volume values. Solver residuals alone cannot detect an incorrect evaluation matrix or a swapped momentum component.</p>
+<p>For Task B, a different metric can change the polynomial, hence the fluxes and all later inputs. Run the full time integrator as well. Choose a test with a diagnostic in mind.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Flow</th><th>Question to ask</th><th>Useful measurement</th></tr></thead>
+<tbody>
+<tr><td>A smooth traveling vortex</td><td>How much detail survives close to a small positive minimum?</td><td>Density errors in <span class="tex">L^1</span> and <span class="tex">L^\infty</span> against the known solution at fixed physical time.</td></tr>
+<tr><td>A cold blast wave</td><td>Do low densities or pressures cause very short steps?</td><td>Radial profiles, pressure in the core, accepted steps, retries and corrected fraction of cells.</td></tr>
+<tr><td>A reflected shock</td><td>Is the gas ahead of the front still undisturbed?</td><td>Front location, wall profiles and sensitivity to refinement.</td></tr>
+<tr><td>A fast jet</td><td>Do roundoff errors or asymmetric corrections affect the result?</td><td>Bow-shock location, deviation from symmetry and repeatability under precision changes.</td></tr>
+</tbody>
+</table></div>
+<p>With a known exact density, an <span class="tex">L^1</span> error integrates <span class="tex">|\rho_h-\rho|</span> over the domain. The <span class="tex">L^\infty</span> error measures the largest discrepancy, often estimated on a sample grid. Report where the evaluation was made. If halving the cell width reduces error from <span class="tex">0.008</span> to <span class="tex">0.001</span>, the observed order for that pair is <span class="tex">\log_2(8)=3</span>. Repeat across several resolutions and check whether time discretization or a fixed floor dominates the error.</p>
+
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details><summary>In the worked update, keep <span class="tex">s=4</span> but halve the step. What happens?</summary>
+<p>At <span class="tex">r=1/8</span>, the new mean is <span class="tex">1.35</span> and the new slope is <span class="tex">-1</span>. The right trace is <span class="tex">0.35</span>. This case now passes a floor of 0.1 without repair. The smaller step also advances only half as much physical time, so comparisons should use a common final time.</p></details>
+<details><summary>Two cells have volumes 1 and 3. If the first gains 0.6 in mean density, how much must the other lose?</summary>
+<p>Conservation requires <span class="tex">1(0.6)+3\Delta\bar\rho_2=0</span>. The second mean must decrease by 0.2, assuming that doing so stays feasible. Equal and opposite changes of the means themselves would fail on these unequal cells.</p></details>
+<details><summary>Count the samples for <span class="tex">Q^4</span> in 3D with five nodes per axis and a face check on each face Gauss point.</summary>
+<p>There are <span class="tex">5^3=125</span> storage nodes and <span class="tex">6\cdot5^2=150</span> face checks, for 275 point states. The evaluation matrix has shape <span class="tex">275\times125</span>. The five conserved components use 625 coefficients before fixing the five means. A method storing ten full sample arrays therefore needs 13,750 scalar entries for that history alone per modified cell. This is why Task A asks about memory as well as iteration count.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="gas.html"><small>← Previous</small>Gas dynamics</a><a href="limiter.html"><small>Next →</small>The limiter</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#one-polynomial-per-cell">One polynomial per cell</a><a href="#derive-the-equations-for-the-coefficients">Derive the equations for the coefficients</a><a href="#one-complete-update-by-hand">One complete update by hand</a><a href="#from-an-interval-to-a-rectangular-mesh">From an interval to a rectangular mesh</a><a href="#how-a-positive-average-survives-a-step">How a positive average survives a step</a><a href="#how-to-judge-a-change-to-the-algorithm">How to judge a change to the algorithm</a><a href="#check-your-understanding">Check your understanding</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

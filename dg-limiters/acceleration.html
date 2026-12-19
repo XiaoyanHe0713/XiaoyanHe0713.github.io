@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When to trust Anderson acceleration · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Form a small least-squares prediction, catch a failed extrapolation and count the work it actually costs.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/acceleration.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html" aria-current="page"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Task A · Accelerate the solver &nbsp; / &nbsp; 06</div>
+<h1>When to trust Anderson acceleration</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#accelerate-the-right-variable">Accelerate the right variable</a><a href="#choose-a-combination-of-past-steps">Choose a combination of past steps</a><a href="#convert-the-prediction-to-a-small-least-squares-problem">Convert the prediction to a small least-squares problem</a><a href="#what-happens-when-the-prediction-is-wrong">What happens when the prediction is wrong?</a><a href="#design-a-policy-that-can-be-tested">Design a policy that can be tested</a><a href="#why-fewer-evaluations-can-still-cost-more">Why fewer evaluations can still cost more</a><a href="#build-a-fair-comparison">Build a fair comparison</a><a href="#check-your-reasoning">Check your reasoning</a></div></details>
+<p class="lead">If the last few iterations keep missing the target in almost the same direction, can we predict where the error will vanish? Anderson acceleration makes that prediction from a short history. The research question is how much history is worth its cost and when the prediction deserves to be trusted.</p>
+
+<h2 id="accelerate-the-right-variable">Accelerate the right variable</h2>
+<p>For one cell, the plain Davis–Yin map is <span class="tex">\Phi(Y)=Y+B-A</span>. Its input <span class="tex">Y</span> is an auxiliary array. The two projections produce <span class="tex">A</span>, a polynomial with the correct mean, and <span class="tex">B</span>, samples obeying the physical bounds. Define the residual</p>
+<span class="tex blockmath">D(Y)=\Phi(Y)-Y=B-A .</span>
+<p>A zero residual means the projections agree. The solution is then <span class="tex">A</span>. Store the recent auxiliary inputs <span class="tex">Y^i</span> and their residuals <span class="tex">D^i=D(Y^i)</span>. Applying the acceleration to <span class="tex">A</span> alone would discard information in <span class="tex">Y-A</span> that affects the next projection. Keep each cell’s history independent and start fresh when the underlying optimization problem changes.</p>
+<aside class="example"><strong>Why an extrapolation could save work.</strong> Suppose <span class="tex">\Phi(x)=0.9x+1</span> and <span class="tex">x_0=0</span>. The next two iterates are <span class="tex">1</span> and <span class="tex">1.9</span>. Residuals at <span class="tex">0</span> and <span class="tex">1</span> are <span class="tex">1</span> and <span class="tex">0.9</span>. Continuing the line through those residuals predicts a zero at <span class="tex">10</span>. Indeed <span class="tex">\Phi(10)=10</span>. A plain iteration reduces the error by only 10% per step.</aside>
+
+<h2 id="choose-a-combination-of-past-steps">Choose a combination of past steps</h2>
+<p>At step <span class="tex">k</span>, let <span class="tex">m</span> be the number of previous steps we keep, with <span class="tex">m\le k</span>. This gives <span class="tex">m+1</span> residuals including the current one. The original Anderson construction solves</p>
+<span class="tex blockmath">\begin{aligned}
+ &amp;\min_{\alpha}\left\|\sum_{i=k-m}^k \alpha_iD^i\right\|_\mu^2,
+ \qquad \sum_{i=k-m}^k\alpha_i=1,\\
+ &amp;Y_{\rm trial}=\sum_{i=k-m}^k \alpha_i\Phi(Y^i).
+ \end{aligned}</span>
+<p>The coefficients can be negative, which lets the trial point move beyond the stored points. If <span class="tex">\Phi(Y)=HY+c</span> is affine, the sum-to-one condition preserves <span class="tex">c</span>. For <span class="tex">\widetilde Y=\sum_i\alpha_iY^i</span>, the combined residual equals <span class="tex">D(\widetilde Y)</span> exactly and the proposed step is <span class="tex">\Phi(\widetilde Y)</span>. When the physical projection changes which bounds are active, that identity may break down.</p>
+<h3>Try it on the two-node cell</h3>
+<p>With original values <span class="tex">(-1,3)</span>, equal weights, mean one and nonnegative samples, the first two plain steps at <span class="tex">\tau=\delta=1</span> give</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th>Input <span class="tex">Y^i</span></th><th>Image <span class="tex">\Phi(Y^i)</span></th><th>Disagreement <span class="tex">D^i</span></th></tr></thead><tbody>
+<tr><td><span class="tex">(-1,3)</span></td><td><span class="tex">(0,3)</span></td><td><span class="tex">(1,0)</span></td></tr>
+<tr><td><span class="tex">(0,3)</span></td><td><span class="tex">(0.5,3)</span></td><td><span class="tex">(0.5,0)</span></td></tr>
+</tbody></table></div>
+<p>The coefficients <span class="tex">(-1,2)</span> add to one and cancel the residuals. Applying them to the images gives <span class="tex">-(0,3)+2(0.5,3)=(1,3)</span>. One more evaluation verifies that this is a fixed point, and its first projection gives the desired <span class="tex">(0,2)</span>. Count that verification when measuring the work.</p>
+
+<h2 id="convert-the-prediction-to-a-small-least-squares-problem">Convert the prediction to a small least-squares problem</h2>
+<p>Define consecutive differences <span class="tex">\Delta Y_i=Y^{i+1}-Y^i</span> and <span class="tex">\Delta D_i=D^{i+1}-D^i</span>. Think of each array as one long vector of length <span class="tex">N=J(d+2)</span>. Place the <span class="tex">m</span> differences in the columns of matrices <span class="tex">U</span> and <span class="tex">F</span> respectively. The sum constraint disappears if we use the partial sums <span class="tex">\xi_i=\sum_{j=k-m}^i\alpha_j</span> for <span class="tex">i&lt;k</span>. Collecting coefficients yields</p>
+<span class="tex blockmath">\sum_i\alpha_iD^i=D^k-F\xi,\qquad
+ Y_{\rm trial}=\Phi(Y^k)-(U+F)\xi .</span>
+<details><summary>Check the signs with three residuals</summary>
+<p>Take residuals <span class="tex">D^0,D^1,D^2</span> with <span class="tex">\xi_0=\alpha_0</span> and <span class="tex">\xi_1=\alpha_0+\alpha_1</span>. Expand</p>
+<span class="tex blockmath">D^2-\xi_0(D^1-D^0)-\xi_1(D^2-D^1)
+ =\xi_0 D^0+(\xi_1-\xi_0)D^1+(1-\xi_1)D^2 .</span>
+<p>These coefficients are precisely <span class="tex">\alpha_0,\alpha_1,\alpha_2</span>. The same algebra applies to the outputs because <span class="tex">\Delta\Phi_i=\Delta Y_i+\Delta D_i</span>.</p>
+</details>
+<p>Nearly dependent columns are dangerous. For memory one, the least-squares coefficient is <span class="tex">\langle\Delta D,D^k\rangle_\mu/\|\Delta D\|_\mu^2</span>. When the residual changes very little, a tiny denominator can produce an enormous extrapolation. With more columns, two apparently useful directions can nearly cancel.</p>
+<h3>Regularization and rank checks</h3>
+<p>One option is a scaled penalty. Let <span class="tex">W_N</span> be diagonal with each check-point weight repeated across its state components. Define <span class="tex">S_{ii}=\|\Delta D_i\|_\mu</span> with off-diagonal entries zero. Choose <span class="tex">\lambda&gt;0</span> and solve</p>
+<span class="tex blockmath">\min_{\xi}\|D^k-F\xi\|_\mu^2+\lambda\|S\xi\|_2^2 .</span>
+<p>The equivalent stacked least-squares system has matrix and right-hand side</p>
+<span class="tex blockmath">\begin{pmatrix}W_N^{1/2}F\\ \sqrt{\lambda}\,S\end{pmatrix},
+ \qquad
+ \begin{pmatrix}W_N^{1/2}D^k\\0\end{pmatrix}.</span>
+<p>A QR solve avoids squaring the condition number of this matrix. A small Gram system can be cheaper on some hardware, but forming <span class="tex">F^TW_NF</span> loses accuracy for nearly parallel columns. Test the rank and discard unusable directions. A zero column has zero penalty here. With only one very small column the scaled regularization merely divides the unregularized coefficient by <span class="tex">1+\lambda</span>, so it provides little protection against a tiny denominator. A separate step limit matters.</p>
+
+<h2 id="what-happens-when-the-prediction-is-wrong">What happens when the prediction is wrong?</h2>
+<aside class="example"><strong>A convergent map can still give a disastrous prediction.</strong>
+<p>Consider the continuous scalar map</p>
+<span class="tex blockmath">\Phi(x)=\begin{cases}
+ 1+0.95x &amp; x\le0,\\
+ 1-0.4x &amp; x&gt;0.
+ \end{cases}</span>
+<p>Starting at <span class="tex">-2</span>, the plain iterates are <span class="tex">-0.9</span> and <span class="tex">0.145</span>. The first two residuals are <span class="tex">1.1</span> and <span class="tex">1.045</span>. The combination <span class="tex">(-19,20)</span> makes their weighted sum zero. Its trial point is <span class="tex">20</span>, where the actual residual is <span class="tex">-27</span>. The change in slope across the origin invalidated the extrapolation. Both slopes have magnitude below one, and the ordinary iteration converges to <span class="tex">5/7</span>.</p></aside>
+<figure id="lab-aa" class="lab" data-plot="aa">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 05</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>Accept or reject a prediction</figcaption>
+<p class="caption">The graph shows residual versus trial point. Slide from the plain step 0.145 to the prediction 20. The shaded band allows a residual of magnitude at most 1.045.</p><div class="plot"></div>
+<div class="controls"><label><span>Trial fraction</span><output>1</output><input type="range" min="0" max="1" step="0.001" value="1" aria-label="Trial fraction"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="acceleration.html">Chapter 06</a> gives the calculation.</noscript></figure>
+<h3>Limit the correction and verify the result</h3>
+<p>Write <span class="tex">s=(U+F)\xi</span>. One simple trust rule limits its length relative to the ordinary step, using a positive radius <span class="tex">\Delta</span>.</p>
+<span class="tex blockmath">\vartheta=\min\left(1,\frac{\Delta\|D^k\|_\mu}{\|s\|_\mu}\right),
+ \qquad Y_{\rm trial}=\Phi(Y^k)-\vartheta s .</span>
+<p>If <span class="tex">s=0</span>, simply take the plain step. A candidate with a finite residual no greater than the current residual passes a basic safeguard. Otherwise discard it, clear stale history and use the plain step. A rejection costs an additional evaluation of <span class="tex">\Phi</span>. Cache the evaluated image of an accepted trial for the next iteration. For a fair count, record every actual call including rejected trials.</p>
+<p>The plain map is nonexpansive for the step sizes established in the previous lesson. Thus <span class="tex">\|D(\Phi(Y))\|_\mu=\|\Phi(\Phi(Y))-\Phi(Y)\|_\mu\le\|D(Y)\|_\mu</span>. The safeguard ensures a nonincreasing residual along accepted iterates. A sequence that stays at a positive level forever also meets that test. There is a gap between monotonicity and a convergence proof.</p>
+<details><summary>A conservative way to recover a convergence guarantee</summary>
+<p>Suppose every accepted update has the form <span class="tex">Y^{k+1}=\Phi(Y^k)+e_k</span> with <span class="tex">\|e_k\|\le b_k</span> for a fixed summable sequence, such as <span class="tex">b_k=b_0/(k+1)^2</span>. A plain step has <span class="tex">e_k=0</span>. Use the same weighted norm throughout. Let <span class="tex">z</span> be a fixed point and <span class="tex">r_k=\|Y^k-z\|</span>. Nonexpansiveness gives <span class="tex">r_{k+1}\le r_k+b_k</span>, hence all distances are bounded by some <span class="tex">R</span>.</p>
+<p>The stronger inequality from the previous lesson has constant <span class="tex">c=1-\tau L/2&gt;0</span>. Squaring after the perturbation yields</p>
+<span class="tex blockmath">r_{k+1}^2\le r_k^2-c\|D^k\|^2+2Rb_k+b_k^2 .</span>
+<p>Summing proves <span class="tex">D^k\to0</span>. A convergent subsequence exists in finite dimensions and its limit <span class="tex">z_*</span> is fixed by continuity. Apply the first inequality with <span class="tex">z=z_*</span>. Then <span class="tex">r_k+\sum_{i\ge k}b_i</span> is nonincreasing and has a subsequence tending to zero, so all iterates converge to <span class="tex">z_*</span>. The cap is a sufficient condition. Its effect on practical speed needs testing.</p></details>
+
+<h2 id="design-a-policy-that-can-be-tested">Design a policy that can be tested</h2>
+<p>Consider the hypothesis that most steps need only a short history, while a few slow cells benefit from more independent directions. A first experiment could keep two differences and expand to four when several consecutive steps have poor residual reduction. Only grow when a new direction contributes information. After a rejection, restart at the smaller history. These values are illustrative choices to compare against fixed memories under identical safeguards.</p>
+<p>Two diagnostics make the idea measurable. The ratio <span class="tex">\|D^k\|_\mu/\|D^{k-1}\|_\mu</span> near one indicates slow progress. The ratio</p>
+<span class="tex blockmath">\frac{\|(I-P_{\rm old})\Delta D_{\rm new}\|_\mu}
+ {\|\Delta D_{\rm new}\|_\mu}</span>
+<p>measures how much of the new difference lies outside the span of older columns. Here <span class="tex">P_{\rm old}</span> is the weighted projection onto that span. A value close to zero signals redundancy. Skip this diagnostic when its denominator is negligible. Computing it also costs work, so its benefit belongs in the timing comparison.</p>
+<aside class="idea"><strong>Define the boundary of the experiment.</strong> Let a proposed policy choose memory, history pruning, regularization and a trial correction. Keep the input polynomial, metric, floors, mean, check points, step size, projection code, stopping rule, evaluation limit and final safety repair fixed. A separate driver should evaluate the true residual, accept or reject the candidate and count the work.</aside>
+<pre><code>Evaluate the plain map at the original samples
+Repeat while work remains
+    Check the independent stopping test
+    Form a trial correction from accepted history
+    Limit its length and evaluate the trial map
+    If the guard accepts the trial
+        Keep the trial and its cached evaluation
+    Otherwise
+        Clear history and take the ordinary step
+        Evaluate that step if the budget allows
+Return a verified feasible polynomial
+Report whether the target accuracy was met</code></pre>
+<p>The ordinary step can be used directly when the history is empty. On an evaluation limit, the driver should label the outcome explicitly, even if its fallback produces a usable gas state. A fallback can satisfy the physics while missing the optimization target.</p>
+
+<h2 id="why-fewer-evaluations-can-still-cost-more">Why fewer evaluations can still cost more</h2>
+<p>One map evaluation fits the polynomial, computes a gradient and projects <span class="tex">J</span> states. With <span class="tex">n</span> basis functions and <span class="tex">s=d+2</span> components, precomputed dense fit and evaluation maps cost on the order of <span class="tex">Jns</span> operations. Tensor-product structure can reduce this substantially. Each pointwise projection has its own branches and sometimes a scalar root solve.</p>
+<p>For <span class="tex">N=Js</span>, storing both sets of <span class="tex">m</span> differences takes <span class="tex">2Nm</span> scalars, excluding temporary buffers. Forming all weighted inner products from scratch takes order <span class="tex">Nm^2</span> operations. Solving the small dense Gram system takes order <span class="tex">m^3</span>, and assembling the correction takes order <span class="tex">Nm</span>. Updating only the newest column of inner products can reduce the first cost to order <span class="tex">Nm</span> when the old columns and weights stay fixed.</p>
+<aside class="example"><strong>Compute the storage before choosing a memory length.</strong>
+<p>A 3D <span class="tex">Q^4</span> cell has <span class="tex">5^3=125</span> volume nodes and <span class="tex">6\cdot5^2=150</span> face points, so <span class="tex">N=275\cdot5=1{,}375</span>. In double precision, storing both full histories for three differences takes <span class="tex">2\cdot1{,}375\cdot3\cdot8=66{,}000</span> bytes per cell. Eight differences take 176,000 bytes. This estimate assumes full arrays. Actual implementations can store a different representation or recompute quantities.</p></aside>
+<p>A CPU can reuse cached data during a short solve. On a GPU, many cells run together. More history can reduce the number of blocks that fit concurrently or force data into slower memory. Inner products need reductions across threads. Different cells take different numbers of iterations. A few expensive cells can keep a batch running after most cells finish. The size of that effect depends on scheduling and batch size.</p>
+
+<h2 id="build-a-fair-comparison">Build a fair comparison</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th>Question</th><th>What to measure</th><th>How a shortcut could mislead</th></tr></thead><tbody>
+<tr><td>Did we solve the correct problem?</td><td>Mean error, physical bounds at every check, polynomial consistency, objective gap or independent optimality certificate.</td><td>Returning the constant mean can pass every physical test.</td></tr>
+<tr><td>Did iteration improve?</td><td>All map evaluations, rejections, median, upper percentiles, maximum and cap hits.</td><td>Ignoring discarded candidates understates work.</td></tr>
+<tr><td>Did computation improve?</td><td>Paired batch times on CPU and GPU, precision, peak storage and throughput.</td><td>Extra history can make one evaluation more expensive.</td></tr>
+<tr><td>Does it transfer?</td><td>New flow histories, polynomial degrees, meshes, cold states and full run times.</td><td>Randomly splitting nearby cells can put almost identical states in both sets.</td></tr>
+</tbody></table></div>
+<h3>Run the comparison in stages</h3>
+<ol>
+<li><strong>Start with exact checks.</strong> An admissible polynomial should be unchanged. Use the two-node problem to test the residual, the return value and the evaluation counter. Add a case that forces a rejected extrapolation.</li>
+<li><strong>Replay identical cells.</strong> Freeze states before limiting. Compare the plain iteration, several fixed memory lengths and the adaptive policy. Solve a sample independently at tighter tolerances. For nearly zero objectives, combine absolute and relative error limits. A ratio with a tiny denominator can exaggerate roundoff.</li>
+<li><strong>Measure paired batches.</strong> Warm up the kernels. Alternate method order, synchronize the GPU before reading elapsed time, and report a median and variation over repeats. Separate setup and transfers from solver time, then include them in an end-to-end measurement.</li>
+<li><strong>Test new trajectories.</strong> Reserve complete flow histories for separate evaluation. After freezing the policy, let each solver advance the PDE. Small numerical differences can change later troubled cells. Report the number of stages and modified cells as well as the final physical diagnostics.</li>
+</ol>
+<p>For a compact comparison over <span class="tex">C</span> fixed cases with positive runtimes, take the geometric mean speedup <span class="tex">\exp(C^{-1}\sum_c\log(t_{{\rm base},c}/t_{{\rm trial},c}))</span>. First require the same accuracy and reliability criteria. Record failed cases explicitly. Also report total elapsed time, because equal case weights can disguise a slowdown on the most expensive workload.</p>
+
+<h2 id="check-your-reasoning">Check your reasoning</h2>
+<details><summary>Why can an accelerator with fewer accepted steps lose?</summary>
+<p>After the same initial evaluation, suppose the baseline uses 14 more map evaluations. A trial evaluates 10 accepted inputs and four rejected candidates, also after initialization, with identical final-check costs. The map work is now tied. Least squares and history updates can make the trial slower.</p></details>
+<details><summary>A solver is twice as fast. How much faster is the simulation?</summary>
+<p>If the solver previously occupied 20% of the total and all other work stays fixed, 100 seconds become <span class="tex">80+20/2=90</span> seconds. The speedup is <span class="tex">100/90\approx1.11</span>, with a 10% saving in time. Verify the fixed-work assumption by counting modified cells and accepted physical steps.</p></details>
+<details><summary>Can we claim an improved algorithm when a new policy uses a looser tolerance?</summary>
+<p>That experiment changes the work requested of the solver. Repeat it with the same accuracy test, compare objective gaps and physical checks, and count safety repairs. A separate study can examine the tradeoff between accuracy and cost at several tolerances.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="solver.html"><small>← Previous</small>Davis–Yin splitting</a><a href="metric.html"><small>Next →</small>Geometry of the metric</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#accelerate-the-right-variable">Accelerate the right variable</a><a href="#choose-a-combination-of-past-steps">Choose a combination of past steps</a><a href="#convert-the-prediction-to-a-small-least-squares-problem">Convert the prediction to a small least-squares problem</a><a href="#what-happens-when-the-prediction-is-wrong">What happens when the prediction is wrong?</a><a href="#design-a-policy-that-can-be-tested">Design a policy that can be tested</a><a href="#why-fewer-evaluations-can-still-cost-more">Why fewer evaluations can still cost more</a><a href="#build-a-fair-comparison">Build a fair comparison</a><a href="#check-your-reasoning">Check your reasoning</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

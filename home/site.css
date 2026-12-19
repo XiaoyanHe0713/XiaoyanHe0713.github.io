@@ -222,6 +222,7 @@ h3,h4{font-size:clamp(26px,2vw,32px);letter-spacing:-.02em;font-weight:545}
 .laplacian .by{display:flex;align-items:center;gap:5px}
 .laplacian .by .icon{width:1.1em;height:1.1em;stroke-width:2}
 .atlas .cover{background:#217364}
+.dg .cover{background:#384d88}
 .econ .cover{background:#ab5d3d}
 .book h4{margin:6px 0 7px}
 .book p.by{font-size:13px;color:var(--body);font-weight:570;line-height:1.4}

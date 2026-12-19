@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What makes one correction closer? · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Remove units and bulk motion, derive a rotation-invariant metric and compare entropy and wave-based choices.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/metric.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html" aria-current="page"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Task B · Design the metric &nbsp; / &nbsp; 07</div>
+<h1>What makes one correction closer?</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#a-change-of-objective-changes-the-flow">A change of objective changes the flow</a><a href="#first-make-the-units-disappear">First make the units disappear</a><a href="#which-matrices-treat-all-directions-alike">Which matrices treat all directions alike?</a><a href="#two-choices-suggested-by-gas-dynamics">Two choices suggested by gas dynamics</a><a href="#keep-the-energy-margin-and-the-metric-distinct">Keep the energy margin and the metric distinct</a><a href="#check-your-understanding">Check your understanding</a></div></details>
+<p class="lead">A sample has too little internal energy. You could add energy, increase density at fixed momentum, or slow the gas relative to the cell mean. All three can work. Which repair causes the least damage? Before the computer can answer, we have to say what a small change means.</p>
+
+<h2 id="a-change-of-objective-changes-the-flow">A change of objective changes the flow</h2>
+<p>In Task A, two successful solvers should converge to the same corrected polynomial. In Task B, two successful solvers can return different polynomials even in exact arithmetic. A difference between the two can change the next numerical flux, the next cell average and eventually the entire flow. We will hold the admissibility tests, conservation constraint and solver procedure fixed and study the choice of distance.</p>
+<p>Write the state as <span class="tex">\mathbf u=(\rho,\mathbf m,E)^T</span>, and use <span class="tex">I(\mathbf u)=E-\|\mathbf m\|^2/(2\rho)</span> for internal energy density. Let <span class="tex">\mathbf p</span> be the original polynomial, <span class="tex">\mathbf q</span> its proposed replacement, and <span class="tex">w_j=\mathbf q(x_j)-\mathbf p(x_j)</span> their difference at a check point. Start with a quadratic cost</p>
+<span class="tex blockmath">J_A(\mathbf q)=\frac12\sum_j \omega_j\, w_j^T A w_j,\qquad \omega_j&gt;0.</span>
+<p>Two choices have been made. The spatial weights <span class="tex">\omega_j</span> tell us how much a location matters. The matrix <span class="tex">A</span> tells us how to compare physical components at that location. Here <span class="tex">A</span> denotes a matrix acting on a single state. In the splitting algorithm the letter <span class="tex">A</span> labeled a whole array of projected samples. Keep the spatial weights fixed throughout this lesson. Assume the samples determine the polynomial uniquely, so a zero cost means no change anywhere in the polynomial.</p>
+<p>A symmetric positive definite matrix, abbreviated SPD, satisfies <span class="tex">w^TAw&gt;0</span> for every nonzero vector <span class="tex">w</span>. Its square root <span class="tex">\sqrt{w^TAw}</span> gives a length. If the matrix is diagonal with entries 1 and 9, then changing the second component by one unit costs as much as changing the first by three units. The factor of nine applies to <em>squared</em> length. A nondiagonal entry can rotate the cheapest direction away from a coordinate axis.</p>
+
+<h2 id="first-make-the-units-disappear">First make the units disappear</h2>
+<p>Mass, momentum and energy densities have different units. Simply summing their squares in the lab frame would give an arbitrary result. Keep the density unit fixed and express speeds in centimeters per second instead of meters per second. If we measure momentum density in density units times speed units, its numerical value grows by a factor of 100. Energy density measured in density units times squared speed units grows by a factor of 10,000. A physically identical problem should have the same repair after conversion back.</p>
+<p>Compute the mean velocity and sound speed from the original conserved mean, assuming <span class="tex">\bar\rho&gt;0</span>, <span class="tex">I(\bar{\mathbf u})&gt;0</span> and an ideal gas with <span class="tex">\gamma&gt;1</span>.</p>
+<span class="tex blockmath">\bar{\mathbf v}=\frac{\bar{\mathbf m}}{\bar\rho},\qquad
+ \bar a^2=\gamma(\gamma-1)\frac{I(\bar{\mathbf u})}{\bar\rho}.</span>
+<p>Observe the gas moving alongside that mean flow and use the mean state to set the units. The transformed state <span class="tex">z=T\mathbf u=(z_\rho,z_m,z_E)^T</span> is</p>
+<span class="tex blockmath">\begin{aligned}
+ z_\rho&amp;=\rho/\bar\rho,\\
+ z_m&amp;=(\mathbf m-\rho\bar{\mathbf v})/(\bar\rho\bar a),\\
+ z_E&amp;=\frac{E-\mathbf m\cdot\bar{\mathbf v}+\rho\|\bar{\mathbf v}\|^2/2}
+ {\bar\rho\bar a^2}.
+ \end{aligned}</span>
+<p>With the mean frozen, <span class="tex">T</span> is linear and invertible. In particular <span class="tex">Tw_j</span> is the difference of the two transformed states. If we choose a dimensionless SPD matrix <span class="tex">M</span>, the corresponding physical metric is</p>
+<span class="tex blockmath">\boxed{A=T^T M T},\qquad
+ w^TAw=(Tw)^TM(Tw).</span>
+<p>The right side explains the transpose. First transform the change, then compute its weighted squared length. Since <span class="tex">Tw\ne0</span> for <span class="tex">w\ne0</span>, the physical metric is SPD too.</p>
+
+<h3>What changes for another observer?</h3>
+<p>Imagine that both observers ride in trains moving at different constant velocities. If the second frame moves at velocity <span class="tex">b</span> relative to the first, the coordinate change on a state is</p>
+<span class="tex blockmath">G_b\mathbf u=\left(\rho,\ \mathbf m-\rho b,\,
+ E-b\cdot\mathbf m+\tfrac12\rho\|b\|^2\right)^T.</span>
+<p>The second observer sees the mean velocity <span class="tex">\bar{\mathbf v}-b</span>. Direct substitution gives <span class="tex">I(G_b\mathbf u)=I(\mathbf u)</span>, so both observers use the same mean sound speed. Write <span class="tex">T'</span> for the second observer’s transformation. Combining the two velocity shifts gives <span class="tex">T'G_b=T</span>. This equality holds for differences, too. It follows that the physical matrices satisfy <span class="tex">G_b^T A'G_b=A</span> whenever the two observers choose the same <span class="tex">M</span> in moving coordinates.</p>
+<p>If the feasible sets correspond under this transformation, exactly minimizing either problem yields corresponding answers. This is a statement about the cell operation on the same physical samples. A calculation with a different grid motion, step size or interpolation can introduce additional differences. For unit changes, convert dimensional floors and every dimensional input along with the state.</p>
+<aside class="idea"><strong>A useful restriction on the search.</strong> The mean always becomes
+<span class="tex blockmath">T\bar{\mathbf u}=\left(1,\mathbf0,\frac1{\gamma(\gamma-1)}\right)^T.</span>
+<p>With fixed <span class="tex">\gamma</span>, a formula using only this normalized mean returns the same matrix in every cell. For cell-to-cell adaptation it needs additional allowed information, such as dimensionless variations across the polynomial, a reference scale, or a geometric direction. A constant dimensionless <span class="tex">M</span> can still give a different physical <span class="tex">A</span> in every cell through <span class="tex">T</span>.</p></aside>
+
+<h2 id="which-matrices-treat-all-directions-alike">Which matrices treat all directions alike?</h2>
+<p>Suppose there is no preferred spatial direction, and all inputs used to choose <span class="tex">M</span> are rotation- and reflection-invariant scalars. Rotating or reflecting the axes by an orthogonal matrix <span class="tex">R</span> changes only the momentum components of a state. Write <span class="tex">P_R=\operatorname{diag}(1,R,1)</span>. The symmetry requirement is <span class="tex">P_R^TMP_R=M</span> for every such <span class="tex">R</span>.</p>
+<p>Use <span class="tex">\mathrm{Id}_d</span> for the <span class="tex">d</span>-dimensional identity matrix, to distinguish it from internal energy <span class="tex">I</span>. Every symmetric matrix with this symmetry has the form</p>
+<span class="tex blockmath">\boxed{
+ M=\begin{pmatrix}
+ a&amp;0&amp;c\\
+ 0&amp;b\,\mathrm{Id}_d&amp;0\\
+ c&amp;0&amp;e
+ \end{pmatrix}.}</span>
+<p>Here <span class="tex">a,b,c,e</span> are dimensionless design coefficients. In this formula <span class="tex">a</span> and <span class="tex">e</span> are weights. The sound speed at the mean remains <span class="tex">\bar a</span>. The middle zero blocks have the sizes required by the number of space dimensions.</p>
+<details><summary>Prove that no other constant blocks can occur</summary>
+<p>Choose <span class="tex">R=-\mathrm{Id}_d</span>. A term coupling density or energy with momentum changes sign while the total cost must stay fixed. Every such term therefore vanishes. Next reflect a single coordinate of momentum. The cross terms involving that coordinate and a different momentum component change sign, so the momentum block must be diagonal. Finally, permutation matrices interchange any two coordinate axes. The diagonal entries must all be equal. Conversely, the displayed matrix is unchanged by <span class="tex">P_R^TMP_R</span> because <span class="tex">R^TR=\mathrm{Id}_d</span>.</p>
+<p>If the input includes a direction, for instance a consistently transformed unit normal <span class="tex">n</span>, a more general rule could allow different weights along and across <span class="tex">n</span>. Such a rule would have to satisfy <span class="tex">M(Rn)=P_R M(n)P_R^T</span>. The proof above concerns a metric built from scalar information alone.</p>
+</details>
+
+<h3>How to guarantee positivity and avoid duplicate candidates</h3>
+<p>For a dimensionless increment <span class="tex">(x,m,s)</span>, the quadratic form is</p>
+<span class="tex blockmath">\begin{aligned}
+ Q(x,m,s)&amp;=a x^2+2cxs+e s^2+b\|m\|^2\\
+ &amp;=a\left(x+\frac ca s\right)^2+
+ \left(e-\frac{c^2}{a}\right)s^2+b\|m\|^2 .
+ \end{aligned}</span>
+<p>Testing pure density and momentum changes requires <span class="tex">a&gt;0</span> and <span class="tex">b&gt;0</span>. Choosing <span class="tex">x=-cs/a</span> then shows that <span class="tex">ae-c^2&gt;0</span> is necessary. Completing the square proves these three conditions are sufficient. They also imply <span class="tex">e&gt;0</span>.</p>
+<p>Multiplying every entry of a cell’s matrix by one positive number multiplies the entire objective by that number. It preserves every comparison between feasible polynomials. This removes one redundant parameter. For example, divide by <span class="tex">b</span> and search over</p>
+<span class="tex blockmath">b=1,\qquad a=\exp(\alpha),\quad e=\exp(\beta),\quad
+ c=\xi\sqrt{ae},\quad |\xi|&lt;1.</span>
+<p>Then <span class="tex">ae-c^2=ae(1-\xi^2)&gt;0</span>. The parameter <span class="tex">\xi</span> is the normalized coupling. Negative <span class="tex">\xi</span> discounts simultaneous increases of density and energy. Positive <span class="tex">\xi</span> discounts changes of opposite signs. This normalization assumes a single matrix throughout the cell and no other cost with an independently fixed weight. Rescaling different locations separately changes their relative importance.</p>
+<aside class="example"><strong>Positive definite can still be nearly singular.</strong><p>Set <span class="tex">a=b=e=1</span> and <span class="tex">c=-0.99</span>. The two scalar-block eigenvalues are <span class="tex">0.01</span> and <span class="tex">1.99</span>. The pair <span class="tex">(x,s)=(1,1)</span> costs <span class="tex">0.02</span> before the factor <span class="tex">1/2</span>, while <span class="tex">(1,-1)</span> costs <span class="tex">3.98</span>. Their squared lengths differ by a factor of 199. Roundoff and slow convergence can become serious even though the determinant is positive.</p></aside>
+<p>In general, the eigenvalues are <span class="tex">b</span> for the momentum components and</p>
+<span class="tex blockmath">\lambda_\pm=\frac{a+e\pm\sqrt{(a-e)^2+4c^2}}{2}.</span>
+<p>The largest eigenvalue divided by the smallest is the spectral condition number. It measures the spread in curvature seen by an iterative solver. Use it alongside the actual physical direction of the cheap eigenvector. Two matrices can have identical eigenvalues and favor very different repairs.</p>
+<details><summary>Why a change of frame also helps numerical conditioning</summary>
+<p>In one space dimension, start with lab-frame variables divided by the same reference units. Let <span class="tex">U=\bar v/\bar a</span> be the signed mean Mach number. The shift to the moving frame and its inverse are</p>
+<span class="tex blockmath">\Gamma(U)=\begin{pmatrix}
+ 1&amp;0&amp;0\\-U&amp;1&amp;0\\U^2/2&amp;-U&amp;1
+ \end{pmatrix},\qquad \Gamma(U)^{-1}=\Gamma(-U).</span>
+<p>The first column has length of order <span class="tex">U^2</span> at large <span class="tex">|U|</span>, giving a lower bound on the matrix norm. The square root of the sum of all squared entries gives an upper bound of the same order. The inverse has the same behavior, so <span class="tex">\kappa_2(\Gamma)</span> grows like <span class="tex">|U|^4</span>. For the identity metric the lab-frame quadratic matrix is <span class="tex">\Gamma^T\Gamma</span>, whose condition number is <span class="tex">\kappa_2(\Gamma)^2</span>. For any fixed SPD <span class="tex">M</span>, the bounds</p>
+<span class="tex blockmath">\lambda_{\min}(M)\|\Gamma v\|^2
+ \le v^T\Gamma^TM\Gamma v
+ \le\lambda_{\max}(M)\|\Gamma v\|^2</span>
+<p>give the same eighth-power growth up to constants. Forming the objective directly in moving coordinates avoids that source of ill-conditioning. Computing internal energy can still lose digits when we subtract a large kinetic energy from a nearly equal total energy in the original data.</p>
+</details>
+
+<h2 id="two-choices-suggested-by-gas-dynamics">Two choices suggested by gas dynamics</h2>
+<h3>Curvature of mathematical entropy</h3>
+<p>For the ideal-gas Euler equations a common convex mathematical entropy is <span class="tex">U_{\rm ent}=-\rho\log(p/\rho^\gamma)/(\gamma-1)</span> in normalized units. It is proportional to the negative of physical entropy density up to a linear term. A Taylor expansion about an admissible mean has a quadratic term given by its Hessian, the matrix of second partial derivatives. Using that Hessian assigns high cost where the function bends sharply.</p>
+<p>Let <span class="tex">g=\gamma-1</span>. In the moving coordinates, ignoring a common positive factor, the matrix is</p>
+<span class="tex blockmath">M_{\rm ent}=
+ \begin{pmatrix}
+ \gamma/g&amp;0&amp;-\gamma\\
+ 0&amp;\gamma\,\mathrm{Id}_d&amp;0\\
+ -\gamma&amp;0&amp;\gamma^2g
+ \end{pmatrix}.</span>
+<details><summary>Differentiate the entropy at the mean</summary>
+<p>Use <span class="tex">(x,m,s)</span> here as state coordinates. Divide by <span class="tex">\bar\rho</span> and discard terms linear in <span class="tex">x</span>, since they have zero second derivative. The remaining expression is</p>
+<span class="tex blockmath">-\frac{x}{g}\left[\log\left(s-\frac{\|m\|^2}{2x}\right)-\gamma\log x\right].</span>
+<p>At zero momentum, the second derivatives with respect to <span class="tex">xx,xs,ss</span> are <span class="tex">\gamma/(gx),-1/(gs),x/(gs^2)</span>. The momentum term at second order is <span class="tex">\|m\|^2/(2gs)</span>, with no mixed momentum derivatives at zero. Substituting <span class="tex">x=1</span> and <span class="tex">s=1/(\gamma g)</span> gives the displayed matrix. This computation only differentiates at the valid mean. A bad input point may have no real logarithm, so evaluating its own entropy there would be unsafe.</p>
+</details>
+<p>For this metric <span class="tex">c/\sqrt{ae}=-1/\sqrt{\gamma}</span>. A considerable density–energy coupling is built into the choice. The matrix is SPD, since <span class="tex">ae-c^2=\gamma^2(\gamma-1)&gt;0</span>. Choosing this distance alone establishes no time-dependent entropy inequality for the DG scheme. Such an inequality also depends on the fluxes, quadrature, time update and the effect of the whole correction.</p>
+
+<h3>Measuring changes in wave amplitudes</h3>
+<p>Linearize the ideal-gas Euler equations at the mean in the moving frame. In these units the mean velocity is zero and sound speed is one. Along a unit spatial direction <span class="tex">n</span>, write <span class="tex">m_n=n\cdot m</span> for the normal momentum perturbation. A small pressure change is <span class="tex">g s</span> to first order because kinetic energy has zero first derivative in momentum at rest. The linearized flux in the normal direction maps <span class="tex">(x,m_n,s)</span> to <span class="tex">(m_n,gs,m_n/g)</span>. Its last component uses the mean enthalpy per mass <span class="tex">\bar E'+\bar p'=1/g</span> in these normalized rest coordinates.</p>
+<p>Apply this map to the combinations <span class="tex">g s\pm m_n</span> and <span class="tex">x-gs</span>. The first two are multiplied by <span class="tex">+1</span> and <span class="tex">-1</span>, respectively. The last maps to zero. These are the two sound-wave amplitudes and the stationary density or entropy mode. Transverse momentum <span class="tex">m_t=m-m_nn</span> also has zero propagation speed relative to this mean in the linearized normal problem.</p>
+<p>A weighted sum of squares of the amplitudes gives the cost</p>
+<span class="tex blockmath">\begin{aligned}
+ Q_{\rm wave}={}&amp;w_s(x-gs)^2+w_t\|m_t\|^2\\
+ &amp;+w_a\left[(gs+m_n)^2+(gs-m_n)^2\right] .
+ \end{aligned}</span>
+<p>The two acoustic cross terms cancel. In dimension at least two, choose <span class="tex">w_t=2w_a</span> so that normal and transverse momentum receive the same cost. Expanding gives <span class="tex">a=w_s</span>, <span class="tex">b=2w_a</span>, <span class="tex">c=-g w_s</span> and <span class="tex">e=g^2(w_s+2w_a)</span>. The entropy Hessian is recovered with <span class="tex">w_s=\gamma/g</span>, <span class="tex">w_a=\gamma/2</span>. The identity metric cannot be obtained with strictly positive wave weights because the first wave term always couples density and energy. This family has real structure, and therefore real restrictions.</p>
+
+<h2 id="keep-the-energy-margin-and-the-metric-distinct">Keep the energy margin and the metric distinct</h2>
+<p>An extra internal energy requirement can take the form <span class="tex">z_E-(1+\eta)\|z_m\|^2/(2z_\rho)\ge f_E</span>, where <span class="tex">f_E=f_e/(\bar\rho\bar a^2)</span> is the dimensionless version of the physical energy floor <span class="tex">f_e</span>. Fix the cell’s <span class="tex">\eta\ge0</span> before optimizing. Define</p>
+<span class="tex blockmath">S_\eta=\operatorname{diag}(1,\sqrt{1+\eta}\,\mathrm{Id}_d,1),
+ \qquad y=S_\eta z .</span>
+<p>In <span class="tex">y</span> variables the inequality becomes <span class="tex">y_E-\|y_m\|^2/(2y_\rho)\ge f_E</span>. This makes the ordinary physical-set projection convenient. Euclidean length in <span class="tex">y</span> corresponds to <span class="tex">M=S_\eta^TS_\eta</span> in <span class="tex">z</span>. Write <span class="tex">N</span> for the new metric on a single <span class="tex">y</span> state. It has size <span class="tex">(d+2)\times(d+2)</span> and acts on physical components, whereas the least-squares matrix <span class="tex">V^TWV</span> in Task A acts on polynomial coefficients. The corresponding metrics satisfy</p>
+<span class="tex blockmath">M=S_\eta^T N S_\eta,\qquad A=T^T M T.</span>
+<p>Thus a fixed margin leaves ample room to change the objective. In the next lesson the baseline will be <span class="tex">N=\mathrm{Id}</span>. Holding <span class="tex">\eta</span> fixed while changing <span class="tex">N</span> keeps the physical tests fixed. If a program already stores <span class="tex">y</span>, multiplying its momentum by <span class="tex">\sqrt{1+\eta}</span> again would accidentally count the same rescaling twice.</p>
+
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details><summary>Why can two matrices have the same condition number but opposite effects?</summary>
+<p>Set <span class="tex">a=b=e=1</span> and compare <span class="tex">c=0.6</span> with <span class="tex">c=-0.6</span>. Both have eigenvalues <span class="tex">0.4,1,1.6</span> in one dimension. The positive coupling favors opposite signs of density and energy changes. The negative coupling favors the same sign. The spectral ratio does not tell us which way the long axis points.</p>
+</details>
+<details><summary>Would multiplying the entire metric by 100 speed up the physical calculation?</summary>
+<p>The exact minimizer stays the same. For a gradient step with an inverse-Lipschitz step size, multiplying the gradient and its Lipschitz bound by 100 gives the same update. If an implementation changes behavior, inspect absolute stopping tolerances, finite precision, or a fixed step size before claiming a better metric.</p>
+</details>
+<details><summary>Can a matrix rule depend on mean Mach number and retain invariance under a uniform velocity shift?</summary>
+<p>Generally no. In the mean’s rest frame the mean Mach number is zero, and an observer in rapid motion sees a large value. A dependence on the speed relative to the cell mean, normalized by the mean sound speed, is invariant under that shift wherever the local state has positive density. The next lesson develops features that remain defined even for invalid samples.</p>
+</details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="acceleration.html"><small>← Previous</small>Anderson acceleration</a><a href="design.html"><small>Next →</small>Metric design</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#a-change-of-objective-changes-the-flow">A change of objective changes the flow</a><a href="#first-make-the-units-disappear">First make the units disappear</a><a href="#which-matrices-treat-all-directions-alike">Which matrices treat all directions alike?</a><a href="#two-choices-suggested-by-gas-dynamics">Two choices suggested by gas dynamics</a><a href="#keep-the-energy-margin-and-the-metric-distinct">Keep the energy margin and the metric distinct</a><a href="#check-your-understanding">Check your understanding</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

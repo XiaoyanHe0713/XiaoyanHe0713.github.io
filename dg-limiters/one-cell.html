@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One cell, three repairs · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Find a conservative correction by hand and see why the closest answer depends on the cost.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/one-cell.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html" aria-current="page"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Foundations &nbsp; / &nbsp; 01</div>
+<h1>One cell, three repairs</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#a-first-repair-by-hand">A first repair by hand</a><a href="#from-three-numbers-to-a-polynomial">From three numbers to a polynomial</a><a href="#how-optimization-enters">How optimization enters</a><a href="#two-questions-to-take-into-the-rest-of-the-notes">Two questions to take into the rest of the notes</a><a href="#check-your-understanding">Check your understanding</a></div></details>
+<p class="lead">The left side of a cell has negative density. Its average is exactly right. Where can we get the mass to fix the left side, and what should we leave alone?</p>
+<h2 id="a-first-repair-by-hand">A first repair by hand</h2>
+<p>Think of a small interval inside a tube of gas. A numerical method describes the density in this interval, called a <strong>cell</strong>, by a polynomial. At three equally weighted locations it reports</p>
+<span class="tex blockmath">u=(-0.2,\ 0.4,\ 1.0),\qquad \bar u=\frac{-0.2+0.4+1.0}{3}=0.4.</span>
+<p>Multiplying the mean density by the cell volume gives the mass. Suppose the calculation of how much mass entered and left the cell is trustworthy. We want the three samples to be nonnegative, and their sum must remain 1.2. We use zero as a bound for this scalar illustration. The real gas problem will require positive bounds and a condition on energy.</p>
+<p>Clipping the negative number to zero gives <span class="tex">(0,0.4,1)</span>. The sum is now 1.4. We just manufactured one sixth of the original mass. A <strong>limiter</strong> is a procedure that changes the approximate solution to meet bounds. Here it needs to respect conservation too.</p>
+<h3>First idea · preserve the shape</h3>
+<p>Subtract the mean. The three deviations are <span class="tex">(-0.6,0,0.6)</span>. Shrink each deviation by the same factor <span class="tex">\theta</span> between zero and one and put the mean back.</p>
+<span class="tex blockmath">\tilde u_j=\bar u+\theta(u_j-\bar u).</span>
+<p>The deviations originally summed to zero. Their new sum is also zero. The left sample imposes <span class="tex">0.4-0.6\theta\ge0</span>, so the largest possible factor is <span class="tex">2/3</span>. This gives <span class="tex">(0,0.4,0.8)</span>. The entire repayment comes from the right sample because the middle sample happens to equal the mean.</p>
+<h3>Second idea · share the repayment</h3>
+<p>Try minimizing the sum of the squares of the changes. This choice penalizes one large change more than two half-sized ones. If the left value increases by <span class="tex">a\ge0.2</span>, the other two changes have to sum to <span class="tex">-a</span>. Write them as <span class="tex">-t</span> and <span class="tex">-(a-t)</span>. Completing the square gives</p>
+<span class="tex blockmath">a^2+t^2+(a-t)^2=\tfrac32 a^2+2(t-a/2)^2.</span>
+<p>The expression has its smallest value at <span class="tex">a=0.2,\ t=0.1</span>. The resulting triple is feasible, so it is the solution. The two methods spend the same mass but distribute the changes differently.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th>Rule</th><th>Left</th><th>Middle</th><th>Right</th><th>Sum</th><th>Squared change</th></tr></thead><tbody>
+<tr><td>Input</td><td>−0.2</td><td>0.4</td><td>1.0</td><td>1.2</td><td>0</td></tr>
+<tr><td>Clip</td><td>0</td><td>0.4</td><td>1.0</td><td>1.4</td><td>0.04</td></tr>
+<tr><td>Scale</td><td>0</td><td>0.4</td><td>0.8</td><td>1.2</td><td>0.08</td></tr>
+<tr><td>Closest</td><td>0</td><td>0.3</td><td>0.9</td><td>1.2</td><td>0.06</td></tr>
+</tbody></table></div>
+<p>Clipping has the smallest change among the three repairs, but it breaks a constraint. Formulate the constraints before ranking candidates. This is also the first principle of a trustworthy experiment.</p>
+<figure id="lab-samples" class="lab" data-plot="samples">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 01</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>Repair a negative density</figcaption>
+<p class="caption">Move the left sample. Compare how the other two samples supply the missing mass.</p><div class="plot"></div>
+<div class="controls"><label><span>Left density</span><output>-0.2</output><input type="range" min="-0.6" max="0.3" step="0.01" value="-0.2" aria-label="Left density"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="one-cell.html">Chapter 01</a> gives the calculation.</noscript></figure>
+<h2 id="from-three-numbers-to-a-polynomial">From three numbers to a polynomial</h2>
+<p>The word “equally” deserves a check. On <span class="tex">[-1,1]</span>, let the sample points be <span class="tex">-1/\sqrt 2,0,1/\sqrt 2</span>. Their equal-weight average reproduces the exact average of every quadratic. To verify this statement, test the functions <span class="tex">1,x,x^2</span>. Their sample averages and their integral averages are respectively <span class="tex">1,0,1/3</span>. All quadratics are linear combinations of those functions.</p>
+<p>For samples <span class="tex">a,b,c</span>, put <span class="tex">s=\sqrt2 x</span>. Substituting <span class="tex">s=-1,0,1</span> verifies the interpolating polynomial</p>
+<span class="tex blockmath">p(x)=b+\tfrac12(c-a)s+\tfrac12(a-2b+c)s^2.</span>
+<p>The scaled triple gives <span class="tex">p(x)=0.4+0.4\sqrt2 x</span>. At <span class="tex">x=-1</span>, its value is about <span class="tex">-0.166</span>. The samples all passed, yet the left endpoint failed. A flow code must protect the locations where it evaluates physical formulas, including the faces of a cell. The set of those locations is part of the method.</p>
+<aside class="idea"><strong>Keep three meanings of accuracy separate.</strong><p>A small change from the input is a property of an objective. A small difference from the exact minimizer is a property of a solver. A small difference from the physical flow is a property of the entire simulation. A result about one of these quantities needs extra evidence before it can tell us about the others.</p></aside>
+<h2 id="how-optimization-enters">How optimization enters</h2>
+<p>Call the corrected vector <span class="tex">x</span>. Write <span class="tex">\mathbf1</span> for a column of ones. For the example above, the set of acceptable answers is</p>
+<span class="tex blockmath">C=\{x:\mathbf1^Tx=1.2,\quad x_j\ge0\ \text{for each }j\}.</span>
+<p>The equality describes a plane. The lower bounds cut out a filled triangle on it. Every segment joining two points in that triangle stays inside. That is the defining property of a <em>convex set</em>. The projection <span class="tex">P_C(u)</span> is the member of <span class="tex">C</span> closest to <span class="tex">u</span> in Euclidean distance.</p>
+<p>The triangle is closed and bounded, so a continuous cost attains its minimum there. If distinct points <span class="tex">x,y</span> both minimized squared distance, their midpoint would also be allowed, but</p>
+<span class="tex blockmath">\left\|\frac{x+y}{2}-u\right\|^2
+ =\frac{\|x-u\|^2+\|y-u\|^2}{2}-\frac{\|x-y\|^2}{4}.</span>
+<p>The last term makes the midpoint strictly better. This contradiction proves uniqueness. Later we will use the same argument with lengths defined by a positive definite matrix.</p>
+<details><summary>A useful formula for any number of equally weighted samples</summary>
+<p>Assume a nonnegative target sum <span class="tex">b</span>. Minimize <span class="tex">\tfrac12\|x-u\|^2</span> with <span class="tex">x\ge0</span> and <span class="tex">\sum x_i=b</span>. Introduce a scalar multiplier <span class="tex">\lambda</span> for the sum constraint. Minimizing each term <span class="tex">(x_i-u_i)^2/2+\lambda x_i</span> on the half-line yields <span class="tex">x_i=\max(0,u_i-\lambda)</span>. Choose <span class="tex">\lambda</span> so the sum equals <span class="tex">b</span>. For <span class="tex">b&gt;0</span> the sum decreases strictly while it is positive, so bisection works. For <span class="tex">b=0</span> every entry must vanish.</p>
+<p>In our example, <span class="tex">\lambda=0.1</span>. To check optimality without any theorem about multipliers, compare the augmented cost at this <span class="tex">x</span> and any other feasible vector. Both receive the same added term <span class="tex">\lambda b</span>, and our choice minimizes every augmented term separately.</p>
+</details>
+<h2 id="two-questions-to-take-into-the-rest-of-the-notes">Two questions to take into the rest of the notes</h2>
+<h3>Task A · Can the same answer be computed faster?</h3>
+<p>Fix the feasible set and objective. Suppose we want to calculate the projection above for millions of cells. We can sort the values, use bisection or use a splitting method. They should aim at exactly the same answer. In the gas equations, mass, momentum and energy are coupled, and many more values have to be checked than there are independent coefficients. This is why the simple scalar formula eventually needs replacing.</p>
+<h3>Task B · What should “closest” mean?</h3>
+<p>Try charging four times as much for a change in the middle sample. With a deficit of <span class="tex">0.2</span>, minimize <span class="tex">4t^2+(0.2-t)^2</span>. Differentiating yields <span class="tex">10t-0.4=0</span>, so <span class="tex">t=0.04</span>. The corrected samples are <span class="tex">(0,0.36,0.84)</span>. We solved another problem and obtained a different, equally conservative answer.</p>
+<p>Here we varied a location weight. Our gas experiment will instead vary the relative cost of changing density, momentum and energy at each location. The changed state feeds the next step. We need to measure what happens to the flow.</p>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details><summary>1. If the samples are −0.2 and 1.2 with equal weights and a floor of 0.1, can least squares beat scaling?</summary>
+<p>The mean is 0.5, so <span class="tex">0.5-0.7\theta\ge0.1</span> gives <span class="tex">\theta\le4/7</span>. The pair is <span class="tex">(0.1,0.9)</span>. Among pairs with sum 1 the change is <span class="tex">(d,-d)</span>, where <span class="tex">d\ge0.3</span>. Squared change <span class="tex">2d^2</span> is smallest at <span class="tex">d=0.3</span>. Both procedures coincide. With a single scalar degree of freedom left, there is no other direction of repair.</p></details>
+<details><summary>2. Can every mean be kept?</summary><p>If the weights are positive and sum to one, an average of values at least <span class="tex">f</span> is at least <span class="tex">f</span>. An original mean below <span class="tex">f</span> therefore cannot be kept. If the polynomial space contains constants and the mean is admissible, replacing all entries by that mean gives a feasible answer.</p></details>
+<details><summary>3. Does changing the optimization algorithm ever change a computed flow?</summary><p>In exact arithmetic, two solvers returning the same unique minimizer produce the same repair. Finite tolerances, roundoff and fallback decisions can change the actual returned polynomial. Nonlinear evolution can amplify those differences. That is why we check both frozen inputs and complete time integrations.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="index.html#contents"><small>← Previous</small>Contents</a><a href="gas.html"><small>Next →</small>Gas dynamics</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#a-first-repair-by-hand">A first repair by hand</a><a href="#from-three-numbers-to-a-polynomial">From three numbers to a polynomial</a><a href="#how-optimization-enters">How optimization enters</a><a href="#two-questions-to-take-into-the-rest-of-the-notes">Two questions to take into the rest of the notes</a><a href="#check-your-understanding">Check your understanding</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

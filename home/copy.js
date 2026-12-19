@@ -270,6 +270,21 @@ const homeCopy = {
     "课外阅读",
     "授業の外で読んだ本"
   ],
+  dgCourse: [
+    "Gas dynamics · Interactive examples and Python",
+    "气体动力学 · 交互示例与 Python（英文）",
+    "気体力学 · 動かせる例題と Python（英語）"
+  ],
+  dg: [
+    "Positivity-preserving DG",
+    "保正间断伽辽金法（DG）",
+    "正値性を保つ DG 法"
+  ],
+  dgText: [
+    "Trace a DG limiter from the Euler equations to Davis–Yin splitting, Anderson acceleration and metric design.",
+    "从欧拉方程出发，逐步理解 DG 保正限制器，再学习 Davis–Yin 分裂、Anderson 加速与度量设计。",
+    "オイラー方程式から始めて、DG 法のリミター、Davis–Yin 分割法、Anderson 加速法、計量の設計を順に学べます。"
+  ],
   econBook: [
     "Todd G. Buchholz · New Ideas from Dead Economists",
     "Todd G. Buchholz 著《New Ideas from Dead Economists》",

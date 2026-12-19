@@ -22,8 +22,8 @@
   <link rel="preload" as="image" href="/home/xiaoyan.webp">
   <link rel="preload" as="font" href="/home/fonts/newsreader.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/home/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home/site.css?v=ma574">
-  <script src="/home/copy.js?v=ma574" defer></script>
+  <link rel="stylesheet" href="/home/site.css?v=dg1">
+  <script src="/home/copy.js?v=dg1" defer></script>
   <script src="/home/site.js?v=wallpapers" defer></script>
 </head>
 <body>
@@ -72,6 +72,7 @@
     </symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/></symbol>
     <symbol id="i-atlas" viewBox="0 0 40 40"><path d="M7 3v31h31M3 29C14 29 17 3 23 6S28 22 38 22M13 34V23m5 11V14m5 20V7m5 27V13m5 21V21"/></symbol>
+    <symbol id="i-dg" viewBox="0 0 40 40"><path d="M2 33h36M14 30v6m12-6v6"/><path d="M14 6v24M26 6v24" stroke-dasharray="1 3" opacity=".65"/><path d="M3 25Q8.5 8 14 19M14 10Q20 6 26 23M26 15Q31.5 33 37 18" stroke-width="2"/><g fill="currentColor"><circle cx="14" cy="19" r="1.4"/><circle cx="14" cy="10" r="1.4"/><circle cx="26" cy="23" r="1.4"/><circle cx="26" cy="15" r="1.4"/></g></symbol>
     <symbol id="i-econ" viewBox="0 0 40 40"><path d="M5 3v31h32M9 7q7 20 27 20M9 29Q27 25 34 6M20 20v14M5 20h15"/><circle cx="20" cy="20" r="2" fill="currentColor"/></symbol>
   </svg>
   <header id="masthead">
@@ -238,6 +239,11 @@
           </section>
           <section class="note-group" aria-labelledby="independent-reading">
             <h3 id="independent-reading" data-t="reading">{{reading}}</h3>
+            <a class="book dg" href="/dg-limiters/" hreflang="en">
+              <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-dg"/></svg></span>
+              <div><p class="by" data-t="dgCourse">{{dgCourse}}</p><h4 data-t="dg">{{dg}}</h4><p data-t="dgText">{{dgText}}</p></div>
+              <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>
+            </a>
             <a class="book econ" href="/what-a-price-can-tell-us/">
               <span class="cover"><svg class="icon" aria-hidden="true"><use href="#i-econ"/></svg></span>
               <div><p class="by" data-t="econBook">{{econBook}}</p><h4 data-t="economics">{{economics}}</h4><p data-t="economicsText">{{economicsText}}</p></div>

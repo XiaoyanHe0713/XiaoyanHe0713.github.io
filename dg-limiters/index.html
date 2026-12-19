@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="A hands-on introduction to gas dynamics, discontinuous Galerkin methods, positivity limiters and two optimization research tasks.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main id="main" class="landing">
+<div class="hero"><div class="intro">
+<div class="eyebrow">Numerical methods &nbsp; / &nbsp; Study notes</div>
+<h1>Keeping density<br>and pressure<br><em>positive</em></h1>
+<p>A gas simulation can get the mass in a cell exactly right and still predict a negative density. How do we repair it without losing the details of the flow?</p>
+<div class="cta"><a class="primary" href="one-cell.html">Start with one cell <span>→</span></a><a href="#contents">All chapters ↓</a></div>
+</div><figure id="lab-samples" class="lab" data-plot="samples">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 01</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>Repair a negative density</figcaption>
+<p class="caption">Move the left sample. Compare how the other two samples supply the missing mass.</p><div class="plot"></div>
+<div class="controls"><label><span>Left density</span><output>-0.2</output><input type="range" min="-0.6" max="0.3" step="0.01" value="-0.2" aria-label="Left density"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="one-cell.html">Chapter 01</a> gives the calculation.</noscript></figure></div>
+<section class="routes"><div><span class="eyebrow">Two research questions</span><h2>What are we trying to improve?</h2>
+<p>New to gas dynamics or the discontinuous Galerkin (DG) method? Chapters 01–04 build the background from calculus and linear algebra. Then choose a question.</p></div>
+<a class="path" href="solver.html"><span class="eyebrow">Task A &nbsp; / &nbsp; 05–06</span><h3>Can we solve it faster? <span>↗</span></h3><p>Keep the cell problem fixed. Learn to accelerate the iteration and verify that it reaches the same answer.</p></a>
+<a class="path" href="metric.html"><span class="eyebrow">Task B &nbsp; / &nbsp; 07–08</span><h3>What should we preserve? <span>↗</span></h3><p>Change how we measure a correction. Discover why the best choice depends on what the flow should look like.</p></a>
+</section>
+<section id="contents"><div class="eyebrow">Reading order</div><h2>Contents</h2><div class="block"><h3>Foundations</h3><div><a class="entry" href="one-cell.html"><span class="no">01</span><div><h4>One cell, three repairs</h4><p>Find a conservative correction by hand and see why the closest answer depends on the cost.</p></div><span class="go">→</span></a>
+<a class="entry" href="gas.html"><span class="no">02</span><div><h4>Gas dynamics from the conserved state</h4><p>Compute pressure, trace waves and prove why mixing admissible states stays safe.</p></div><span class="go">→</span></a>
+<a class="entry" href="dg.html"><span class="no">03</span><div><h4>How a DG update creates a bad trace</h4><p>Derive a weak form, follow a flux through a cell and see where positivity can fail.</p></div><span class="go">→</span></a>
+<a class="entry" href="limiter.html"><span class="no">04</span><div><h4>From scaling to constrained optimization</h4><p>Construct a safe repair, measure its energy reserve and choose what the optimizer may change.</p></div><span class="go">→</span></a>
+</div></div><div class="block"><h3>Task A · Accelerate the solver</h3><div><a class="entry" href="solver.html"><span class="no">05</span><div><h4>Solving the cell problem with Davis–Yin</h4><p>Derive both projections, prove convergence of the plain iteration and bound the error of the returned polynomial.</p></div><span class="go">→</span></a>
+<a class="entry" href="acceleration.html"><span class="no">06</span><div><h4>When to trust Anderson acceleration</h4><p>Form a small least-squares prediction, catch a failed extrapolation and count the work it actually costs.</p></div><span class="go">→</span></a>
+</div></div><div class="block"><h3>Task B · Design the metric</h3><div><a class="entry" href="metric.html"><span class="no">07</span><div><h4>What makes one correction closer?</h4><p>Remove units and bulk motion, derive a rotation-invariant metric and compare entropy and wave-based choices.</p></div><span class="go">→</span></a>
+<a class="entry" href="design.html"><span class="no">08</span><div><h4>Designing and testing a metric</h4><p>Solve a two-point cell exactly, predict a repair direction and keep the modified solver consistent.</p></div><span class="go">→</span></a>
+</div></div><div class="block"><h3>Research practice</h3><div><a class="entry" href="experiments.html"><span class="no">09</span><div><h4>From one cell to a research experiment</h4><p>Reproduce two small experiments in NumPy, then design a fair second-stage comparison on full flows.</p></div><span class="go">→</span></a>
+<a class="entry" href="reference.html"><span class="no">R</span><div><h4>Readiness checks and reference</h4><p>Check prerequisites for each task, decode the notation, diagnose failures and find further reading.</p></div><span class="go">→</span></a>
+</div></div></section><section id="figures"><div class="eyebrow">Try the mathematics</div><h2>Interactive figures</h2><div class="figlinks"><a href="one-cell.html#lab-samples"><span>01</span> Repair a negative density ↗</a><a href="dg.html#lab-dg"><span>02</span> A positive mean and a negative face ↗</a><a href="limiter.html#lab-energy"><span>03</span> How much momentum survives? ↗</a><a href="solver.html#lab-dys"><span>04</span> Where is the solution? ↗</a><a href="acceleration.html#lab-aa"><span>05</span> Accept or reject a prediction ↗</a><a href="design.html#lab-metric"><span>06</span> Which density is closest? ↗</a></div><p class="scope">All figures use small teaching examples. Chapter 09 includes <a href="cell_lab.py" download>the Python code</a> for two reproducible cell experiments. See the <a href="reference.html#reading-guide-and-attribution">reading guide</a> for sources and further study.</p></section></main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

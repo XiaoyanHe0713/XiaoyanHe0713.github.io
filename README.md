@@ -27,6 +27,7 @@ The supplied WebP illustrations in `home/wallpapers/` are © Nihon Falcom Corpor
 - [Numerical Optimization](https://xiaoyanhe0713.github.io/numerical-optimization/) follows Xiangxiong Zhang’s MA 574 lecture notes with 16 interactive chapter experiments, worked examples, proofs and three appendices.
 - [Ubiquitous Laplacian](https://xiaoyanhe0713.github.io/ubiquitous-laplacian/) is a separate graduate notebook. Its own unlock page handles the password.
 - [Calculus Atlas](https://xiaoyanhe0713.github.io/calculus-atlas/) covers 35 MA 16200 Calculus II lessons.
+- [Positivity-preserving DG](https://xiaoyanhe0713.github.io/dg-limiters/) explores gas dynamics, DG limiters and optimization with interactive examples and Python.
 - [What a Price Can Tell Us](https://xiaoyanhe0713.github.io/what-a-price-can-tell-us/) accompanies Todd G. Buchholz’s *New Ideas from Dead Economists*.
 
 These study materials are unofficial and independent of the books’ authors and publishers. The generated mathematics companions have a private notes vault as their source. Make changes to those companions in the source vault.

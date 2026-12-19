@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gas dynamics from the conserved state · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Compute pressure, trace waves and prove why mixing admissible states stays safe.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/gas.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html" aria-current="page"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Foundations &nbsp; / &nbsp; 02</div>
+<h1>Gas dynamics from the conserved state</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#what-is-stored-in-one-point-of-the-flow">What is stored in one point of the flow?</a><a href="#how-a-gas-moves-from-cell-to-cell">How a gas moves from cell to cell</a><a href="#how-fast-can-a-disturbance-travel">How fast can a disturbance travel?</a><a href="#what-happens-when-two-different-states-meet">What happens when two different states meet?</a><a href="#what-viscosity-and-heat-conduction-change">What viscosity and heat conduction change</a><a href="#the-geometry-a-limiter-must-respect">The geometry a limiter must respect</a><a href="#check-your-understanding">Check your understanding</a></div></details>
+<p class="lead">A one-dimensional simulation reports positive density, positive momentum and positive total energy. Can the gas still have negative pressure? Yes. The energy of the bulk motion may already exceed the entire energy budget. Understanding how that can happen explains why a limiter has to consider several quantities together.</p>
+
+<h2 id="what-is-stored-in-one-point-of-the-flow">What is stored in one point of the flow?</h2>
+<p>Consider a piece of a gas small enough that its properties are nearly uniform. We describe its average motion by a velocity vector <span class="tex">\mathbf v</span>. Its molecules also move relative to that average. The gas can carry energy in both forms. We consider a calorically perfect ideal gas with constant heat capacities, and omit body forces, chemical reactions and external heating.</p>
+<p>A conservative numerical method stores quantities <em>per unit volume</em>. In <span class="tex">d</span> spatial dimensions the state <span class="tex">\mathbf u</span> has <span class="tex">d+2</span> components, since momentum has one component per direction.</p>
+<span class="tex blockmath">\mathbf u=(\rho,\mathbf m,E)^T,\qquad
+ \mathbf m=\rho\mathbf v,\qquad
+ E=\rho e+\frac12\rho\|\mathbf v\|^2 .</span>
+<p>The superscript <span class="tex">T</span> writes the list as a column. The symbol <span class="tex">e</span> denotes internal energy <em>per unit mass</em>. We will use <span class="tex">I</span> for internal energy <em>per unit volume</em>. This distinction matters whenever density varies.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Quantity</th><th>How to recover it</th><th>SI units</th></tr></thead>
+<tbody>
+<tr><td>Mass density</td><td><span class="tex">\rho</span></td><td>kg/m³</td></tr>
+<tr><td>Momentum density</td><td><span class="tex">\mathbf m</span></td><td>kg/(m² s)</td></tr>
+<tr><td>Velocity</td><td><span class="tex">\mathbf m/\rho</span></td><td>m/s</td></tr>
+<tr><td>Total energy density</td><td><span class="tex">E</span></td><td>J/m³</td></tr>
+<tr><td>Internal energy density</td><td><span class="tex">I=E-\|\mathbf m\|^2/(2\rho)</span></td><td>J/m³</td></tr>
+<tr><td>Specific internal energy</td><td><span class="tex">e=I/\rho</span></td><td>J/kg</td></tr>
+<tr><td>Pressure</td><td><span class="tex">p=(\gamma-1)I</span></td><td>Pa, equivalent to J/m³</td></tr>
+</tbody>
+</table></div>
+<p>The last formula is the equation of state. For this gas, <span class="tex">e=c_v T_{\rm gas}</span> and <span class="tex">p=\rho R T_{\rm gas}</span>. The constants satisfy <span class="tex">c_p-c_v=R</span> and <span class="tex">\gamma=c_p/c_v&gt;1</span>. Eliminating temperature gives <span class="tex">p=(R/c_v)\rho e=(\gamma-1)I</span>. Positive density and positive internal energy thus give positive absolute temperature and pressure. Momentum can point in either direction.</p>
+<aside class="example">
+<strong>A five percent error that changes the sign of pressure</strong>
+<p>Use a consistent system of dimensionless units. Let <span class="tex">\gamma=1.4</span> and take the one-dimensional state <span class="tex">(\rho,m,E)=(2,4,4.1)</span>. The velocity is 2, the kinetic energy density is 4 and the pressure is <span class="tex">0.4(4.1-4)=0.04</span>.</p>
+<p>Raise just <span class="tex">m</span> by five percent, to 4.2. The kinetic energy density is now <span class="tex">4.2^2/4=4.41</span>, so <span class="tex">I=-0.31</span> and <span class="tex">p=-0.124</span>. Every stored component is still positive. Even the size of the error in a stored quantity can be a poor guide to the size of the error in pressure.</p>
+</aside>
+<p>To understand possible repairs, differentiate the expression for <span class="tex">I</span> at a state with <span class="tex">\rho&gt;0</span>.</p>
+<span class="tex blockmath">dI=\tfrac12\|\mathbf v\|^2\,d\rho-\mathbf v\cdot d\mathbf m+dE.</span>
+<p>At fixed nonzero momentum, adding density lowers the speed. At fixed density, reducing the magnitude of momentum lowers the kinetic energy. Adding total energy helps directly. The first two changes can only raise <span class="tex">I</span> as far as the total energy <span class="tex">E</span>. If <span class="tex">E</span> itself is below the required floor, we must increase it. Conservation will require a compensating change elsewhere in the cell. Choosing how to compare these changes is the central question in Task B.</p>
+
+<h2 id="how-a-gas-moves-from-cell-to-cell">How a gas moves from cell to cell</h2>
+<p>A <strong>flux</strong> is a rate of transfer across a surface per unit area. Start with an inviscid gas in a straight tube of unit cross-sectional area. On a fixed interval <span class="tex">K=[x_L,x_R]</span>, the change of any conserved amount equals its inflow through the left face less its outflow through the right face.</p>
+<span class="tex blockmath">\frac{d}{dt}\int_K \mathbf u\,dx
+ =\mathbf F(\mathbf u(x_L,t))-\mathbf F(\mathbf u(x_R,t)).</span>
+<p>When the fields are smooth, the fundamental theorem of calculus converts the difference into an integral of <span class="tex">-\partial_x\mathbf F</span>. Since the interval is arbitrary, the integrand of the balance must vanish. The resulting compressible Euler equations are</p>
+<span class="tex blockmath">\partial_t
+ \begin{pmatrix}\rho\\m\\E\end{pmatrix}
+ +\partial_x
+ \begin{pmatrix}m\\ mv+p\\ (E+p)v\end{pmatrix}
+ =0 .</span>
+<ul>
+<li>Gas of density <span class="tex">\rho</span> crossing a face at speed <span class="tex">v</span> transports mass at rate <span class="tex">\rho v=m</span>.</li>
+<li>The same mass transports momentum, and pressure exerts a force on each face. Together they give <span class="tex">mv+p</span>.</li>
+<li>Motion carries energy at rate <span class="tex">Ev</span>. The pressure force does work at rate <span class="tex">pv</span>. Their sum gives the last flux.</li>
+</ul>
+<p>In several dimensions, choose a unit normal <span class="tex">\mathbf n</span> perpendicular to the face and write <span class="tex">v_n=\mathbf v\cdot\mathbf n</span>. The outward inviscid flux becomes</p>
+<span class="tex blockmath">\mathbf F_n(\mathbf u)=
+ \begin{pmatrix}
+ \rho v_n\\ \mathbf m v_n+p\mathbf n\\ (E+p)v_n
+ \end{pmatrix}.</span>
+<p>A stationary impermeable wall has <span class="tex">v_n=0</span>. The mass and energy fluxes through that wall vanish for the inviscid model. The momentum flux includes <span class="tex">p\mathbf n</span> because the wall can exert a force. A conservation check has to account for the imposed boundary conditions.</p>
+
+<h2 id="how-fast-can-a-disturbance-travel">How fast can a disturbance travel?</h2>
+<p>A small pressure pulse travels through the gas relative to its bulk motion. Its speed for this ideal gas is</p>
+<span class="tex blockmath">a=\sqrt{\frac{\gamma p}{\rho}}
+   =\sqrt{\gamma(\gamma-1)e}.</span>
+<p>This is one immediate reason to protect density and pressure. A negative <span class="tex">p</span> with positive <span class="tex">\rho</span> makes the square root invalid in real arithmetic. Check for invalid states before computing the sound speed.</p>
+<details>
+<summary>Derive the sound speed from a small disturbance</summary>
+<p>For a smooth isentropic disturbance, entropy stays constant and <span class="tex">p=C\rho^\gamma</span> locally. One way to see the power law is to use the reversible adiabatic identity <span class="tex">de=-p\,d(1/\rho)=p\,d\rho/\rho^2</span>. Substitution of <span class="tex">e=p/[(\gamma-1)\rho]</span> gives <span class="tex">dp/p=\gamma\,d\rho/\rho</span>.</p>
+<p>Now perturb a uniform state at rest. Use <span class="tex">r</span> for the density perturbation and <span class="tex">w</span> for the velocity perturbation about density <span class="tex">\rho_0</span> and pressure <span class="tex">p_0</span>. To first order <span class="tex">\delta p=(\gamma p_0/\rho_0)r=a_0^2r</span>. Dropping products of perturbations from the mass and momentum equations gives</p>
+<span class="tex blockmath">r_t+\rho_0 w_x=0,\qquad
+ \rho_0 w_t+a_0^2r_x=0 .</span>
+<p>Differentiate the first equation in time and the second in space. Eliminating <span class="tex">w_{xt}</span> gives the wave equation <span class="tex">r_{tt}=a_0^2r_{xx}</span>. Its two traveling-wave directions have speeds <span class="tex">+a_0</span> and <span class="tex">-a_0</span>. A constant background velocity shifts both speeds by that velocity. The isentropic derivation applies to these small waves. Entropy can increase across a shock.</p>
+</details>
+<p>In one dimension the three characteristic speeds of the ideal-gas Euler equations are <span class="tex">v-a</span>, <span class="tex">v</span>, and <span class="tex">v+a</span>. The outer two describe acoustic propagation. A change in density at uniform pressure and velocity travels with the fluid at speed <span class="tex">v</span>. Along a face normal the largest absolute speed is <span class="tex">|v_n|+a</span>. A numerical method needs this scale even when most of the gas is nearly motionless.</p>
+<h3>Mach number and the pressure calculation</h3>
+<p>The Mach number <span class="tex">M=\|\mathbf v\|/a</span> compares flow speed to sound speed in a chosen frame. Using the previous expressions, the ratio of bulk kinetic energy density <span class="tex">K_{\rm kin}</span> to internal energy density is</p>
+<span class="tex blockmath">\frac{K_{\rm kin}}{I}
+ =\frac{\|\mathbf v\|^2}{2e}
+ =\frac{\gamma(\gamma-1)}{2}M^2 .</span>
+<p>At <span class="tex">\gamma=1.4</span> and <span class="tex">M=100</span>, that ratio equals 2,800. Subtracting the kinetic energy from the total then leaves only <span class="tex">1/2801</span> of the total. Rounding errors can become large relative to this remainder. A velocity shift changes the kinetic part of a state even when observers agree on its internal energy. This motivates the moving-frame variables used later.</p>
+
+<h2 id="what-happens-when-two-different-states-meet">What happens when two different states meet?</h2>
+<p>Imagine removing a partition between two chambers of gas. Each side initially has uniform density, velocity and pressure. Predicting how the jump evolves gives the <em>Riemann problem</em>. A DG method encounters a local version whenever two polynomials give different values on a shared face.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table>
+<thead><tr><th>Wave</th><th>Physical signature</th><th>What to examine in a simulation</th></tr></thead>
+<tbody>
+<tr><td>Shock</td><td>A thin compression with jumps in thermodynamic quantities. In the Euler model it is a moving discontinuity.</td><td>Front speed, overshoot ahead of the shock, and pressure oscillations behind it.</td></tr>
+<tr><td>Contact</td><td>Density can jump while pressure and normal velocity agree. It moves with the normal flow.</td><td>How much the density jump spreads and whether a spurious pressure jump appears.</td></tr>
+<tr><td>Rarefaction</td><td>Expansion spreads over a widening region. Density and pressure decrease through the expansion.</td><td>Low-density states, undershoots and excess flattening near a smooth minimum.</td></tr>
+</tbody>
+</table></div>
+<details>
+<summary>Why a jump has a prescribed speed</summary>
+<p>Let constant states <span class="tex">\mathbf u_L,\mathbf u_R</span> meet at <span class="tex">x=st</span>. While the jump stays inside a fixed interval, the derivative of the integral over that interval is <span class="tex">s(\mathbf u_L-\mathbf u_R)</span>. The inflow less outflow equals <span class="tex">\mathbf F_L-\mathbf F_R</span>. Equating them yields the Rankine–Hugoniot condition</p>
+<span class="tex blockmath">s(\mathbf u_R-\mathbf u_L)=\mathbf F_R-\mathbf F_L.</span>
+<p>For a contact with common <span class="tex">v</span> and <span class="tex">p</span>, every flux difference equals <span class="tex">v</span> times its state difference. The jump travels at <span class="tex">s=v</span>. For shocks, the balance condition is necessary and a physical entropy condition also selects the admissible direction of the jump. Positivity alone cannot enforce that selection.</p>
+</details>
+
+<h2 id="what-viscosity-and-heat-conduction-change">What viscosity and heat conduction change</h2>
+<p>Viscosity transfers momentum between layers with different velocities. Heat conduction moves energy down a temperature gradient. A one-dimensional illustration of the compressible Navier–Stokes equations is</p>
+<span class="tex blockmath">\partial_t\mathbf u+\partial_x\mathbf F(\mathbf u)
+ =\partial_x\!
+ \begin{pmatrix}
+ 0\\ \tau_v\\ v\tau_v+k_T\,\partial_xT_{\rm gas}
+ \end{pmatrix}.</span>
+<p>Here <span class="tex">\tau_v</span> is the viscous normal stress and <span class="tex">k_T</span> is the thermal conductivity. In a Newtonian model with constant coefficients, the one-dimensional stress is proportional to <span class="tex">\partial_x v</span>. Taking another derivative produces a second spatial derivative. There is still no diffusive mass flux in this single-component formulation.</p>
+<p>The Reynolds number <span class="tex">\mathrm{Re}=\rho_{\rm ref}U_{\rm ref}L_{\rm ref}/\mu_{\rm dyn}</span> compares inertia with viscosity at a reference speed, length and density, using dynamic viscosity <span class="tex">\mu_{\rm dyn}</span>. For instance, dividing an inertial scale <span class="tex">\rho_{\rm ref}U_{\rm ref}^2/L_{\rm ref}</span> by a viscous scale <span class="tex">\mu_{\rm dyn}U_{\rm ref}/L_{\rm ref}^2</span> gives exactly <span class="tex">\mathrm{Re}</span>. Mach number and Reynolds number measure different effects.</p>
+<h3>Why a positive density can still make a run very slow</h3>
+<p>The Courant–Friedrichs–Lewy (CFL) condition relates an explicit time step to how far information travels on a mesh. A useful one-dimensional advective scale is <span class="tex">h/(|v|+a)</span>, where <span class="tex">h</span> is a cell width. At fixed positive pressure, reducing density by a factor of 100 increases sound speed by a factor of ten. If sound speed dominates, the allowed time step may shrink by roughly the same factor.</p>
+<p>Diffusion gives a second scale <span class="tex">h^2/\nu</span>. Locally, the kinematic viscosity is <span class="tex">\nu=\mu_{\rm dyn}/\rho</span>. With dynamic viscosity fixed, the same hundredfold density reduction makes <span class="tex">\nu</span> a hundred times larger. Thermal diffusion can also be restrictive. The precise time-step condition depends on the spatial discretization, time integrator, heat conductivity and local states.</p>
+<details>
+<summary>See the squared cell width in a three-point heat update</summary>
+<p>For <span class="tex">q_t=\nu q_{xx}</span>, combine forward Euler with a centered second difference. Writing <span class="tex">\lambda=\nu\Delta t/h^2</span>,</p>
+<span class="tex blockmath">q_i^{n+1}=\lambda q_{i-1}^n+(1-2\lambda)q_i^n+\lambda q_{i+1}^n .</span>
+<p>The coefficients sum to one and stay nonnegative for <span class="tex">0\le\lambda\le1/2</span>. In that range the new value lies between its neighbors’ and its own old extrema. Halving <span class="tex">h</span> reduces this step allowance by a factor of four. DG uses different constants, but this small example explains the scale.</p>
+</details>
+
+<h2 id="the-geometry-a-limiter-must-respect">The geometry a limiter must respect</h2>
+<p>Choose positive numerical lower bounds, called floors, <span class="tex">\epsilon_\rho</span> and <span class="tex">\epsilon_e</span>. Here the subscript <span class="tex">e</span> refers to a floor on <span class="tex">I=\rho e</span>. The set of acceptable states is</p>
+<span class="tex blockmath">G^\epsilon=\{\mathbf u:\rho\ge\epsilon_\rho,\ I(\mathbf u)\ge\epsilon_e\}.</span>
+<p>Why can we trust a weighted mean of acceptable states? A set is convex when it contains the line segment between any two members. Let <span class="tex">\mathbf u_\theta=(1-\theta)\mathbf u_0+\theta\mathbf u_1</span>, with <span class="tex">0\le\theta\le1</span> and both densities positive. Define <span class="tex">b_0=(1-\theta)\rho_0</span>, <span class="tex">b_1=\theta\rho_1</span>. Then <span class="tex">\rho_\theta=b_0+b_1</span> and the mixed velocity is <span class="tex">(b_0\mathbf v_0+b_1\mathbf v_1)/(b_0+b_1)</span>.</p>
+<p>Total energy mixes linearly. Subtract the mixed kinetic energy from the weighted kinetic energies of the two original states. Expanding the square gives</p>
+<span class="tex blockmath">\begin{aligned}
+ &amp;2\big[I(\mathbf u_\theta)-(1-\theta)I(\mathbf u_0)-\theta I(\mathbf u_1)\big]\\
+ &amp;= b_0\|\mathbf v_0\|^2+b_1\|\mathbf v_1\|^2
+   -\frac{\|b_0\mathbf v_0+b_1\mathbf v_1\|^2}{b_0+b_1}\\
+ &amp;=\frac{b_0 b_1}{b_0+b_1}\|\mathbf v_0-\mathbf v_1\|^2\ge0 .
+ \end{aligned}</span>
+<p>This proves concavity of <span class="tex">I</span>. The mixture retains the density floor by linearity and the energy floor by the inequality. Hence <span class="tex">G^\epsilon</span> is convex. It is closed because the positive density floor keeps the denominator away from zero. Repeated mixing gives Jensen’s inequality for any finite collection with nonnegative weights summing to one.</p>
+<aside class="idea"><strong>The implication runs one way</strong>
+<p>If every tested state is acceptable and its positive quadrature rule gives the mean, then the mean is acceptable. The converse fails. For equal weights, <span class="tex">(1,2,1)</span> and <span class="tex">(1,-2,1)</span> each have <span class="tex">I=-1</span>, yet their mean is <span class="tex">(1,0,1)</span> with <span class="tex">I=1</span>. The task of the local limiter begins precisely when the average passes but individual evaluations fail.</p></aside>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details><summary>Why does a uniform flow with a large Mach number deserve a different diagnosis from a shock?</summary>
+<p>A uniform flow has no jump or velocity variation. A change of observer can reduce its velocity to zero. A shock has a jump between states that remains under a constant change of frame. A sensor based only on the absolute velocity can confuse these situations. At high Mach number a separate concern is the loss of precision in computing <span class="tex">I</span>.</p></details>
+<details><summary>Take <span class="tex">\rho=2,\ m=5,\ E=6</span> with an energy floor <span class="tex">0.25</span>. Give two ways to repair this one point.</summary>
+<p>The kinetic energy density is <span class="tex">25/4=6.25</span>. Keeping density and momentum fixed requires <span class="tex">E\ge6.5</span>. Keeping density and total energy fixed instead requires <span class="tex">|m|\le\sqrt{2(2)(6-0.25)}=\sqrt{23}</span>. Neither single-point change says how to preserve a whole cell’s mean. That is a constraint on all its polynomial values together.</p></details>
+<details><summary>Why can a solver reach its residual tolerance and still give an inefficient simulation?</summary>
+<p>Task A asks how well we solve a specified minimization problem. That problem may legitimately place a point very near a floor, forcing a restrictive time step. Task B asks whether a different metric makes a better choice among feasible repairs. Its consequences must be measured in the evolving gas.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="one-cell.html"><small>← Previous</small>One cell, three repairs</a><a href="dg.html"><small>Next →</small>The DG update</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#what-is-stored-in-one-point-of-the-flow">What is stored in one point of the flow?</a><a href="#how-a-gas-moves-from-cell-to-cell">How a gas moves from cell to cell</a><a href="#how-fast-can-a-disturbance-travel">How fast can a disturbance travel?</a><a href="#what-happens-when-two-different-states-meet">What happens when two different states meet?</a><a href="#what-viscosity-and-heat-conduction-change">What viscosity and heat conduction change</a><a href="#the-geometry-a-limiter-must-respect">The geometry a limiter must respect</a><a href="#check-your-understanding">Check your understanding</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

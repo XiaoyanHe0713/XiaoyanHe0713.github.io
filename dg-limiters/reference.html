@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readiness checks and reference · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Check prerequisites for each task, decode the notation, diagnose failures and find further reading.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/reference.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html" aria-current="page"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Research practice &nbsp; / &nbsp; R</div>
+<h1>Readiness checks and reference</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#what-you-need-before-each-task">What you need before each task</a><a href="#notation-across-the-chapters">Notation across the chapters</a><a href="#how-to-diagnose-a-surprising-result">How to diagnose a surprising result</a><a href="#reading-guide-and-attribution">Reading guide and attribution</a></div></details>
+<p class="lead">Where should you start if you know optimization and have never implemented a flow solver? Work through the three checks below. Keep the notation table nearby when moving between gas dynamics, splitting and experiments.</p>
+<h2 id="what-you-need-before-each-task">What you need before each task</h2>
+<h3>Before either task</h3>
+<p>Start with vectors, dot products, derivatives, eigenvalues, interpolation and integration by parts. If a new symbol is slowing you down, use the chapter links below. You can read the first four chapters without knowing Riemann solvers or finite element programming.</p>
+<ol>
+<li>Convert <span class="tex">(\rho,v,p)</span> into <span class="tex">(\rho,m,E)</span> and back. Explain why a negative pressure can occur when <span class="tex">E&gt;0</span>. See <a href="gas.html">Gas dynamics</a>.</li>
+<li>For one linear polynomial, integrate the mean and evaluate both faces. Explain which equation moves the mean and how the other coefficient can produce a bad trace. See <a href="dg.html">The DG update</a>.</li>
+<li>Distinguish an invalid average, a bad sample and a small positive state that makes time stepping expensive. For each, identify what a mean-preserving cell correction can fix. See <a href="limiter.html">The limiter</a>.</li>
+</ol>
+<h3>Before Task A</h3>
+<p>You can begin with frozen pre-limiter samples. You need to understand the contract between the flow code and the cell routine. Detailed viscous flux derivations and a complete GPU implementation can wait. Be able to reproduce the two projections on small examples, explain why the auxiliary fixed point differs from the minimizer, and audit the returned state.</p>
+<details><summary>Readiness test A · A candidate cuts iterations in half but doubles the residual tolerance. How do you evaluate it?</summary><p>Repeat at a common stopping test. Compare both feasible outputs against the same independent objective reference. Count initialization, all rejected evaluations, repair and setup. Then time matched batches. If the aim is a trade-off between accuracy and cost, explicitly change the question and report the curve for both methods.</p></details>
+<h3>Before Task B</h3>
+<p>In addition to the common foundations, derive the moving frame and its inverse, reason about pressure and speed of sound, and recognize a shock, contact and rarefaction. Learn what the physical test is intended to measure. To run the comparison, understand how the code forms a stage, controls its time step, handles boundaries, samples the solution, and measures error on a refined mesh. A new proof for the whole scheme is a larger project.</p>
+<details><summary>Readiness test B · Is multiplying every entry of the component matrix by two a new physical model?</summary><p>For a frozen scalar multiplier, the whole quadratic cost, including a consistently normalized scaling discount, doubles. The exact minimizer stays put. The Lipschitz constant and the behavior of a solver with unchanged step size can change. Test the exact objective separately from the implementation.</p></details>
+<details><summary>Final test · Why keep the two tasks separate?</summary><p>When a new metric and a new accelerator change together, a faster run could have easier subproblems, fewer limited cells or better acceleration. A more accurate flow could be the result of a different repair or simply tighter numerical solves. Test each change alone, then run the four combinations on paired inputs to look for interactions.</p></details>
+
+<h2 id="notation-across-the-chapters">Notation across the chapters</h2>
+<p>Letter reuse is common across these subjects. The object’s shape is a good clue. Throughout, <span class="tex">d</span> is the number of spatial coordinates and a gas state has <span class="tex">s=d+2</span> components.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Typical check</th></tr></thead><tbody>
+<tr><td><span class="tex">\rho,\mathbf m,E</span></td><td>Mass, momentum and total energy per volume</td><td><span class="tex">\mathbf m=\rho\mathbf v</span></td></tr>
+<tr><td><span class="tex">I,e,p</span></td><td>Internal energy per volume, per mass, and pressure</td><td><span class="tex">I=\rho e=p/(\gamma-1)</span></td></tr>
+<tr><td><span class="tex">a,\gamma</span></td><td>Sound speed and heat capacity ratio</td><td><span class="tex">a^2=\gamma p/\rho</span></td></tr>
+<tr><td><span class="tex">\mathbf p,\mathbf q,\bar{\mathbf u}</span></td><td>Input and repaired polynomials, conserved mean</td><td>Compare their integrals</td></tr>
+<tr><td><span class="tex">V,C,X</span></td><td>Evaluation matrix, coefficient matrix, samples</td><td><span class="tex">X=VC</span> has <span class="tex">J</span> rows</td></tr>
+<tr><td><span class="tex">f_\rho,f_e</span></td><td>Physical density and internal energy density floors</td><td>Convert when changing units</td></tr>
+<tr><td><span class="tex">\theta,\eta,\delta</span></td><td>Scaling factor, energy margin, scaling discount</td><td>Which changes the feasible set?</td></tr>
+<tr><td><span class="tex">T,S_\eta,z,y</span></td><td>Frame and units, momentum scaling, transformed states</td><td><span class="tex">z=T\mathbf u,\ y=S_\eta z</span></td></tr>
+<tr><td><span class="tex">\mu_j,\omega_j</span></td><td>Splitting weights and objective weights</td><td>Match them or adjust the gradient</td></tr>
+<tr><td><span class="tex">Y,A,B,D</span> in 05–06</td><td>Auxiliary array, affine and pointwise projections, discrepancy</td><td><span class="tex">D=B-A</span></td></tr>
+<tr><td><span class="tex">A,M,N</span> in 07–08</td><td>Component metrics in physical, moving and rescaled coordinates</td><td><span class="tex">A=T^TS_\eta^TNS_\eta T</span></td></tr>
+<tr><td><span class="tex">\Delta t,\tau</span></td><td>Physical time step and optimization step</td><td>Check different stability conditions</td></tr>
+</tbody></table></div>
+<p>In Chapter 05, the small matrix <span class="tex">V^TWV</span> acts on polynomial coefficients. In Chapter 08, <span class="tex">N</span> acts on state components at a point. Although both are positive definite under the stated assumptions, their dimensions and purposes differ.</p>
+<h3>From transformed samples back to a gas state</h3>
+<p>Undo the extra momentum factor, <span class="tex">z_m=y_m/\sqrt{1+\eta}</span>, and keep <span class="tex">z_\rho=y_\rho,\ z_E=y_E</span>. Restore the same mean frame and units used on input.</p>
+<span class="tex blockmath">\begin{aligned}
+ \rho &amp;= \bar\rho z_\rho,\\
+ \mathbf m &amp;= \bar\rho\bar a z_m+\rho\bar{\mathbf v},\\
+ E &amp;= \bar\rho\bar a^2 z_E+
+ \bar\rho\bar a z_m\cdot\bar{\mathbf v}+
+ \tfrac12\rho\|\bar{\mathbf v}\|^2 .
+ \end{aligned}</span>
+<p>Check that <span class="tex">z=(1,0,1/[\gamma(\gamma-1)])</span> recovers the original mean. For an implementation test, generate admissible states in physical units, transform and invert them, then compare conserved quantities and recovered pressure. A very small relative error in total energy can give a large relative error in pressure in a fast, cold gas.</p>
+<h2 id="how-to-diagnose-a-surprising-result">How to diagnose a surprising result</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th>Observation</th><th>First calculation</th></tr></thead><tbody>
+<tr><td>Pressure becomes negative at a face</td><td>Evaluate the stored polynomial at exactly that face point, before and after limiting. Confirm that the face belonged to the protected set.</td></tr>
+<tr><td>Mean changes</td><td>Re-integrate coefficients without solver weights. Check the array being returned and the inverse frame change.</td></tr>
+<tr><td>Residual small, cost poor</td><td>Check scaling and conditioning. Compare the actual returned objective with a trusted solution or the lower bound in 05.</td></tr>
+<tr><td>Trials look good but take longer</td><td>Count rejected calls, profile reductions and history storage, then time full batches.</td></tr>
+<tr><td>Changing units changes the repair</td><td>Transform dimensional floors, the metric, stopping tolerances and the reference state consistently.</td></tr>
+<tr><td>Flow stalls despite positivity</td><td>Locate the limiting cell. Inspect density, velocity, sound speed and viscous time-step restrictions over time.</td></tr>
+<tr><td>Excellent cell results, poor shocks</td><td>Trace the next face flux and the limiter activation region. Compare shock location and profile against a common physical reference.</td></tr>
+</tbody></table></div>
+
+<h2 id="reading-guide-and-attribution">Reading guide and attribution</h2>
+<p>These notes explore the element-local optimization approach to positivity limiting associated with Dmitri Kuzmin and Xiangxiong Zhang. The teaching examples, interactive figures, practice tasks and small program here illustrate the mathematics. The sources below give background and related methods. They address different discretizations and hypotheses, so apply each result within its stated scope.</p>
+<h3>Gas dynamics and discontinuous Galerkin methods</h3>
+<ul>
+<li>For waves and Riemann problems, read Ketcheson, LeVeque and del Razo on the <a href="https://www.clawpack.org/riemann_book/html/Euler.html">Euler equations of gas dynamics</a>. Compare a contact with a shock before looking at computed profiles.</li>
+<li>For the spatial discretization, see Bernardo Cockburn’s <a href="https://www-users.cse.umn.edu/~bcockbur/lecture_notes/DG-1.pdf">lecture notes on discontinuous Galerkin methods</a>. Start with scalar conservation laws.</li>
+<li>For the role of quadrature, a time-step restriction and scaling, see Zhang and Shu on <a href="https://www.math.purdue.edu/~zhan1966/research/paper/euler.pdf">positivity on rectangular Euler meshes</a> and Zhang on <a href="https://archive.ymsc.tsinghua.edu.cn/pacm_download/189/8135-CompressibleNS.pdf">compressible Navier–Stokes schemes</a>.</li>
+<li>For entropy variables and a separate analysis of entropy stability, see Jesse Chan on <a href="https://math.umd.edu/~tadmor/references/files/JChan%20EC%20and%20ES%20for%20DG%20JCP2020.pdf">discretely entropy conservative and entropy stable DG</a>. Using an entropy Hessian as a distance alone gives no such scheme-level guarantee.</li>
+</ul>
+<h3>Optimization and acceleration</h3>
+<ul>
+<li>For convex sets, multipliers, duality and projections, see Boyd and Vandenberghe’s <a href="https://web.stanford.edu/~boyd/cvxbook/">Convex Optimization</a> and Parikh and Boyd’s <a href="https://web.stanford.edu/~boyd/papers/prox_algs.html">Proximal Algorithms</a>.</li>
+<li>For the underlying three-operator iteration, see Davis and Yin’s <a href="https://arxiv.org/abs/1504.01032">splitting method</a>. Identify which two operators become projections and which term is smooth.</li>
+<li>For the history-based prediction, read <a href="https://users.wpi.edu/~walker/Papers/Walker-Ni%2CSINUM%2CV49%2C1715-1735.pdf">Walker and Ni on Anderson acceleration</a>. Compare with <a href="https://arxiv.org/abs/1808.03971">Zhang, O’Donoghue and Boyd on safeguarded type-I acceleration</a>. The latter theorem concerns its particular scheme. The type-II teaching script has different safeguards.</li>
+</ul>
+<h3>Related optimization-based limiters</h3>
+<p>Read Liu, Buzzard and Zhang on <a href="https://arxiv.org/abs/2402.15645">positivity for a semi-implicit DG scheme</a> and Liu, Milesis, Shu and Zhang on <a href="https://www.math.purdue.edu/~zhan1966/research/paper/opt_IDP_limiter.pdf">invariant-domain-preserving limiters</a>. Ask what is being changed, which total is held fixed and how many cells participate in a single optimization. Correcting averages across cells is a different problem from repairing a polynomial while preserving its own average.</p>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="experiments.html"><small>← Previous</small>The Python lab</a><a href="index.html#contents"><small>Next →</small>Contents</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#what-you-need-before-each-task">What you need before each task</a><a href="#notation-across-the-chapters">Notation across the chapters</a><a href="#how-to-diagnose-a-surprising-result">How to diagnose a surprising result</a><a href="#reading-guide-and-attribution">Reading guide and attribution</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From scaling to constrained optimization · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Construct a safe repair, measure its energy reserve and choose what the optimizer may change.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/limiter.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html" aria-current="page"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Foundations &nbsp; / &nbsp; 04</div>
+<h1>From scaling to constrained optimization</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#what-a-local-repair-promises">What a local repair promises</a><a href="#two-passes-of-scaling">Two passes of scaling</a><a href="#how-much-variation-can-we-keep">How much variation can we keep?</a><a href="#a-safety-margin-for-fast-relative-motion">A safety margin for fast relative motion</a><a href="#from-a-line-to-all-feasible-polynomials">From a line to all feasible polynomials</a><a href="#check-your-understanding">Check your understanding</a></div></details>
+<p class="lead">One number can pull an entire polynomial back toward its mean. That makes a safe baseline. What room does it leave for improvement? We will compute exactly how much of a velocity fluctuation survives, then turn a repair into a well-posed optimization problem.</p>
+<h2 id="what-a-local-repair-promises">What a local repair promises</h2>
+<p>Imagine pausing a Runge–Kutta stage after the flux calculation. In a cell <span class="tex">K</span>, the input is a vector polynomial <span class="tex">\mathbf p=(\rho,\mathbf m,E)^T</span>. We seek a replacement <span class="tex">\mathbf q</span> in the same polynomial space. Write <span class="tex">\langle\mathbf p\rangle_K=|K|^{-1}\int_K\mathbf p\,dx=\bar{\mathbf u}</span>. The average must stay fixed <em>component by component</em>. Preserving mean density and mean velocity separately would generally change the total momentum.</p>
+<p>Let <span class="tex">x_j</span> be all locations at which the required bound must hold. Include volume and face points used by the numerical method and any extra points its proof requires. Write <span class="tex">\mathbf p_j=\mathbf p(x_j)</span> and <span class="tex">\mathbf q_j=\mathbf q(x_j)</span>. For a calorically perfect gas let <span class="tex">I(\mathbf u)=E-\|\mathbf m\|^2/(2\rho)</span>. Choose strictly positive lower bounds <span class="tex">f_\rho,f_e</span>. First aim for</p>
+<span class="tex blockmath">\langle\mathbf q\rangle_K=\bar{\mathbf u},\qquad
+ \rho(\mathbf q_j)\ge f_\rho,\qquad I(\mathbf q_j)\ge f_e
+ \quad\text{for every }j .</span>
+<p>The energy condition means <span class="tex">p_{\rm gas}\ge(\gamma-1)f_e</span>. Evaluate it only after checking density. A polynomial can dip between the protected points. We are making a finite set of promises.</p>
+<h3>When can the problem be solved?</h3>
+<p>If the mean meets the bounds, the constant polynomial <span class="tex">\mathbf q=\bar{\mathbf u}</span> works. It may wash out useful variation, but it gives us both a proof of feasibility and an emergency option. Conversely, suppose the mean can be written as a convex combination of the checked values, with weights summing to one and no negative weights. Convexity of the gas set then forces the mean to meet the same bounds. A bad mean requires action at the level of the time update, flux or a separate conservative correction across cells.</p>
+<p>One way to set each floor is to take the larger of a small absolute bound and a fraction of the corresponding quantity at the mean.</p>
+<span class="tex blockmath">f_\rho=\max(\epsilon_\rho,\kappa_\rho\bar\rho),\qquad
+ f_e=\max(\epsilon_e,\kappa_e I(\bar{\mathbf u})),\qquad
+ 0\le\kappa_\rho,\kappa_e&lt;1 .</span>
+<p>Require the mean to meet the absolute bounds first. A strict interior mean gives more room for numerical safety. A small absolute floor may prevent division by zero while still allowing a very fast or very diffusive state that forces a tiny next time step. A large relative floor may erase a real low-density feature. Freeze the rule before comparing solvers.</p>
+
+<h2 id="two-passes-of-scaling">Two passes of scaling</h2>
+<p>Here is a version of the Zhang–Shu scaling idea. If <span class="tex">\rho_{\min}=\min_j\rho(x_j)</span> is below <span class="tex">f_\rho</span>, change <em>only density</em> in the first pass. Otherwise keep it.</p>
+<span class="tex blockmath">\theta_\rho=\begin{cases}
+ 1 &amp; \rho_{\min}\ge f_\rho,\\
+ (\bar\rho-f_\rho)/(\bar\rho-\rho_{\min}) &amp; \rho_{\min}&lt;f_\rho ,
+ \end{cases}\quad
+ \rho'=\bar\rho+\theta_\rho(\rho-\bar\rho).</span>
+<p>The worst sample is now exactly on the floor if it needed repair. All others are at least as large. The density mean is unchanged. Write <span class="tex">\mathbf p'=(\rho',\mathbf m,E)^T</span> and recompute <span class="tex">I_{\min}=\min_j I(\mathbf p'_j)</span>. The second pass scales <em>every component</em> with one common factor.</p>
+<span class="tex blockmath">\theta_e=\begin{cases}
+ 1 &amp; I_{\min}\ge f_e,\\
+ \dfrac{I(\bar{\mathbf u})-f_e}{I(\bar{\mathbf u})-I_{\min}} &amp; I_{\min}&lt;f_e,
+ \end{cases}\qquad
+ \mathbf q=\bar{\mathbf u}+\theta_e(\mathbf p'-\bar{\mathbf u}).</span>
+<p>The density bound survives a convex combination. By concavity of <span class="tex">I</span>,</p>
+<span class="tex blockmath">I(\mathbf q_j)\ge (1-\theta_e)I(\bar{\mathbf u})+\theta_e I(\mathbf p'_j)
+ \ge (1-\theta_e)I(\bar{\mathbf u})+\theta_e I_{\min}\ge f_e.</span>
+<p>Each pass multiplies a zero-mean deviation by a single constant. Different factors at different nodes would generally lose the mean and could also leave the polynomial space. In floating point, check the reconstructed polynomial again.</p>
+<details><summary>Compute the amount of energy left over</summary>
+<p>For states with densities <span class="tex">\rho_0,\rho_1&gt;0</span> and velocities <span class="tex">v_0,v_1</span>, let <span class="tex">\mathbf u_t=(1-t)\mathbf u_0+t\mathbf u_1</span>. Expanding the kinetic energy gives the identity from the gas chapter,</p>
+<span class="tex blockmath">I(\mathbf u_t)-(1-t)I(\mathbf u_0)-tI(\mathbf u_1)
+ =\frac{t(1-t)\rho_0\rho_1}{2((1-t)\rho_0+t\rho_1)}\|v_0-v_1\|^2.</span>
+<p>The right side is positive for different velocities and <span class="tex">0&lt;t&lt;1</span>. The straight chord used for safety can underestimate the available internal energy. It is exact if the two velocities match.</p></details>
+
+<h2 id="how-much-variation-can-we-keep">How much variation can we keep?</h2>
+<p>Take a linear polynomial with left and right values <span class="tex">(1,-2,1)</span> and <span class="tex">(1,2,1)</span>. The mean is <span class="tex">(1,0,1)</span>. At each end the internal energy density is <span class="tex">1-4/2=-1</span>. Use <span class="tex">f_e=0.1</span> and <span class="tex">f_\rho=0.1</span>. Density already passes. The chord rule gives <span class="tex">\theta_e=(1-0.1)/(1+1)=0.45</span>. The new endpoint momenta are <span class="tex">\pm0.9</span>, and both endpoints have <span class="tex">I=0.595</span>. We have left a surprisingly large buffer.</p>
+<p>Along the same line the exact inequality is <span class="tex">1-2\theta^2\ge0.1</span>. Its largest feasible factor is <span class="tex">\sqrt{0.45}\approx0.671</span>, giving endpoint momenta near <span class="tex">\pm1.342</span>. Both the chord factor and the exact square root conserve every mean and pass the tests. The second retains more of the input. Whether this helps the next time step depends on the flow.</p>
+<p>Rounding matters at the boundary. If we actually use <span class="tex">0.671</span>, then <span class="tex">1-2(0.671)^2=0.099518</span>, just below the floor. Keep a verified feasible value in the computation.</p>
+
+<h3>General recipe for the longest feasible segment</h3>
+<p>Start at the admissible mean. For each point set <span class="tex">\mathbf u_j(t)=\bar{\mathbf u}+t(\mathbf p_j-\bar{\mathbf u})</span>, <span class="tex">0\le t\le1</span>. Restrict the interval using the linear density inequality. On what remains, test</p>
+<span class="tex blockmath">2\rho_j(t)(E_j(t)-f_e)-\|\mathbf m_j(t)\|^2\ge0.</span>
+<p>This is a quadratic inequality because every component is affine in <span class="tex">t</span>. The feasible subset of the segment is an interval containing zero by convexity. If the upper endpoint fails, bracket the boundary by bisection, retaining the feasible endpoint. Take the smallest allowed upper endpoint over all samples. This single-pass, common-factor construction traces the original polynomial’s line to the mean. Applying a density pass first generally changes that line.</p>
+
+<h2 id="a-safety-margin-for-fast-relative-motion">A safety margin for fast relative motion</h2>
+<p>Low density and low internal energy density can be physically meaningful in a rarefaction. A tiny internal energy density can also be the difference of two large numbers when kinetic energy nearly equals total energy. A stricter model asks for an additional reserve tied to motion relative to the conserved mean. Write <span class="tex">\bar v=\bar{\mathbf m}/\bar\rho</span>. Fix a dimensionless number <span class="tex">\eta\ge0</span> for the cell and require</p>
+<span class="tex blockmath">I(\mathbf u)\ge f_e+\eta\frac{\|\mathbf m-\rho\bar v\|^2}{2\rho}.</span>
+<p>The right side equals <span class="tex">f_e</span> at the mean. The extra term is convex on positive densities, so the admissible set remains convex. For <span class="tex">\eta&gt;0</span>, divide by density and use <span class="tex">a^2=\gamma(\gamma-1)I/\rho</span> to get</p>
+<span class="tex blockmath">\frac{\|v-\bar v\|}{a}\le\sqrt{\frac{2}{\eta\gamma(\gamma-1)}} .</span>
+<p>This is a restriction on the fluctuation relative to the mean in local sound-speed units. The absolute transport speed can still be high. A fixed positive margin can modify a perfectly physical, cold, smooth flow. If the margin depends on the input, document its activation test, evaluate it once and hold it fixed during the repair. For the two-stream example the new upper factor is <span class="tex">\sqrt{0.45/(1+\eta)}</span>.</p>
+<figure id="lab-energy" class="lab" data-plot="energy">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 03</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>How much momentum survives?</figcaption>
+<p class="caption">Compare internal energy with the required floor as the scaling factor θ increases. Adjust the extra reserve to move the intersection.</p><div class="plot"></div>
+<div class="controls"><label><span>Energy margin η</span><output>0</output><input type="range" min="0" max="4" step="0.05" value="0" aria-label="Energy margin η"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="limiter.html">Chapter 04</a> gives the calculation.</noscript></figure>
+<h3>Use the mean as a reference frame</h3>
+<p>Set <span class="tex">\bar a^2=\gamma(\gamma-1)I(\bar{\mathbf u})/\bar\rho</span>. First shift the velocity by <span class="tex">\bar v</span>, updating the total energy consistently, then measure density in units of <span class="tex">\bar\rho</span> and speed in units of <span class="tex">\bar a</span>.</p>
+<span class="tex blockmath">\begin{aligned}
+ z_\rho&amp;=\rho/\bar\rho,\qquad z_m=(\mathbf m-\rho\bar v)/(\bar\rho\bar a),\\
+ z_E&amp;=(E-\mathbf m\cdot\bar v+\rho\|\bar v\|^2/2)/(\bar\rho\bar a^2).
+ \end{aligned}</span>
+<p>Expanding <span class="tex">\|\mathbf m-\rho\bar v\|^2</span> cancels the velocity-shift terms, giving <span class="tex">z_E-\|z_m\|^2/(2z_\rho)=I/(\bar\rho\bar a^2)</span>. Call this linear map <span class="tex">T</span>. One more rescaling <span class="tex">y=S_\eta z=(z_\rho,\sqrt{1+\eta}\,z_m,z_E)^T</span> turns the stricter constraint into</p>
+<span class="tex blockmath">y_\rho\ge f_\rho/\bar\rho,\qquad
+ y_E-\frac{\|y_m\|^2}{2y_\rho}\ge\frac{f_e}{\bar\rho\bar a^2}.</span>
+<p>We will use this simple form for the second projection in Task A. In Task B the same variables let us compare physical changes without mixing incompatible units.</p>
+
+<h2 id="from-a-line-to-all-feasible-polynomials">From a line to all feasible polynomials</h2>
+<p>Scaling moves along a prescribed direction. To let different parts of the polynomial adjust by different amounts, store each transformed sample <span class="tex">S_\eta T\mathbf p_j</span> as a row of <span class="tex">Y_0</span>. Seek an array <span class="tex">X</span> of samples from a single polynomial with the prescribed transformed mean <span class="tex">\bar y=S_\eta T\bar{\mathbf u}</span> and bounds. Assume the sample values determine the polynomial uniquely. Otherwise different polynomials could produce the same array.</p>
+<p>Let <span class="tex">\|Z\|^2=\sum_j\mu_j\|Z_j\|_2^2</span> with positive weights. If the rule integrates products of basis functions exactly, this is the cell-averaged squared <span class="tex">L^2</span> norm for normalized weights. Otherwise it defines a discrete cost. Conservation can be imposed using the exact mean in either case.</p>
+<p>For a nonconstant input define the direction to the constant polynomial as <span class="tex">R=\mathbf1\bar y^T-Y_0</span>, with <span class="tex">\hat R=R/\|R\|</span>. Split the correction <span class="tex">Z=X-Y_0=\alpha\hat R+Z_\perp</span> into a scaling part and a perpendicular part using this weighted inner product. One family of costs is</p>
+<span class="tex blockmath">h_\delta(X)=\tfrac12\left(\delta\alpha^2+\|Z_\perp\|^2\right)
+ =\tfrac12\big(\|Z\|^2-(1-\delta)\langle Z,\hat R\rangle^2\big),
+ \qquad 0&lt;\delta\le1 .</span>
+<p>At <span class="tex">\delta=1</span> this is ordinary squared distance up to a factor. A small positive <span class="tex">\delta</span> makes movement along the scaling line cheap while still allowing other corrections. The sign of <span class="tex">\alpha</span> is unrestricted. For an already feasible input the zero correction wins. A feasible constant input needs no direction at all.</p>
+<details><summary>Why is there exactly one best repair?</summary>
+<p>The constant mean gives a feasible array. Polynomial and mean constraints are linear equations, and the pointwise bounds describe closed convex sets. Their intersection is therefore closed and convex. The inequality <span class="tex">h_\delta(X)\ge\delta\|X-Y_0\|^2/2</span> confines every candidate as good as the constant repair to a bounded region. A continuous cost attains its minimum on this closed, bounded set in finite dimensions. All squared directions have strictly positive weights, so the cost is strictly convex. Two distinct minimizers would have a feasible midpoint of lower cost.</p></details>
+<details><summary>Why does a small discount factor approach scaling?</summary>
+<p>Use a fixed feasible set and suppose the samples determine the polynomial. Let <span class="tex">Y_s=Y_0+\alpha_s\hat R</span> be the nearest feasible point on the line, found by the longest feasible segment above with the same bounds and margin. If <span class="tex">Y_0</span> is infeasible, a feasible point on the opposite ray would make <span class="tex">Y_0</span> feasible by convexity with the constant polynomial. Thus <span class="tex">\alpha_s&gt;0</span>.</p>
+<p>Compare the minimizer <span class="tex">X_\delta</span> with <span class="tex">Y_s</span>. Its components obey</p>
+<span class="tex blockmath">\delta\alpha_\delta^2+\|Z_{\perp,\delta}\|^2\le\delta\alpha_s^2.</span>
+<p>Consequently <span class="tex">|\alpha_\delta|\le\alpha_s</span> and <span class="tex">\|Z_{\perp,\delta}\|\le\sqrt\delta\,\alpha_s</span>. As <span class="tex">\delta</span> decreases to zero every subsequential limit lies on the line, remains feasible by closedness and has length at most <span class="tex">\alpha_s</span>. The only such point is <span class="tex">Y_s</span>. Boundedness in finite dimensions then yields convergence of the entire family. Substituting zero directly can destroy uniqueness.</p></details>
+<aside class="idea"><strong>Three independent decisions.</strong> The margin <span class="tex">\eta</span> changes what is allowed. The discount <span class="tex">\delta</span> changes the relative cost of one direction. Anderson memory changes how the computer pursues a solution. Freeze the first two when comparing acceleration methods. Freeze the feasible set and the discount when isolating a new metric.</aside>
+
+<h2 id="check-your-understanding">Check your understanding</h2>
+<details><summary>1. Why can the internal energy density of the mean differ from the average internal energy density?</summary><p>In the two-stream example <span class="tex">I(\bar{\mathbf u})=1</span> while the average of the two endpoint values of <span class="tex">I</span> is <span class="tex">-1</span>. The opposite momenta cancel before the kinetic energy is computed. Also, the endpoint rule for the linear conserved state need not integrate nonlinear <span class="tex">I</span> exactly. The true average of <span class="tex">1-2x^2</span> on <span class="tex">[-1,1]</span> is <span class="tex">1/3</span>.</p></details>
+<details><summary>2. What should happen if the mean lies exactly on a floor?</summary><p>A constant mean still gives feasibility. A scaling factor can be zero, so any adaptive rule dividing by that factor needs an explicit branch. Strict feasibility for a convergence proof must be checked separately. Re-evaluate the final result in the arithmetic used by the next flux.</p></details>
+<details><summary>3. If we double every weight, what changes?</summary><p>The objective above doubles, including the discount term after normalizing <span class="tex">R</span> again. The minimizing polynomial stays the same. An absolute residual measured with the new norm grows by <span class="tex">\sqrt2</span>. An experiment using that residual must specify the weights and tolerance together.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="dg.html"><small>← Previous</small>The DG update</a><a href="solver.html"><small>Next →</small>Davis–Yin splitting</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#what-a-local-repair-promises">What a local repair promises</a><a href="#two-passes-of-scaling">Two passes of scaling</a><a href="#how-much-variation-can-we-keep">How much variation can we keep?</a><a href="#a-safety-margin-for-fast-relative-motion">A safety margin for fast relative motion</a><a href="#from-a-line-to-all-feasible-polynomials">From a line to all feasible polynomials</a><a href="#check-your-understanding">Check your understanding</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>

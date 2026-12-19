@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solving the cell problem with Davis–Yin · Positivity-preserving DG · Xiaoyan He</title>
+<meta name="description" content="Derive both projections, prove convergence of the plain iteration and bound the error of the returned polynomial.">
+<link rel="canonical" href="https://xiaoyanhe0713.github.io/dg-limiters/solver.html">
+<meta name="theme-color" content="#fcfbf7">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../calculus-atlas/assets/katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="../calculus-atlas/assets/katex/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Main">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 38" aria-hidden="true" class="mark" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 29H40M21 3V35" opacity=".28" stroke-width="1.4"/><path d="M2 24Q11 4 21 11M21 25Q30 29 40 8"/><circle cx="21" cy="11" r="3" fill="currentColor" stroke="none"/><circle cx="21" cy="25" r="2.7" fill="#fcfbf7" stroke-width="2"/></svg><span>Positivity-preserving DG</span></a>
+<div class="menulinks"><a href="index.html#contents">Contents</a>
+<a class="lablink" href="experiments.html">Python lab</a>
+<a class="reflink" href="reference.html">Reference</a>
+<button id="find" aria-label="Search the notes" title="Search the notes (Ctrl or Command + K)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg><span>Search</span></button>
+<a class="byline" href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He ↗</a></div></nav><div id="progress"></div></header>
+<dialog id="search" aria-label="Search all chapters"><div class="searchbar"><input id="query" type="search" placeholder="Search chapters, e.g. pressure" aria-label="Search text"><button id="close">Close</button></div><div id="results"></div></dialog>
+<main class="layout" id="main"><aside class="side"><nav aria-label="Chapters"><a class="all" href="index.html#contents">← All chapters</a><div class="tag">Foundations</div><a href="one-cell.html"><span>01</span>One cell, three repairs</a><a href="gas.html"><span>02</span>Gas dynamics</a><a href="dg.html"><span>03</span>The DG update</a><a href="limiter.html"><span>04</span>The limiter</a><div class="tag">Task A</div><a href="solver.html" aria-current="page"><span>05</span>Davis–Yin splitting</a><a href="acceleration.html"><span>06</span>Anderson acceleration</a><div class="tag">Task B</div><a href="metric.html"><span>07</span>Geometry of the metric</a><a href="design.html"><span>08</span>Metric design</a><div class="tag">Research practice</div><a href="experiments.html"><span>09</span>The Python lab</a><a href="reference.html"><span>R</span>Reference &amp; reading</a></nav></aside>
+<article><div class="eyebrow">Task A · Accelerate the solver &nbsp; / &nbsp; 05</div>
+<h1>Solving the cell problem with Davis–Yin</h1>
+<details class="outline"><summary>In this chapter</summary><div><a href="#why-two-projections">Why two projections?</a><a href="#write-the-problem-in-samples">Write the problem in samples</a><a href="#first-projection-a-polynomial-with-the-right-mean">First projection, a polynomial with the right mean</a><a href="#second-projection-one-physical-state-at-a-time">Second projection, one physical state at a time</a><a href="#one-davis-yin-step">One Davis–Yin step</a><a href="#how-to-stop-and-what-to-return">How to stop and what to return</a><a href="#where-douglas-rachford-differs">Where Douglas–Rachford differs</a></div></details>
+<p class="lead">Pause a gas simulation just after a Runge–Kutta stage. One cell has a good mean but a bad trace at a face. We know which corrected polynomial we want. Task A asks how to compute it efficiently, and how to tell when a proposed shortcut has genuinely solved the same problem.</p>
+
+<h2 id="why-two-projections">Why two projections?</h2>
+<p>Consider a linear function sampled at <span class="tex">-1,0,1</span>. Its middle value must equal the average of the other two. The triple <span class="tex">(-1,1,3)</span> passes this test. Clipping its negative value gives <span class="tex">(0,1,3)</span>, which fails. There is no straight line through those three new values. We have fixed the bound and lost the polynomial.</p>
+<p>Two operations are individually straightforward. We can fit samples to a polynomial of prescribed mean. We can also move a single sample to the nearest physically acceptable state. Doing either can undo the other. We need a way of combining them that also remembers how close we want to stay to the original polynomial.</p>
+<aside class="idea"><strong>Two different clocks.</strong> The physical time step <span class="tex">\Delta t</span> advances the gas. The optimization step <span class="tex">\tau</span> moves an auxiliary array while physical time stands still. A new choice of <span class="tex">\tau</span> need not change the CFL condition.</aside>
+
+<h2 id="write-the-problem-in-samples">Write the problem in samples</h2>
+<h3>Coordinates for one cell</h3>
+<p>Fix the input polynomial, its mean <span class="tex">\bar u</span>, the moving-frame transformation <span class="tex">z=Tu</span>, the floors <span class="tex">f_\rho,f_e</span>, and the energy margin <span class="tex">\eta\ge0</span>. Use <span class="tex">f_e</span> for the floor on internal energy <em>density</em>. Take the reference metric that also weights momentum by <span class="tex">1+\eta</span> in the moving frame. Its distance becomes Euclidean in the coordinates</p>
+<span class="tex blockmath">y=(z_\rho,\sqrt{1+\eta}\,z_m,z_E),\qquad
+ \bar y=\left(1,\mathbf 0,\frac{1}{\gamma(\gamma-1)}\right).</span>
+<p>The momentum block <span class="tex">z_m</span> has one entry per space dimension. The same factor absorbs the extra kinetic energy in the constraint. With <span class="tex">\bar a</span> the sound speed of the mean state, set the dimensionless floors <span class="tex">a=f_\rho/\bar\rho&gt;0</span> and <span class="tex">b=f_e/(\bar\rho\bar a^2)&gt;0</span>. The energy floor <span class="tex">b</span> will also be written <span class="tex">f_E</span> in Task B. A transformed sample with entries <span class="tex">(r,m,E)</span> must belong to</p>
+<span class="tex blockmath">G_y=\left\{(r,m,E)\ \middle|\ r\ge a,\quad
+ E-\frac{\|m\|^2}{2r}\ge b\right\}.</span>
+<p>Here <span class="tex">r,m,E</span> are dimensionless density, rescaled momentum and energy. The reference state is held fixed during the solve. Thus the transformation is linear and commutes with taking the cell mean. If a different cost is used in Task B, these coordinates can still simplify the constraint, but the cost generally has a different gradient.</p>
+
+<h3>Which arrays count as polynomials?</h3>
+<p>With <span class="tex">n</span> basis functions, <span class="tex">J</span> check points and <span class="tex">s=d+2</span> state components, store the coefficients in <span class="tex">C\in\mathbb R^{n\times s}</span>. Store one check point per row of <span class="tex">X\in\mathbb R^{J\times s}</span>. Define</p>
+<span class="tex blockmath">V_{ji}=\phi_i(x_j),\qquad
+ \bar\phi_i=\frac{1}{|K|}\int_K\phi_i(x)\,dx,\qquad X=VC.</span>
+<p>The <span class="tex">j</span>-th row of <span class="tex">V</span> says how to combine coefficients to get the value at <span class="tex">x_j</span>. The row <span class="tex">\bar\phi^T</span> combines the same coefficients to get the mean. The two requirements therefore give two sets.</p>
+<ul>
+<li><span class="tex">\Lambda_1=\{VC\mid\bar\phi^TC=\bar y^T\}</span> contains consistent samples with the right mean. It is an affine set, a translated linear subspace.</li>
+<li><span class="tex">\Lambda_2=\{X\mid X_j\in G_y\ \text{for all }j\}</span> contains physically acceptable samples. Each row can be checked separately.</li>
+</ul>
+<p>Assume the polynomial space contains constants, <span class="tex">V</span> has independent columns and the mean meets the bounds. The constant <span class="tex">\bar y</span> then provides a feasible array. In this lesson we assume it lies strictly inside <span class="tex">G_y</span> when using a strict-feasibility argument.</p>
+
+<h3>Which distance are we minimizing?</h3>
+<p>Use positive sample weights <span class="tex">\mu_j</span> and the inner product <span class="tex">\langle X,Z\rangle_\mu=\sum_j\mu_j X_j\cdot Z_j</span>. Write <span class="tex">\|X\|_\mu^2=\langle X,X\rangle_\mu</span>. We first choose these same weights in the objective. Let <span class="tex">Y_0</span> be the original samples. Normalize the direction from the original to the mean,</p>
+<span class="tex blockmath">R=\mathbf 1\bar y^T-Y_0,\qquad \hat R=R/\|R\|_\mu .</span>
+<p>A constant admissible cell can be returned immediately, avoiding division by zero. For a troubled cell, put <span class="tex">Z=X-Y_0</span>. The cost and its gradient in this inner product are</p>
+<span class="tex blockmath">\begin{aligned}
+ h(X)&amp;=\tfrac12\|Z\|_\mu^2-
+ \tfrac{1-\delta}{2}\langle Z,\hat R\rangle_\mu^2,\\
+ \nabla h(X)&amp;=Z-(1-\delta)\langle Z,\hat R\rangle_\mu\hat R .
+ \end{aligned}</span>
+<p>To obtain the second line, differentiate <span class="tex">h(X+tU)</span> at <span class="tex">t=0</span> and collect the terms multiplying <span class="tex">U</span> in the weighted inner product. Multiplying the gradient again by the row weights would count them twice. In the <span class="tex">\hat R</span> direction the curvature is <span class="tex">\delta</span>. In perpendicular directions it is one. For <span class="tex">0&lt;\delta\le1</span>, the cost is strongly convex with constant <span class="tex">\delta</span> and the gradient has Lipschitz bound <span class="tex">L=1</span>.</p>
+<p>The target is <span class="tex">\min_{X\in\Lambda_1\cap\Lambda_2} h(X)</span>. The feasible set is closed and convex, and the cost grows at least as <span class="tex">\delta\|X-Y_0\|_\mu^2/2</span>. Thus a minimizer exists and is unique. In splitting notation the same problem reads</p>
+<span class="tex blockmath">\min_X h(X)+\iota_{\Lambda_1}(X)+\iota_{\Lambda_2}(X).</span>
+<p>An indicator <span class="tex">\iota_S</span> costs zero inside <span class="tex">S</span> and <span class="tex">+\infty</span> outside. This notation makes all three ingredients explicit.</p>
+<details><summary>What if the objective is the exact integral over the cell?</summary>
+<p>For one scalar coefficient vector <span class="tex">c</span>, the continuous squared norm is <span class="tex">c^TMc</span>, with <span class="tex">M_{ik}=|K|^{-1}\int_K\phi_i\phi_k</span>. The sampled norm is <span class="tex">c^TNc</span>, where <span class="tex">N=V^TWV</span> and <span class="tex">W=\operatorname{diag}(\mu_j)</span>. Their ratio lies between the smallest and largest generalized eigenvalues of <span class="tex">Mv=\lambda Nv</span>. The largest gives a curvature bound <span class="tex">L</span> on polynomial samples. Discounting one direction in the continuous norm can only lower the upper bound. A lower curvature bound there is <span class="tex">\delta\lambda_{\min}</span>.</p>
+<p>One extension to arbitrary arrays first fits coefficients by weighted least squares and evaluates the continuous objective on that fit. Its gradient vanishes in directions orthogonal to polynomial samples. Strong convexity for the later error bound is needed only along the polynomial space. The simple gradient above applies directly when the sampled and objective norms match.</p></details>
+
+<h2 id="first-projection-a-polynomial-with-the-right-mean">First projection, a polynomial with the right mean</h2>
+<p>For a trial array <span class="tex">Y</span>, the projection <span class="tex">P_1Y</span> is the closest member of <span class="tex">\Lambda_1</span> in the weighted norm. With <span class="tex">W=\operatorname{diag}(\mu_j)</span>, define <span class="tex">N=V^TWV</span> and <span class="tex">g=N^{-1}\bar\phi</span>. Compute</p>
+<span class="tex blockmath">\begin{aligned}
+ \widehat C &amp;=N^{-1}V^TWY,\\
+ C &amp;=\widehat C-g\frac{\bar\phi^T\widehat C-\bar y^T}{\bar\phi^Tg},
+ \qquad P_1Y=VC .
+ \end{aligned}</span>
+<p>The first line fits the samples. The second removes the mean error in the least expensive direction. For <span class="tex">V=I</span> with normalized quadrature weights <span class="tex">\bar\phi=\mu</span>, <span class="tex">g</span> is the vector of ones. Every sample then receives the same shift.</p>
+<details><summary>Derive the constrained least-squares formula</summary>
+<p>Take one column with trial values <span class="tex">v</span> and required mean <span class="tex">m_0</span>. Minimize <span class="tex">(Vc-v)^TW(Vc-v)/2</span> subject to <span class="tex">\bar\phi^Tc=m_0</span>. A Lagrange multiplier <span class="tex">\lambda</span> gives <span class="tex">Nc=V^TWv-\lambda\bar\phi</span>. For any nonzero <span class="tex">w</span>, <span class="tex">w^TNw=\|Vw\|_W^2&gt;0</span>, because <span class="tex">V</span> has independent columns. Thus <span class="tex">c=\widehat c-\lambda g</span>, and enforcing the mean gives <span class="tex">\lambda=(\bar\phi^T\widehat c-m_0)/(\bar\phi^Tg)</span>. Stacking the columns gives the formula above.</p>
+<p>In code, factor the matrix once for each fixed basis and weight set, then solve linear systems. If <span class="tex">\sqrt W V</span> is poorly conditioned, its normal equations square the condition number. A QR factorization of <span class="tex">\sqrt W V</span> can be more reliable.</p></details>
+
+<h2 id="second-projection-one-physical-state-at-a-time">Second projection, one physical state at a time</h2>
+<p>Projecting onto <span class="tex">\Lambda_2</span> separates into <span class="tex">J</span> small problems. A positive scalar multiplying one row’s squared distance has no effect on its minimizer. At each row put <span class="tex">q=E-b</span>. Without dividing by a potentially invalid density, we can test the half-space <span class="tex">r\ge a</span> and the rotated cone</p>
+<span class="tex blockmath">2rq\ge\|m\|^2,\qquad r\ge0,\quad q\ge0 .</span>
+<ol>
+<li>Raise the trial density to <span class="tex">\max(r,a)</span>. If that state is in the cone, keep it. The closest point of the half-space already satisfies both requirements.</li>
+<li>Otherwise project the <em>original</em> trial point onto the cone. If the resulting density reaches <span class="tex">a</span>, keep the cone projection.</li>
+<li>If both attempts fail, both boundaries must bind. With either constraint slack, the nearest point would already have been found by the other projection.</li>
+</ol>
+<details><summary>How an orthogonal rotation gives the cone projection</summary>
+<p>Set <span class="tex">t=(r+q)/\sqrt2</span>, <span class="tex">z=((r-q)/\sqrt2,m)</span> and <span class="tex">s_z=\|z\|</span>. The rotation preserves distances, and <span class="tex">t^2-s_z^2=2rq-\|m\|^2</span>. The cone becomes <span class="tex">t\ge s_z</span>. Keep a point already in the cone. If <span class="tex">t\le-s_z</span>, return zero in these rotated coordinates. Otherwise return <span class="tex">(u,uz/s_z)</span>, where <span class="tex">u=(t+s_z)/2</span>.</p>
+<p>Indeed, at any fixed new vector length the nearest vector points along <span class="tex">z</span>. For an outside point the projection lies on the boundary. Minimize <span class="tex">(u-t)^2+(u-s_z)^2</span> over <span class="tex">u\ge0</span> to obtain both outside cases. Undo the rotation and restore the energy offset <span class="tex">b</span>.</p></details>
+<details><summary>Why the remaining case needs a cubic</summary>
+<p>For <span class="tex">m\ne0</span>, fix the density at <span class="tex">a</span>, align the momentum with <span class="tex">m</span>, and let its magnitude be <span class="tex">aw</span>, <span class="tex">w\ge0</span>. The energy on the boundary must be <span class="tex">b+aw^2/2</span>. Discard the constant density term from squared distance and minimize</p>
+<span class="tex blockmath">(aw-\|m\|)^2+(aw^2/2-q)^2 .</span>
+<p>Differentiate and divide by <span class="tex">a^2</span> to obtain <span class="tex">w^3+2(1-q/a)w-2\|m\|/a=0</span>. This polynomial is negative at zero, tends to infinity, and its derivative increases on the positive axis. It has exactly one positive root. A robust implementation brackets the root and uses Newton steps inside the bracket with bisection as a backup. When <span class="tex">m=0</span>, the nearest state has zero momentum, <span class="tex">r'=\max(r,a)</span> and <span class="tex">E'=\max(E,b)</span>.</p></details>
+<aside class="idea"><strong>Check in the coordinates used by the flow code.</strong> Reject nonfinite inputs. Use scaled norms when squaring large components might overflow. Expressions such as <span class="tex">t+s_z</span> near <span class="tex">t=-s_z</span> can lose significant digits. At high speed the subtraction of kinetic from total energy can also lose precision. Re-evaluate the stored polynomial at its actual check points after conversion back to physical variables.</aside>
+
+<h2 id="one-davis-yin-step">One Davis–Yin step</h2>
+<p>Start from <span class="tex">Y^0=Y_0</span>. At iteration <span class="tex">\ell</span>, omit the superscript and compute</p>
+<span class="tex blockmath">\begin{aligned}
+ A &amp;= P_1Y,\\
+ B &amp;= P_2(2A-Y-\tau\nabla h(A)),\\
+ \Phi(Y)&amp;=Y+B-A,\qquad Y^{\ell+1}=\Phi(Y).
+ \end{aligned}</span>
+<p>Here <span class="tex">A,B</span> label two temporary arrays. First fit the polynomial. Then reflect across the affine set, take a gradient step evaluated at the fitted polynomial, and project the result onto the physical set. Finally feed the disagreement <span class="tex">D=B-A</span> back into the auxiliary variable <span class="tex">Y</span>. This disagreement is the fixed-point residual.</p>
+<aside class="example"><strong>Two samples, one cell.</strong> Let <span class="tex">Y_0=(-1,3)</span>, mean one, lower bound zero, and use the ordinary Euclidean norm with <span class="tex">\tau=\delta=1</span>. The first projection shifts both components until their sum is two. The second replaces each negative component by zero. At step one the gradient is <span class="tex">(0.5,-0.5)</span>, so the input to the second projection is <span class="tex">(-1.5,2.5)</span>.</aside>
+<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th>Step</th><th>Auxiliary <span class="tex">Y</span></th><th>Mean correct <span class="tex">A</span></th><th>Nonnegative <span class="tex">B</span></th><th><span class="tex">\|D\|</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td><span class="tex">(-1,3)</span></td><td><span class="tex">(-1,3)</span></td><td><span class="tex">(0,3)</span></td><td>1</td></tr>
+<tr><td>1</td><td><span class="tex">(0,3)</span></td><td><span class="tex">(-0.5,2.5)</span></td><td><span class="tex">(0,2.5)</span></td><td>0.5</td></tr>
+<tr><td>2</td><td><span class="tex">(0.5,3)</span></td><td><span class="tex">(-0.25,2.25)</span></td><td><span class="tex">(0,2.25)</span></td><td>0.25</td></tr>
+<tr><td>Limit</td><td><span class="tex">(1,3)</span></td><td><span class="tex">(0,2)</span></td><td><span class="tex">(0,2)</span></td><td>0</td></tr>
+</tbody></table></div>
+<figure id="lab-dys" class="lab" data-plot="dys">
+<div class="labhead"><span>Interactive figure &nbsp; / &nbsp; 04</span><button type="button" class="reset">Reset ↺</button></div>
+<figcaption>Where is the solution?</figcaption>
+<p class="caption">The axes give the first and second samples. The dashed line fixes their sum. Both samples are nonnegative in the shaded region.</p><div class="plot"></div>
+<div class="controls"><label><span>Iteration</span><output>1</output><input type="range" min="0" max="12" step="1" value="1" aria-label="Iteration"></label></div><p class="readout" aria-live="polite"></p>
+<noscript>Enable JavaScript for the interactive figure. The worked example in <a href="solver.html">Chapter 05</a> gives the calculation.</noscript></figure>
+<p>The optimizer is <span class="tex">(0,2)</span>. Returning the auxiliary limit <span class="tex">(1,3)</span> would double the mean. The distinction between the fixed point and its projection is essential when accelerating the iteration.</p>
+
+<h3>Why agreement gives the minimum</h3>
+<p>The projection <span class="tex">p=P_S x</span> satisfies <span class="tex">\langle x-p,v-p\rangle_\mu\le0</span> for all <span class="tex">v\in S</span>. Differentiate the squared distance along the feasible segment from <span class="tex">p</span> toward <span class="tex">v</span> to see why. At agreement <span class="tex">A=B</span>, apply this inequality twice with any feasible <span class="tex">X</span>.</p>
+<span class="tex blockmath">\begin{aligned}
+ \langle Y-A,X-A\rangle_\mu &amp;\le0,\\
+ \langle A-Y-\tau\nabla h(A),X-A\rangle_\mu &amp;\le0 .
+ \end{aligned}</span>
+<p>Adding cancels <span class="tex">Y</span>, leaving <span class="tex">\langle\nabla h(A),X-A\rangle_\mu\ge0</span>. Convexity then implies <span class="tex">h(X)\ge h(A)</span>. This explains the unusual reflection in the second line of the iteration.</p>
+<details><summary>Why the unaccelerated iteration converges for <span class="tex">0&lt;\tau&lt;2/L</span></summary>
+<p>Use the weighted norm throughout. Assume an exact fixed point exists. A sufficient condition is strict feasibility of the physical constraints in the affine set. The convex optimality conditions then give outward normals <span class="tex">p,q</span> to the two sets at the minimizer <span class="tex">X_*</span>, with <span class="tex">p+q=-\nabla h(X_*)</span>. Substitution shows <span class="tex">X_*+\tau p</span> is a fixed point.</p>
+<p>Compare two inputs. Let <span class="tex">e,u,v,g</span> be the respective differences of their <span class="tex">Y,A,B,\nabla h(A)</span>, and set <span class="tex">d=v-u</span>. Applying the projection inequality in both directions gives <span class="tex">\langle e-u,u\rangle\ge0</span> and <span class="tex">\langle 2u-e-\tau g-v,v\rangle\ge0</span>. Add and expand to obtain</p>
+<span class="tex blockmath">\|e+d\|^2\le\|e\|^2-\|d\|^2-2\tau\langle g,u+d\rangle .</span>
+<p>The quadratic Hessian has eigenvalues in <span class="tex">[0,L]</span>. In its orthonormal eigenbasis, <span class="tex">\lambda^2\le L\lambda</span> gives <span class="tex">\langle g,u\rangle\ge\|g\|^2/L</span>. Completing the square in <span class="tex">g</span> now gives</p>
+<span class="tex blockmath">\|\Phi(Y)-\Phi(Y')\|^2
+ \le\|e\|^2-(1-\tau L/2)\|d\|^2.</span>
+<p>Take the second input to be a fixed point. The distance to it decreases or stays unchanged, and summing the inequality shows that the squared residuals have a finite sum. The residual therefore tends to zero. Boundedness in finite dimensions gives a convergent subsequence. Continuity makes its limit a fixed point. Since distance to that fixed point cannot increase and approaches zero on the subsequence, the entire sequence converges. The proof uses the plain update at every step.</p></details>
+
+<h2 id="how-to-stop-and-what-to-return">How to stop and what to return</h2>
+<p>At initialization <span class="tex">Y_0\in\Lambda_1</span> and <span class="tex">\nabla h(Y_0)=0</span>, so <span class="tex">\|D^0\|_\mu</span> is the distance to <span class="tex">\Lambda_2</span>. A practical rule stops when <span class="tex">\|D\|_\mu\le\max(\varepsilon_{\rm abs},\varepsilon_{\rm rel}\|D^0\|_\mu)</span>. The first tolerance prevents an unattainable demand on a tiny violation. Both tolerances should be fixed before comparing accelerators.</p>
+<p>At finite precision, start from <span class="tex">A</span>, which has the right polynomial and mean. Form <span class="tex">F=\mathbf1\bar y^T+\theta(A-\mathbf1\bar y^T)</span> with the largest common <span class="tex">\theta\in[0,1]</span> that satisfies the bounds. Density is affine in <span class="tex">\theta</span>, and the cone test is quadratic. Convexity also permits a bracketed search from the feasible end. Keep a feasible endpoint and verify the final stored samples. Record any further safety repair or iteration-cap fallback separately.</p>
+<details><summary>A finite-step bound on the original objective error</summary>
+<p>A small disagreement need not equal a small solution error. For an additional check, take the outward normals at the current projections</p>
+<span class="tex blockmath">p=(Y-A)/\tau,\qquad
+ q=(2A-Y-\tau\nabla h(A)-B)/\tau .</span>
+<p>Here <span class="tex">q</span> is an array. We have <span class="tex">\nabla h(A)=-p-q-D/\tau</span>. For feasible <span class="tex">X</span>, <span class="tex">\langle p,X-A\rangle_\mu=0</span> because the first set is affine. Also <span class="tex">\langle q,X-B\rangle_\mu\le0</span>. Strong convexity with constant <span class="tex">\delta</span> gives</p>
+<span class="tex blockmath">\begin{aligned}
+ h(X)&amp;\ge h(A)-\langle q,D\rangle_\mu
+ -\langle D,X-A\rangle_\mu/\tau
+ +\tfrac{\delta}{2}\|X-A\|_\mu^2\\
+ &amp;\ge h(A)-\langle q,D\rangle_\mu-
+ \frac{\|D\|_\mu^2}{2\delta\tau^2}=:L_{\rm low}.
+ \end{aligned}</span>
+<p>The last line minimizes the final two terms over all displacements. For any verified feasible return <span class="tex">F</span>, <span class="tex">0\le h(F)-h(X_*)\le h(F)-L_{\rm low}</span>. Moreover <span class="tex">\|F-X_*\|_\mu\le\sqrt{2(h(F)-L_{\rm low})/\delta}</span> by strong convexity and optimality. At step one of the two-sample example, <span class="tex">q=(-1.5,0)</span> and <span class="tex">L_{\rm low}=0.875</span>. The feasible result <span class="tex">(0,2)</span> costs 1, so the bound is conservative.</p>
+<p>Use the actual strong-convexity constant if the cost changes. These bounds assume exact projections and arithmetic. Floating-point evaluations are diagnostics unless rounding and projection errors are themselves bounded. A negative computed gap calls for investigation.</p></details>
+
+<h2 id="where-douglas-rachford-differs">Where Douglas–Rachford differs</h2>
+<p>Douglas–Rachford splitting can put the cost into the first projection by minimizing <span class="tex">h(X)+\|X-Y\|_\mu^2/(2\tau)</span> over <span class="tex">\Lambda_1</span>. Call this result <span class="tex">A</span>, set <span class="tex">B=P_2(2A-Y)</span>, then update <span class="tex">Y\gets Y+B-A</span>. The cost is treated implicitly. Davis–Yin uses its gradient explicitly.</p>
+<details><summary>Exercise. Find the implicit step for the discrete objective</summary>
+<p>Decompose <span class="tex">U=P_1Y-Y_0</span> into <span class="tex">U_\parallel=\langle U,\hat R\rangle_\mu\hat R</span> and <span class="tex">U_\perp=U-U_\parallel</span>. The part of <span class="tex">Y-P_1Y</span> normal to the affine set contributes a constant. The two remaining scalar curvatures are <span class="tex">\delta</span> and 1, so differentiating gives</p>
+<span class="tex blockmath">A=Y_0+\frac{U_\parallel}{1+\tau\delta}+\frac{U_\perp}{1+\tau}.</span>
+<p>Both directions preserve the mean. The formula relies on this particular objective and inner product.</p></details>
+<details><summary>Exercise. Which array is safe after just one evaluation?</summary>
+<p>At step zero of the table, <span class="tex">A=(-1,3)</span> has the right mean and a negative entry. <span class="tex">B=(0,3)</span> has no negative entries but has mean 1.5. Scaling <span class="tex">A</span> toward <span class="tex">(1,1)</span> with <span class="tex">\theta=1/2</span> gives <span class="tex">(0,2)</span>, which happens to be optimal in this tiny example. With more degrees of freedom a feasible scaling can cost substantially more than the optimum. Always check feasibility and cost separately.</p></details>
+<div class="cite"><a href="reference.html#reading-guide-and-attribution">Sources and further reading ↗</a><a href="#main">Back to top ↑</a></div>
+<nav class="turn" aria-label="Reading order"><a href="limiter.html"><small>← Previous</small>The limiter</a><a href="acceleration.html"><small>Next →</small>Anderson acceleration</a></nav></article>
+<aside class="rail"><nav aria-label="On this page"><div class="tag">In this chapter</div><a href="#why-two-projections">Why two projections?</a><a href="#write-the-problem-in-samples">Write the problem in samples</a><a href="#first-projection-a-polynomial-with-the-right-mean">First projection, a polynomial with the right mean</a><a href="#second-projection-one-physical-state-at-a-time">Second projection, one physical state at a time</a><a href="#one-davis-yin-step">One Davis–Yin step</a><a href="#how-to-stop-and-what-to-return">How to stop and what to return</a><a href="#where-douglas-rachford-differs">Where Douglas–Rachford differs</a><button class="fold">Expand all solutions</button></nav></aside>
+</main><footer><div><a href="index.html">Positivity-preserving DG</a><a href="https://xiaoyanhe0713.github.io/#notes">Xiaoyan He · Study notes ↗</a></div></footer>
+</body></html>
