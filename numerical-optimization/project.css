@@ -1,0 +1,85 @@
+/* Course closing feature and report reader. */
+.projectEnd{display:grid;grid-template-columns:1.35fr 1fr;gap:6%;align-items:center;border-bottom:1px solid var(--line);padding:clamp(30px,4vw,68px) 0}
+.projectEnd .eyebrow:before{content:"";width:27px;height:2px;background:var(--hot)}
+.projectEnd h2{font-size:clamp(30px,3vw,45px);letter-spacing:-.04em;margin:14px 0 9px;text-wrap:balance}
+.projectEnd p{font:400 16px/1.65 var(--sans);color:var(--muted);max-width:540px}
+.projectEnd figure,.project .transfer{margin:0}
+.projectEnd img{display:block;width:100%;height:auto;border-radius:12px}
+.projectEnd figcaption,.transfer figcaption{color:var(--muted);font:400 13px/1.55 var(--sans);text-align:center;margin:10px 0 0}
+.projectLinks,.projectResources,.replayFiles{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.projectLinks{margin-top:22px}
+.projectLinks .primary{gap:11px}
+.projectLinks .primary span{font-size:13px;font-weight:500;padding-left:10px;border-left:1px solid currentColor}
+.projectPaper,.projectSource,.projectResources a,.replayFiles a,.projectNote{display:inline-flex;align-items:center;gap:8px;font:600 15px/1.45 var(--sans);color:var(--teal)}
+.projectPaper:hover,.projectResources a:hover,.replayFiles a:hover,.projectNote:hover{text-decoration:underline;text-underline-offset:4px}
+.projectPaper .right{transform:rotate(90deg)}
+.projectNote{display:flex;padding:20px 0;margin-top:35px;border-block:1px solid var(--line);gap:18px}
+.projectNote span{color:var(--muted);font-weight:500}
+.projectNote svg{margin-left:auto}
+.project h1 span{display:block;color:var(--teal);font-size:min(1em,8.35vw)}
+.project .byline{font:550 15px/1.65 var(--sans);color:var(--teal);margin-bottom:17px}
+.project .question{max-width:none}
+.project .projectLinks{margin-block:23px 30px;padding-bottom:27px;border-bottom:1px solid var(--line)}
+.project .prose section:not(#method){margin-top:38px}
+.project .prose section h2{margin-top:10px;text-wrap:balance}
+.project .prose .proof{margin-top:20px}
+.project .transfer{margin:23px auto;max-width:760px}
+.project .transfer img{height:auto;margin:0;border-radius:10px}
+.project .projectSource{font-size:15px}
+.project .projectSource .icon,.projectResources .icon{width:16px}
+.projectResources{margin-top:32px;padding:22px 0 0;border-top:1px solid var(--line);justify-content:space-between}
+.projectReplay{margin:26px 0;padding:clamp(20px,2.5vw,32px);border:1px solid var(--edge);background:var(--panel);border-radius:15px;box-shadow:var(--shade);font:400 16px/1.55 var(--sans);break-inside:avoid}
+.projectReplay h3{font-size:clamp(26px,2vw,32px);margin:9px 0}
+.projectReplay p{color:var(--copy)}
+.replayControl{display:flex;align-items:center;gap:18px;margin:22px 0 20px;font:600 15px/1.5 var(--sans)}
+.replayControl label{min-width:78px}
+.replayControl output{color:var(--teal);font-variant-numeric:tabular-nums}
+.replayControl input{min-width:0;flex:1;height:28px;cursor:pointer;margin:0 6px}
+.replayControl button{background:var(--tint);color:var(--ink2);border:1px solid var(--edge);border-radius:7px;font-size:14px;padding:7px 11px;min-width:134px}
+.replayControl button:hover{background:var(--soft)}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);font-weight:500}
+.readouts div{display:flex;flex-direction:column;justify-content:space-between}
+.readouts strong{color:var(--ink);display:block;line-height:1.3;margin-top:4px;font-size:clamp(23px,2.3vw,32px);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#gain{color:var(--teal)}
+.replayChart{position:relative;height:170px;margin:27px 0 29px 47px}
+.chartBars{background:linear-gradient(var(--line),var(--line)) center / 100% 1px no-repeat;height:100%;display:grid;grid-template-columns:repeat(15,1fr);border-block:1px solid var(--line)}
+.chartBars span{position:relative;cursor:pointer}
+.chartBars i{position:absolute;bottom:0;left:17%;width:66%;height:var(--gain);background:var(--wash);border-radius:3px 3px 0 0}
+.chartBars span:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.chartBars .selected i{background:var(--teal)}
+.chartBars .selected:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--hot)}
+.chartBars .selected:after{content:"";position:absolute;bottom:var(--gain);left:50%;transform:translate(-50%,50%);width:10px;height:10px;border-radius:50%;background:var(--hot);border:2px solid var(--panel)}
+.chartScale,.chartBars b,.replayAxis{font:500 12px/1 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.chartBars b{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%)}
+.chartScale{position:absolute;right:calc(100% + 8px);top:-6px;bottom:-6px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+.replayAxis{padding-left:47px;text-align:center}
+#meaning{background:var(--tint);color:var(--ink);font-size:15px;margin:18px 0;padding:13px 16px;border-radius:8px}
+.replayFiles{justify-content:space-between}
+.replayFiles a{font-size:14px}
+@media(max-width:860px){
+ .projectEnd{gap:4%;grid-template-columns:1.25fr 1fr}
+ .projectEnd .projectLinks{gap:14px}
+ .projectEnd .projectLinks a{font-size:14px}
+}
+@media(max-width:740px){
+ .projectEnd{grid-template-columns:1fr;gap:22px}
+ .projectEnd figure{max-width:460px}
+ .projectEnd h2{font-size:32px}
+ .project .byline{font-size:14px}
+ .projectLinks{gap:15px}
+ .projectLinks .primary,.projectLinks .browse{padding:10px 13px;font-size:14px}
+ .project .projectLinks{padding-bottom:21px;margin-bottom:20px}
+ .projectNote{align-items:start;flex-direction:column;position:relative;gap:6px;padding-right:25px}
+ .projectNote svg{position:absolute;right:0;top:45%}
+ .projectReplay{padding:18px 15px;font-size:15px}
+ .readouts{font-size:13px}
+ .replayChart{height:136px;margin-left:38px}
+ .chartScale,.chartBars b,.replayAxis{font-size:11px}
+ .chartScale{right:calc(100% + 5px)}
+ .replayAxis{padding-left:38px}
+ .replayControl{display:grid;grid-template-columns:1fr auto;gap:10px;margin-block:14px}
+ .replayControl input{grid-column:1/-1;grid-row:2;width:calc(100% - 12px)}
+ .replayControl button{grid-column:2;grid-row:1}
+ #meaning{padding:12px}
+}
+@media print{.replayControl,.projectLinks{display:none}.chartBars i{print-color-adjust:exact}}

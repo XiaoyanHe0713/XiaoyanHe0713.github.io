@@ -121,7 +121,8 @@ if(progress&&railSwitch){
 if($('.landing .mastlinks')){
  const navLinks=$$('.mastlinks a');
  function updateNav(){
-   const dest=scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-8?'#appendices':$('#contents').getBoundingClientRect().y<innerHeight*.43?'#contents':'#main';
+   const here=id=>$(id).getBoundingClientRect().top<innerHeight*.43;
+   const dest=here('#final-project')||scrollY+innerHeight>=document.documentElement.scrollHeight-8?'final-project.html':here('#appendices')?'#appendices':here('#contents')?'#contents':'#main';
    for(const a of navLinks)a.classList.toggle('active',a.getAttribute('href')===dest);
  }
  addEventListener('scroll',updateNav,{passive:true});updateNav();

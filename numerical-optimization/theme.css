@@ -144,7 +144,7 @@ footer>a:hover{border-color:var(--teal)}
 .prose .item:is(.definition,.theorem,.lemma,.corollary)>h3{color:var(--kind)}
 .prose .item.example{border-color:var(--hot)}
 .proof{background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 2px 8px #2a4b7d05}
-.proof summary{display:block;padding-left:20px;position:relative;cursor:pointer;list-style:none;font-size:15px;padding:14px 0}
+.proof summary{display:block;position:relative;cursor:pointer;list-style:none;font-size:15px;padding:14px 0 14px 20px}
 .proof summary::-webkit-details-marker{display:none}
 .proof summary:before{content:"";position:absolute;left:1px;top:21px;width:7px;height:7px;border:solid currentColor;border-width:0 1.65px 1.65px 0;transform:rotate(-45deg);flex:none;transition:transform .18s}
 .proof[open] summary:before{transform:translateY(-2px) rotate(45deg)}
@@ -173,6 +173,11 @@ dialog::backdrop,#shade{background:#08183c66;backdrop-filter:blur(4px)}
  html[data-focus="yes"] body:not(.landing) #rail{display:none}
  html[data-focus="yes"] main{margin-left:0}
  html[data-focus="yes"] .reading-progress{left:0}
+}
+@media(min-width:1001px) and (max-width:1130px){
+ .mastlinks{font-size:13px}
+ .landing kbd,.indexLabs kbd{display:none}
+ .landing .mastlinks,.indexLabs .mastlinks{gap:17px}
 }
 @media(max-width:1000px){
  :root{--nav:0px;--bar:62px}
