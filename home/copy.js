@@ -220,6 +220,21 @@ const homeCopy = {
     "探索子群格，按陪集给乘法表上色，逐步学习伽罗瓦理论。",
     "部分群束を調べたり、乗積表を剰余類ごとに色分けしたりしながら、ガロア理論まで学べます。"
   ],
+  nmCourse: [
+    "NYU Courant · Numerical Methods I & II",
+    "纽约大学库朗数学研究所 · 数值方法 I 与 II",
+    "ニューヨーク大学クーラント研究所 · 数値計算法 I・II"
+  ],
+  nmTitle: [
+    "Foundations of Scientific Computing",
+    "科学计算基础",
+    "科学技術計算の基礎"
+  ],
+  nmText: [
+    "Compare iterative solvers, track a melting front, and run Python and MATLAB examples across 50 chapters.",
+    "从迭代求解器到融化界面的追踪，通过 50 章的交互实验和 Python、MATLAB 示例学习数值方法。",
+    "全50章の対話型実験と Python・MATLAB の例を通して、反復解法の比較から融解界面の追跡まで学べます。"
+  ],
   optCourse: [
     "Numerical Optimization",
     "数值优化",

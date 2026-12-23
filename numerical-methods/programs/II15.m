@@ -1,0 +1,11 @@
+a = 1.7; b = 1; n = 96; t = 2*pi*(0:n-1)/n;
+x = a*cos(t); y = b*sin(t); nx = b*cos(t); ny = a*sin(t);
+dx = x'-x; dy = y'-y;
+K = (dx.*nx+dy.*ny)./(n*(dx.^2+dy.^2+eye(n)));
+K(1:n+1:end) = -a*b./(2*n*(nx.^2+ny.^2));
+mu = (K-0.5*eye(n))\((x.^2-y.^2)');
+assert(norm((K-0.5*eye(n))*mu-(x.^2-y.^2)',inf)<1e-11);
+dx = 0.3-x; dy = 0.2-y;
+u = ((dx.*nx+dy.*ny)./(n*(dx.^2+dy.^2)))*mu;
+disp([u,max(abs(sum(K,2)+0.5))]);
+assert(abs(u-0.05)<1e-10 && max(abs(sum(K,2)+0.5))<1e-10);

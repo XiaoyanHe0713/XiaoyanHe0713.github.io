@@ -217,6 +217,7 @@ h3,h4{font-size:clamp(26px,2vw,32px);letter-spacing:-.02em;font-weight:545}
 .cover .icon{width:57%;height:auto;aspect-ratio:1;stroke-width:1.4}
 .complex .cover{background:#28668d}
 .algebra .cover{background:#77669c}
+.numerical-methods .cover{background:#006e63}
 .optimization .cover{background:#176977}
 .laplacian .cover{background:#94465a}
 .laplacian .by{display:flex;align-items:center;gap:5px}

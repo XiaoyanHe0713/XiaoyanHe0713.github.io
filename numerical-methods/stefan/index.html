@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Melting fronts · Stefan experiments</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfcf9;color:#122e40;font:14px/1.42 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:0 auto;max-width:975px;padding:clamp(12px,2.3vw,25px)}
+h1{font:normal clamp(26px,4vw,41px)/1.1 Georgia,serif;margin:10px 0 24px}
+[hidden]{display:none!important}
+header,.controls,.caption,.legend,.values{display:flex;align-items:center;gap:12px}
+header,.caption{justify-content:space-between}
+header{margin-bottom:12px;flex-wrap:wrap;gap:7px}
+.caption{margin:12px 0 1px;font-weight:600;flex-wrap:wrap;gap:5px}
+#state{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#186258;font-weight:700}
+button,select,input{font:inherit;accent-color:#00796c;cursor:pointer}
+button,select{padding:8px 11px;border:1px solid #bdccc9;border-radius:6px;color:#143848;background:white;font-weight:600}
+button:hover,select:hover{background:#edf6f4}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #167cc7;outline-offset:3px}
+#play{min-width:70px;border-color:#007569;background:#007569;color:white}
+#play:hover{background:#00594e}
+input{flex:1;min-width:45px}
+#time{min-width:84px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.controls{margin:9px 0}
+#fields{display:flex;justify-content:center;gap:2%}
+figure{margin:0;min-width:0;flex:1;max-width:230px}
+figcaption{font-weight:650;margin:7px 0 5px;line-height:1.22;text-align:center}
+canvas{display:block;max-width:100%;height:auto}
+figure canvas{width:100%;border:1px solid #899b9d;border-radius:3px}
+#thermal{align-items:center;justify-content:center;font-size:12px;margin-top:5px;color:#466170;gap:6px;flex-wrap:wrap}
+.swatch{display:inline-block;width:94px;height:8px;border-radius:3px;background:linear-gradient(90deg,#122f4a,#007d93,#62c4af,#f5d991,#de642c)}
+#graph{height:155px;width:100%}
+#key{font-size:12px;color:#3c555c;font-weight:500;gap:10px;flex-wrap:wrap}
+#key span:before{content:"";display:inline-block;width:14px;height:3px;background:var(--color);margin:0 6px 3px 0}
+#caption,#guide{font-size:12.5px;color:#3d5865}
+#guide{margin:3px 0 12px;min-height:32px}
+#caption{margin:9px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 7px;border-bottom:1px solid #dbe4e1;text-align:right}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{font-size:12px;font-weight:600;color:#425f6a}
+a{color:#006a61;text-underline-offset:3px}
+#slice,#ste{border-top:1px solid #d6dfdc;padding-top:9px}
+#resources{border-top:1px solid #d6dfdc;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px}
+#resources a{font-size:13px}
+@media(max-width:600px){.controls{gap:6px}table{font-size:12px}td,th{padding:5px 3px}body{font-size:13px}button,select{padding:8px}#time{min-width:70px}#play{min-width:57px}figcaption{font-size:12px}#graph{height:155px}#guide{min-height:0}.caption{gap:8px}.values{font-size:12px}#state{letter-spacing:.04em}}
+@media(max-width:390px){#state{font-size:10px}#guide,#caption{font-size:12px}#key{font-size:11px}#thermal{font-size:11px}td,th{font-size:11px}#fields figcaption{font-size:11px}#time{font-size:12px}.controls{gap:4px}select{font-size:12px}#thermal .swatch{width:59px}}
+@media(min-width:480px){
+ body.embedded main{padding-block:10px}
+ body.embedded #graph{height:126px}
+ body.embedded figure{max-width:204px}
+ body.embedded #guide{min-height:0;margin-bottom:6px}
+ body.embedded .controls{margin:6px 0}
+ body.embedded .caption{margin-top:7px}
+ body.embedded td,body.embedded th{padding-block:5px}
+}
+</style>
+<script defer src="results/frames.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body><main>
+<h1 id="name">Heat and a moving front</h1>
+<header><select id="case" aria-label="Experiment">
+<option value="wave">Sinusoidal front</option>
+<option value="planar">Planar benchmark</option>
+<option value="disk">Melting disk</option>
+<option value="similarity">Fitted grid in 1D</option>
+<option value="live">Live similarity solution</option>
+</select><span id="state">Computed frames</span></header>
+<div id="guide"></div>
+<div class="controls"><button id="play">Play</button><input id="step" aria-label="Time frame" type="range" min="0" max="40" step="1" value="14"><output for="step" id="time">t = 0</output><button id="reset">Reset</button></div>
+<div id="heat"><div id="fields"></div>
+<div class="legend" id="thermal">0 <span class="swatch"></span> 1 &nbsp; Temperature · Solid line shows front</div>
+<div class="controls" id="slice"><label for="cross">Cut through y</label><input type="range" min="0" max="64" value="32" id="cross"><output id="ys" for="cross"></output></div></div>
+<div class="controls" id="ste"><label for="number">Stefan number</label><input id="number" min="0.05" max="3" step="0.05" value="1" type="range"><output id="value" for="number"></output></div>
+<div class="caption"><span id="heading">Temperature along the cut</span><div class="legend" id="key"></div></div>
+<canvas id="graph" role="img" aria-label="Temperature against horizontal position"></canvas>
+<table aria-label="Simulation diagnostics"><thead id="columns"></thead><tbody id="diagnostics"></tbody></table>
+<div id="caption"></div>
+<div id="resources"><a href="README.md" download>Rerun guide</a><a href="results/refinement.csv" download>1D errors</a><a href="results/comparison.csv" download>2D comparisons</a><a href="results/history.csv" download>Frame data</a><a download href="stefan.py">Python</a><a download href="stefan_study.m">MATLAB</a></div>
+<noscript>Enable JavaScript for the viewer. The numerical data are available above as CSV files.</noscript>
+</main></body></html>

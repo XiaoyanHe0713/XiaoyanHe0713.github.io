@@ -1,0 +1,1 @@
+Use Python 3.12 with requirements.txt, or a MATLAB environment. For example, run python I12.py or enter run('I12.m') in MATLAB. MATLAB-language compatibility checks used GNU Octave 11.3.0. See the study guide in the book for instructions. The full Stefan study is a separate download.
